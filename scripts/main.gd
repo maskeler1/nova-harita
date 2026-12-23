@@ -120,6 +120,15 @@ func _ready() -> void:
 	Game.ally_attacked.connect(_on_ally_attacked)
 	Game.revolted.connect(_on_revolted)
 	Game.player_broke.connect(_on_player_broke)
+	Game.goal_done.connect(_on_goal_done)
+	Game.year_over.connect(_on_year_over)
+	Game.player_event.connect(_on_player_event)
+	Game.front_started.connect(func(f):
+		if f.attacker == Game.player:
+			_hint("cephe"))
+	Game.captured.connect(func(_t, _a, b):
+		if b == Game.player:
+			_hint("ilk-toprak"))
 	Game.game_over.connect(_on_game_over)
 
 	map.territory_hovered.connect(_on_hover)
@@ -368,6 +377,7 @@ func _start_game(t: int) -> void:
 	map.focus_rect(Data.bboxes[t].grow(Data.bboxes[t].size.length() * 1.2 + 60.0), 1.0, 0.0, 0.8)
 	_build_ui()
 	_toast_show("%s senin. Komşularına bak, ilk hedefini seç." % Data.name_of(t), UI.GOLD)
+	_hint("basla")
 
 
 func _continue_game() -> void:
@@ -1024,6 +1034,9 @@ func _desktop_panel(t: int) -> Control:
 		atk.disabled = why != ""
 		atk.pressed.connect(_do_attack.bind(t))
 		v.add_child(atk)
+		var ult := _ultimatum_button(t)
+		if ult:
+			v.add_child(ult)
 		var h2 := UI.hbox(10)
 		var dip_text := "Barış teklif et" if Game.is_at_war(p, d) else ("İttifakı bitir" if Game.is_ally(p, d) else "İttifak öner")
 		var dip := UI.button(dip_text, "dove" if Game.is_at_war(p, d) else "hand", UI.GREEN, false, 15, 48)
@@ -1110,6 +1123,9 @@ func _phone_panel(t: int) -> Control:
 		atk.disabled = why != ""
 		atk.pressed.connect(_do_attack.bind(t))
 		v.add_child(atk)
+		var ult := _ultimatum_button(t)
+		if ult:
+			v.add_child(ult)
 		if why != "":
 			var wl := UI.label(why, 12, UI.T2)
 			wl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -1573,6 +1589,7 @@ func _open_menu() -> void:
 	body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	body.custom_minimum_size = Vector2(minf(W - 80.0, 400.0), 0)
 	v.add_child(body)
+	v.add_child(_goals_box())
 	var h := UI.hbox(8)
 	var sb := UI.button("Ses açık" if Sfx.sound_on else "Ses kapalı", "", UI.T1 if Sfx.sound_on else UI.T3, false, 14, 40)
 	sb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -1849,6 +1866,118 @@ func _new_game() -> void:
 	map.reset_view()
 	_build_ui()
 	_start_view()
+
+
+# ---------------------------------------------------------------- goals, year summary, events, hints
+
+func _goals_box() -> Control:
+	var v := UI.vbox(6)
+	var done := Game.goals_done.size()
+	v.add_child(UI.caps("Hedefler · %d / %d tamam" % [done, Game.GOALS.size()], 10))
+	for g in Game.open_goals(3):
+		var row := UI.hbox(8)
+		row.add_child(UI.icon("flag", 14, UI.GOLD))
+		var l := UI.label(g[1], 13, UI.T1, UI.font_mid)
+		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(l)
+		var cur := Game.goal_progress(g)
+		var txt := ("%s / %s" % [Fmt.pct(cur), Fmt.pct(float(g[3]))]) if g[2] == "share" else ("%d / %d" % [int(cur), int(g[3])])
+		row.add_child(UI.label(txt, 12, UI.T2))
+		v.add_child(row)
+	if Game.open_goals(1).is_empty():
+		v.add_child(UI.label("Bütün ara hedefler tamam. Sırada dünya ekonomisinin yarısı var.", 12, UI.T2))
+	return v
+
+
+func _on_goal_done(_id: String, title: String, reward: float) -> void:
+	_toast_show("Hedef tamam: %s" % title, UI.GOLD, "Ödül: kasaya %s" % Fmt.money(reward, Game.player))
+	Sfx.play("capture")
+	_refresh_hud()
+
+
+func _on_year_over(year: int, s: Dictionary) -> void:
+	if _modal:
+		_modal_queue.append(_on_year_over.bind(year, s))
+		return
+	_pause_modal()
+	var p := Game.player
+	var lines := PackedStringArray()
+	lines.append("• %d yer aldın, %d yer kaybettin." % [int(s.took), int(s.lost)])
+	if int(s.revolts) > 0:
+		lines.append("• %d yer ayaklanıp senden koptu." % int(s.revolts))
+	lines.append("• %d savaşa girdin, %d barış yaptın." % [int(s.wars), int(s.peace)])
+	lines.append("• Toprağın %d ülkeden %d ülkeye çıktı." % [int(s.lands0), int(s.lands)] if int(s.lands) >= int(s.lands0) else "• Toprağın %d ülkeden %d ülkeye indi." % [int(s.lands0), int(s.lands)])
+	lines.append("• Dünya ekonomisindeki payın %s, yıl başında %s idi." % [Fmt.pct(float(s.share)), Fmt.pct(float(s.share0))])
+	lines.append("• Ordun %s asker, kasan %s." % [Fmt.troops(float(s.troops)), Fmt.money(float(s.treasury), p)])
+	var next: Array = Game.open_goals(1)
+	if not next.is_empty():
+		lines.append("\nSıradaki hedef: %s." % next[0][1])
+	_modal_card("%d yılı bitti" % (2026 + year), "\n".join(lines), [["Devam", "play", UI.GOLD, true, _resume_modal]])
+
+
+func _on_player_event(ev: Dictionary) -> void:
+	if _modal:
+		_modal_queue.append(_on_player_event.bind(ev))
+		return
+	_pause_modal()
+	Sfx.play("alert")
+	var pick := func(first: bool):
+		Game.answer_event(ev.id, first)
+		_refresh_hud()
+		_resume_modal()
+	var body := "%s\n\n• %s: %s\n• %s: %s" % [ev.body, ev.a, ev.a_text, ev.b, ev.b_text]
+	_modal_card(ev.title, body, [[ev.a, "", UI.GOLD, true, pick.bind(true)], [ev.b, "", UI.T2, false, pick.bind(false)]])
+
+
+func _ultimatum_button(t: int) -> Control:
+	var p := Game.player
+	var why := Game.can_ultimatum(p, t)
+	if why == "Savaştasınız." or why == "Sınırın yok." or why == "Müttefikinden toprak isteyemezsin.":
+		return null
+	var c := Game.ultimatum_chance(p, t)
+	var text := "Savaşmadan iste · şans %s" % Fmt.pct(c) if why == "" else "Savaşmadan iste · %s" % why
+	var b := UI.button(text, "flag", UI.GOLD, false, 14, 42)
+	b.disabled = why != "" or c <= 0.0
+	b.pressed.connect(func():
+		if Game.ultimatum(p, t):
+			_toast_show("%s sana geçti, savaşmadan." % Data.name_of(t), UI.GOLD)
+			Sfx.play("capture")
+			_close_panel()
+		else:
+			_toast_show("%s reddetti." % Data.name_of(Game.own[t]), UI.RED, "90 gün sonra yine isteyebilirsin")
+			_open_panel(t)
+		map.refresh()
+		_refresh_hud())
+	return b
+
+
+const HINTS := {
+	"basla": ["Nasıl oynanır", "Haritada bir komşuna dokun. Panel kazanma şansını gösterir; şans yüksekse Saldır'a bas. Çok zayıf bir komşudan savaşmadan da toprak isteyebilirsin."],
+	"cephe": ["Cephe açıldı", "Renkli çizgi her gün biraz ilerler. Yüzde 100 olunca o yer senin. Takviye ile daha çok asker gönderebilir, Barış ile savaşı bitirebilirsin."],
+	"ilk-toprak": ["İlk toprağın", "Yeni yerin halkı bir süre huzursuz ve yarım gelir verir. Paneldeki Huzuru sağla ile sakinleştir. Kasada para birikince Geliştir ile ordunu ve ekonomini güçlendir."],
+}
+
+
+## A short how-to card, shown once per player.
+func _hint(id: String) -> void:
+	if _shots_dir != "" or not playing:
+		return
+	var cf := ConfigFile.new()
+	cf.load(Sfx.SETTINGS)
+	if cf.get_value("rehber", id, false):
+		return
+	cf.set_value("rehber", id, true)
+	cf.save(Sfx.SETTINGS)
+	if _modal:
+		_modal_queue.append(_show_hint.bind(id))
+		return
+	_show_hint(id)
+
+
+func _show_hint(id: String) -> void:
+	_pause_modal()
+	var h: Array = HINTS[id]
+	_modal_card(h[0], h[1], [["Anladım", "play", UI.GOLD, true, _resume_modal]])
 
 
 # ---------------------------------------------------------------- hover card (desktop)

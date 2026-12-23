@@ -171,6 +171,38 @@ func _ready() -> void:
 	check(Game.day == day_before and Game.own == own_before, "save keeps day and borders")
 	check(Game.level(tur, "ordu") == 1, "save keeps upgrades")
 
+	# goals, land demands, player events
+	Game.new_game(tur, 21, 1)
+	Game.defeat_enabled = false
+	var got_goal := [""]
+	Game.goal_done.connect(func(id, _t, _r): got_goal[0] = id)
+	Game.own[geo] = tur
+	Game._check_goals()
+	check(got_goal[0] == "ilk" and Game.goals_done.has("ilk"), "first land completes the first goal")
+	check(Game.open_goals(3).size() == 3 and Game.open_goals(3)[0][0] != "ilk", "next goals are listed")
+	var arm2: int = Data.index_of["ARM"]
+	Game.troops[tur] = Game.manpower_cap(tur)
+	Game.troops[arm2] = 2000.0
+	check(Game.ultimatum_chance(tur, arm2) > 0.2, "a tiny neighbour may give in to a demand (%s)" % Fmt.pct(Game.ultimatum_chance(tur, arm2)))
+	var tries := 0
+	while Game.own[arm2] != tur and tries < 20:
+		Game._ultimatum_day.clear()
+		Game.ultimatum(tur, arm2)
+		tries += 1
+	check(Game.own[arm2] == tur, "a demand hands land over without war (%d tries)" % tries)
+	check(Game.can_ultimatum(tur, Data.index_of["IRN"]) == "" or Game.ultimatum_chance(tur, Data.index_of["IRN"]) < 0.2, "a strong neighbour is hard to scare")
+	var g0 := Game.gdp[tur]
+	Game.answer_event("maden", false)
+	check(Game.gdp[tur] > g0 * 1.05, "working the new mine grows the economy")
+	var tr0 := Game.treasury[tur]
+	Game.answer_event("maden", true)
+	check(Game.treasury[tur] > tr0, "selling the mine fills the treasury")
+	var years := [0]
+	Game.year_over.connect(func(_y, _s): years[0] += 1)
+	for d in 370:
+		Game.tick()
+	check(years[0] == 1, "a year summary comes after 365 days")
+
 	# difficulty: on Zor the AI attacks a weak player sooner or later
 	var hit := [0]
 	Game.player_attacked.connect(func(_f): hit[0] += 1)

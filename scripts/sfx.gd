@@ -30,6 +30,7 @@ func _ready() -> void:
 
 func _save() -> void:
 	var cf := ConfigFile.new()
+	cf.load(SETTINGS)
 	cf.set_value("ses", "efekt", sound_on)
 	cf.set_value("ses", "muzik", music_on)
 	cf.save(SETTINGS)
