@@ -2,6 +2,7 @@ extends Node2D
 ## The world map: country shapes, borders, labels, fronts and the camera.
 
 signal territory_clicked(t: int)
+signal territory_hovered(t: int)
 signal empty_clicked
 
 const FRONT_SHADER := preload("res://shaders/front.gdshader")
@@ -29,6 +30,8 @@ var _time := 0.0
 var _focus_tween: Tween
 var _anchors: Dictionary = {}     # Label -> world position of its centre
 var _last_zoom := -1.0
+var hover_frame := -10            # frame of the last mouse move the map saw
+var _city_font: FontVariation
 
 
 func _ready() -> void:
@@ -45,6 +48,8 @@ func _ready() -> void:
 	_font_big = FontVariation.new()
 	_font_big.base_font = bold
 	_font_big.spacing_glyph = 6
+	_city_font = FontVariation.new()
+	_city_font.base_font = reg
 
 	var grat := Node2D.new()
 	grat.draw.connect(_draw_graticule.bind(grat))
@@ -174,8 +179,15 @@ func refresh() -> void:
 		for i in meshes.size():
 			meshes[i].material = null
 			meshes[i].modulate = Game.NEUTRALS[absi(hash(Data.countries[i].id)) % Game.NEUTRALS.size()].lightened(0.05)
+		# nothing of a finished game stays on the start map
+		for n in big_labels.keys():
+			big_labels[n].queue_free()
+		big_labels.clear()
+		for l in labels:
+			l.visible = true
 		_borders.queue_redraw()
 		_overlay.queue_redraw()
+		_update_label_visibility()
 		return
 	for i in meshes.size():
 		var f := Game.front_on(i)
@@ -265,6 +277,10 @@ func _update_label_visibility() -> void:
 		return
 	_last_zoom = cam.zoom.x
 	var hidden_homes := {}
+	if not Game.started:
+		for i in labels.size():
+			labels[i].visible = _fit_label(labels[i], 6.5, 15.0)
+		return
 	for n in big_labels:
 		var home: int = n if Game.own[n] == n else _biggest_of(n)
 		hidden_homes[home] = true
@@ -327,14 +343,92 @@ func _draw_overlay() -> void:
 					_overlay.draw_line(r[k], r[k + 1], Color(1, 1, 1, 0.95), 2.2 / z, true)
 		var cp: Array = Data.countries[selected].label
 		_draw_star(Vector2(cp[0], cp[1]) + Vector2(0, -10.0 / z), 7.0 / z, Color.WHITE)
-	# fronts: curved arrows from source to target
+	if not Game.started:
+		return
+	_draw_cities(z)
+	# fronts: curved arrows from source to target, kept short over long sea routes
 	for f in Game.fronts:
 		var a: Vector2 = Game._label(f.source)
 		var b: Vector2 = Game._label(f.target)
+		var max_len := 260.0
+		if a.distance_to(b) > max_len:
+			a = b + (a - b).normalized() * max_len
 		var col := Game.PLAYER_COLOR.lightened(0.25) if f.attacker == Game.player else Game.nation_color(f.attacker).lightened(0.2)
 		if f.defender == Game.player:
 			col = Color("#FF6B5E")
 		_draw_arrow(a, b, col, z)
+	for f in Game.fronts:
+		if f.attacker == Game.player or f.defender == Game.player or z > 1.2:
+			_draw_badges(f, z)
+
+
+## Capitals (and big cities when zoomed in) as small dots with names.
+func _draw_cities(z: float) -> void:
+	if z < 0.55:
+		return
+	for t in Data.count():
+		var list: Array = Data.cities[t]
+		for k in list.size():
+			var c: Array = list[k]
+			var cap: bool = c[3] == 1
+			if not cap and z < 2.2:
+				continue
+			var p := Vector2(c[1], c[2])
+			_overlay.draw_set_transform(p, 0.0, Vector2.ONE / z)
+			if cap and Game.own[t] == Game.player and t == Game.player:
+				_draw_star_px(Vector2.ZERO, 6.0, Game.PLAYER_COLOR.lightened(0.4))
+			elif cap:
+				_overlay.draw_circle(Vector2.ZERO, 3.4, Color(0.04, 0.07, 0.11, 0.85))
+				_overlay.draw_circle(Vector2.ZERO, 2.2, Color(1, 1, 1, 0.9))
+			else:
+				_overlay.draw_circle(Vector2.ZERO, 2.0, Color(1, 1, 1, 0.6))
+			if z >= (1.4 if cap else 2.6):
+				var cname: String = c[0]
+				_overlay.draw_string_outline(_city_font, Vector2(6, 4), cname, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, 3, Color(0.02, 0.04, 0.07, 0.8))
+				_overlay.draw_string(_city_font, Vector2(6, 4), cname, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(0.92, 0.95, 1, 0.85))
+	_overlay.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+func _draw_star_px(c: Vector2, r: float, col: Color) -> void:
+	var pts := PackedVector2Array()
+	for k in 10:
+		var ang := -PI / 2.0 + k * PI / 5.0
+		var rad := r if k % 2 == 0 else r * 0.42
+		pts.append(c + Vector2(cos(ang), sin(ang)) * rad)
+	_overlay.draw_colored_polygon(pts, Color(0.04, 0.07, 0.11, 0.8))
+	var inner := PackedVector2Array()
+	for p in pts:
+		inner.append(c + (p - c) * 0.78)
+	_overlay.draw_colored_polygon(inner, col)
+
+
+## Troop badges on both sides of a front line, like "18 B".
+func _draw_badges(f: Dictionary, z: float) -> void:
+	var t: int = f.target
+	var lp: Vector2 = Game._label(t)
+	var dir: Vector2 = f.dir
+	var cut := Game.cut_of(f)
+	var along := (lp - f.origin).dot(dir)
+	var p: Vector2 = lp + dir * (cut - along)
+	var att_col := Game.PLAYER_COLOR if f.attacker == Game.player else Game.nation_color(f.attacker)
+	var def_col := Game.PLAYER_COLOR if f.defender == Game.player else Game.territory_color(t).lightened(0.15)
+	_badge(p - dir * (22.0 / z), Fmt.troops(f.troops), att_col, z)
+	_badge(p + dir * (22.0 / z), Fmt.troops(Game.defenders(t)), def_col, z)
+
+
+func _badge(pos: Vector2, text: String, col: Color, z: float) -> void:
+	_overlay.draw_set_transform(pos, 0.0, Vector2.ONE / z)
+	var size := _city_font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 12)
+	var r := Rect2(Vector2(-size.x / 2.0 - 7.0, -11.0), Vector2(size.x + 14.0, 20.0))
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(0.05, 0.08, 0.12, 0.92)
+	sb.border_color = col
+	sb.set_border_width_all(2)
+	sb.set_corner_radius_all(10)
+	_overlay.draw_style_box(sb, r)
+	var dark := col.get_luminance() > 0.6
+	_overlay.draw_string(_city_font, Vector2(-size.x / 2.0, 4.0), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, col.lightened(0.2) if not dark else col)
+	_overlay.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
 func _draw_star(c: Vector2, r: float, col: Color) -> void:
@@ -501,7 +595,14 @@ func _unhandled_input(ev) -> void:
 						territory_clicked.emit(t)
 					else:
 						empty_clicked.emit()
+	elif ev is InputEventMouseMotion and not _dragging:
+		hover_frame = Engine.get_process_frames()
+		var h := Data.territory_at(screen_to_world(ev.position))
+		if h != hovered:
+			hovered = h
+			territory_hovered.emit(h)
 	elif ev is InputEventMouseMotion and _dragging:
+		hover_frame = Engine.get_process_frames()
 		if _touches.size() >= 2:
 			return
 		_moved += ev.relative.length()

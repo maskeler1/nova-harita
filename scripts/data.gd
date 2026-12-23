@@ -12,6 +12,8 @@ var rings: Array = []              # index -> Array[PackedVector2Array]
 var bboxes: Array = []             # index -> Rect2 of the main landmass
 var hitboxes: Array = []           # index -> Rect2 of every part
 var flags: Dictionary = {}         # id -> Texture2D (lazy)
+var cities: Array = []             # index -> Array of [name, x, y, capital 1/0]
+var gdp_rank: Array = []           # index -> place by economy size, 0 = biggest
 
 
 func _ready() -> void:
@@ -41,8 +43,15 @@ func load_all() -> void:
 		var fd: Dictionary = _read_json("res://data/fx.json")
 		for id in fd.byCountry:
 			fx[id] = float(fd.byCountry[id].perUsd)
+	var cd2: Variant = _read_json("res://data/cities.json") if FileAccess.file_exists("res://data/cities.json") else {}
+	var order: Array = range(countries.size())
+	order.sort_custom(func(a, b): return float(countries[a].gdp) > float(countries[b].gdp))
+	gdp_rank.resize(countries.size())
+	for r in order.size():
+		gdp_rank[order[r]] = r
 	for i in countries.size():
 		var c: Dictionary = countries[i]
+		cities.append(cd2.get(c.id, []) if typeof(cd2) == TYPE_DICTIONARY else [])
 		var nb := PackedInt32Array()
 		for other in c.land + c.sea:
 			if index_of.has(other):
@@ -77,6 +86,14 @@ func name_of(i: int) -> String:
 
 func full_name(i: int) -> String:
 	return countries[i].name
+
+
+## Capital of a territory as the map knows it, or "" when there is none.
+func capital_name(i: int) -> String:
+	for c in cities[i]:
+		if c[3] == 1:
+			return c[0]
+	return ""
 
 
 func is_land_neighbor(a: int, b: int) -> bool:
