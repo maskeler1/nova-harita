@@ -191,25 +191,25 @@ func _ready() -> void:
 	check(Game.level(tur, "ordu") == 1, "save keeps upgrades")
 
 	# allies help the player's attacks
-	var geo2: int = Data.index_of["GEO"]
-	var arm2: int = Data.index_of["ARM"]
-	var tur2: int = Data.index_of["TUR"]
-	Game.new_game(geo2, 7, 0)
-	var alone := Game.estimate(geo2, arm2, Game.free_troops(geo2) * 0.5, 0.0)
-	Game.form_alliance(geo2, tur2)
-	var plan := Game.help_plan(geo2, arm2)
+	var geo_h: int = Data.index_of["GEO"]
+	var arm_h: int = Data.index_of["ARM"]
+	var tur_h: int = Data.index_of["TUR"]
+	Game.new_game(geo_h, 7, 0)
+	var alone := Game.estimate(geo_h, arm_h, Game.free_troops(geo_h) * 0.5, 0.0)
+	Game.form_alliance(geo_h, tur_h)
+	var plan := Game.help_plan(geo_h, arm_h)
 	check(float(plan.troops) > 0.0, "an ally next door offers soldiers")
-	var helped := Game.estimate(geo2, arm2, Game.free_troops(geo2) * 0.5)
+	var helped := Game.estimate(geo_h, arm_h, Game.free_troops(geo_h) * 0.5)
 	check(helped.chance > alone.chance, "allied help raises the chance (%s → %s)" % [Fmt.pct(alone.chance), Fmt.pct(helped.chance)])
-	var free_tur := Game.free_troops(tur2)
-	var fh := Game.attack(geo2, arm2, 0.5)
+	var free_tur := Game.free_troops(tur_h)
+	var fh := Game.attack(geo_h, arm_h, 0.5)
 	check(float(fh.get("help", 0.0)) > 0.0, "help joins the front")
-	check(Game.free_troops(tur2) < free_tur, "soldiers sent to help are not free at home")
-	var back := Game.save_dict()
-	var loaded := Game.load_dict(JSON.parse_string(JSON.stringify(back)))
+	check(Game.free_troops(tur_h) < free_tur, "soldiers sent to help are not free at home")
+	var saved_help := Game.save_dict()
+	var loaded := Game.load_dict(JSON.parse_string(JSON.stringify(saved_help)))
 	var kept := 0.0
 	for f2 in Game.fronts:
-		if int(f2.target) == arm2:
+		if int(f2.target) == arm_h:
 			kept = float(f2.get("help", 0.0))
 	check(loaded and kept > 0.0, "help survives save and load")
 	for i in 40:
