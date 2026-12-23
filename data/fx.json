@@ -1,6 +1,7 @@
 {
  "sources": {
   "ecb": "ECB euro reference rates, 2026-12-23",
+  "erApi": "open.er-api.com, 23 Dec 2026",
   "worldBank": "World Bank PA.NUS.FCRF, most recent year"
  },
  "byCountry": {
@@ -33,8 +34,8 @@
    "src": "ecb 2026-12-23"
   },
   "RUS": {
-   "perUsd": 83.6525,
-   "src": "worldbank 2025"
+   "perUsd": 82.6675,
+   "src": "erapi 23 Dec 2026"
   },
   "ITA": {
    "perUsd": 0.936505,
@@ -78,7 +79,7 @@
   },
   "SAU": {
    "perUsd": 3.75,
-   "src": "worldbank 2025"
+   "src": "erapi 23 Dec 2026"
   },
   "CHE": {
    "perUsd": 0.866173,
@@ -97,8 +98,8 @@
    "src": "ecb 2026-12-23"
   },
   "ARG": {
-   "perUsd": 1240.85,
-   "src": "worldbank 2025"
+   "perUsd": 1627.71,
+   "src": "erapi 23 Dec 2026"
   },
   "SWE": {
    "perUsd": 10.5109,
@@ -118,15 +119,15 @@
   },
   "ARE": {
    "perUsd": 3.6725,
-   "src": "worldbank 2025"
+   "src": "erapi 23 Dec 2026"
   },
   "NOR": {
    "perUsd": 9.95037,
    "src": "ecb 2026-12-23"
   },
   "VNM": {
-   "perUsd": 24164.9,
-   "src": "worldbank 2024"
+   "perUsd": 26071.9,
+   "src": "erapi 23 Dec 2026"
   },
   "PHL": {
    "perUsd": 64.2358,
@@ -141,12 +142,12 @@
    "src": "ecb 2026-12-23"
   },
   "COL": {
-   "perUsd": 4053.14,
-   "src": "worldbank 2025"
+   "perUsd": 3446.08,
+   "src": "erapi 23 Dec 2026"
   },
   "BGD": {
-   "perUsd": 121.921,
-   "src": "worldbank 2025"
+   "perUsd": 125.143,
+   "src": "erapi 23 Dec 2026"
   },
   "ROU": {
    "perUsd": 5.00927,
@@ -157,48 +158,48 @@
    "src": "ecb 2026-12-23"
   },
   "PAK": {
-   "perUsd": 281.143,
-   "src": "worldbank 2025"
+   "perUsd": 276.526,
+   "src": "erapi 23 Dec 2026"
   },
   "CZE": {
    "perUsd": 22.9163,
    "src": "ecb 2026-12-23"
   },
   "EGY": {
-   "perUsd": 49.2278,
-   "src": "worldbank 2025"
+   "perUsd": 53.8267,
+   "src": "erapi 23 Dec 2026"
   },
   "IRN": {
-   "perUsd": 42000,
-   "src": "worldbank 2023"
+   "perUsd": 1900080,
+   "src": "erapi 23 Dec 2026"
   },
   "CHL": {
-   "perUsd": 951.329,
-   "src": "worldbank 2025"
+   "perUsd": 1004.33,
+   "src": "erapi 23 Dec 2026"
   },
   "PRT": {
    "perUsd": 0.936505,
    "src": "ecb 2026-12-23"
   },
   "PER": {
-   "perUsd": 3.56706,
-   "src": "worldbank 2025"
+   "perUsd": 3.48396,
+   "src": "erapi 23 Dec 2026"
   },
   "FIN": {
    "perUsd": 0.936505,
    "src": "ecb 2026-12-23"
   },
   "KAZ": {
-   "perUsd": 521.035,
-   "src": "worldbank 2025"
+   "perUsd": 463.537,
+   "src": "erapi 23 Dec 2026"
   },
   "NGA": {
-   "perUsd": 1518.38,
-   "src": "worldbank 2025"
+   "perUsd": 1398.16,
+   "src": "erapi 23 Dec 2026"
   },
   "DZA": {
-   "perUsd": 131.606,
-   "src": "worldbank 2025"
+   "perUsd": 140.256,
+   "src": "erapi 23 Dec 2026"
   },
   "GRC": {
    "perUsd": 0.936505,
@@ -209,72 +210,72 @@
    "src": "ecb 2026-12-23"
   },
   "IRQ": {
-   "perUsd": 1300,
-   "src": "worldbank 2025"
+   "perUsd": 1512.72,
+   "src": "erapi 23 Dec 2026"
   },
   "HUN": {
    "perUsd": 343.538,
    "src": "ecb 2026-12-23"
   },
   "UKR": {
-   "perUsd": 41.6891,
-   "src": "worldbank 2025"
+   "perUsd": 45.2321,
+   "src": "erapi 23 Dec 2026"
   },
   "MAR": {
-   "perUsd": 9.35028,
-   "src": "worldbank 2025"
+   "perUsd": 10.3212,
+   "src": "erapi 23 Dec 2026"
   },
   "KWT": {
-   "perUsd": 0.306455,
-   "src": "worldbank 2025"
+   "perUsd": 0.312186,
+   "src": "erapi 23 Dec 2026"
   },
   "SVK": {
    "perUsd": 0.936505,
    "src": "ecb 2026-12-23"
   },
   "UZB": {
-   "perUsd": 12579.4,
-   "src": "worldbank 2025"
+   "perUsd": 12010.6,
+   "src": "erapi 23 Dec 2026"
   },
   "KEN": {
-   "perUsd": 129.303,
-   "src": "worldbank 2025"
+   "perUsd": 130.267,
+   "src": "erapi 23 Dec 2026"
   },
   "BGR": {
-   "perUsd": 1.73519,
-   "src": "worldbank 2025"
+   "perUsd": 1.82746,
+   "src": "erapi 23 Dec 2026"
   },
   "ECU": {
    "perUsd": 1,
    "src": "usd"
   },
   "DOM": {
-   "perUsd": 61.9866,
-   "src": "worldbank 2025"
+   "perUsd": 61.2866,
+   "src": "erapi 23 Dec 2026"
   },
   "ETH": {
-   "perUsd": 82.6013,
-   "src": "worldbank 2024"
+   "perUsd": 161.598,
+   "src": "erapi 23 Dec 2026"
   },
   "GTM": {
-   "perUsd": 7.68012,
-   "src": "worldbank 2025"
+   "perUsd": 7.65996,
+   "src": "erapi 23 Dec 2026"
   },
   "AGO": {
-   "perUsd": 911.993,
-   "src": "worldbank 2025"
+   "perUsd": 926.864,
+   "src": "erapi 23 Dec 2026"
   },
   "GHA": {
-   "perUsd": 12.5568,
-   "src": "worldbank 2025"
+   "perUsd": 12.0379,
+   "src": "erapi 23 Dec 2026"
   },
   "OMN": {
-   "perUsd": 0.3845,
-   "src": "worldbank 2025"
+   "perUsd": 0.384497,
+   "src": "erapi 23 Dec 2026"
   },
   "LKA": {
-   "perUsd": 300.852,
-   "src": "worldbank 2025"
+   "perUsd": 333.212,
+   "src": "erapi 23 Dec 2026"
   },
   "CUB": {
    "perUsd": 0.822,
@@ -285,368 +286,380 @@
    "src": "ecb 2026-12-23"
   },
   "CRI": {
-   "perUsd": 503.497,
-   "src": "worldbank 2025"
+   "perUsd": 442.809,
+   "src": "erapi 23 Dec 2026"
   },
   "SRB": {
-   "perUsd": 103.975,
-   "src": "worldbank 2025"
+   "perUsd": 110.112,
+   "src": "erapi 23 Dec 2026"
   },
   "CIV": {
-   "perUsd": 581.928,
-   "src": "worldbank 2025"
+   "perUsd": 612.905,
+   "src": "erapi 23 Dec 2026"
   },
   "VEN": {
-   "perUsd": 2104580,
-   "src": "worldbank 2021"
+   "perUsd": 948.966,
+   "src": "erapi 23 Dec 2026"
   },
   "LTU": {
    "perUsd": 0.936505,
    "src": "ecb 2026-12-23"
   },
   "BLR": {
-   "perUsd": 3.06917,
-   "src": "worldbank 2025"
+   "perUsd": 3.02404,
+   "src": "erapi 23 Dec 2026"
   },
   "COD": {
-   "perUsd": 2693.24,
-   "src": "worldbank 2025"
+   "perUsd": 2306.93,
+   "src": "erapi 23 Dec 2026"
   },
   "PAN": {
    "perUsd": 1,
-   "src": "worldbank 2025"
+   "src": "erapi 23 Dec 2026"
   },
   "TZA": {
-   "perUsd": 2597.9,
-   "src": "worldbank 2024"
+   "perUsd": 2773.96,
+   "src": "erapi 23 Dec 2026"
   },
   "URY": {
-   "perUsd": 41.191,
-   "src": "worldbank 2025"
+   "perUsd": 41.5993,
+   "src": "erapi 23 Dec 2026"
   },
   "MMR": {
-   "perUsd": 1381.62,
-   "src": "worldbank 2020"
+   "perUsd": 2099.72,
+   "src": "erapi 23 Dec 2026"
   },
   "SVN": {
    "perUsd": 0.936505,
    "src": "ecb 2026-12-23"
   },
   "AZE": {
-   "perUsd": 1.7,
-   "src": "worldbank 2025"
+   "perUsd": 1.7011,
+   "src": "erapi 23 Dec 2026"
   },
   "BOL": {
-   "perUsd": 6.91,
-   "src": "worldbank 2025"
+   "perUsd": 11.7645,
+   "src": "erapi 23 Dec 2026"
   },
   "UGA": {
-   "perUsd": 3602.99,
-   "src": "worldbank 2025"
+   "perUsd": 4130.58,
+   "src": "erapi 23 Dec 2026"
   },
   "JOR": {
-   "perUsd": 0.71,
-   "src": "worldbank 2025"
+   "perUsd": 0.709,
+   "src": "erapi 23 Dec 2026"
   },
   "SDN": {
-   "perUsd": 546.759,
-   "src": "worldbank 2022"
+   "perUsd": 449.238,
+   "src": "erapi 23 Dec 2026"
   },
   "CMR": {
-   "perUsd": 581.928,
-   "src": "worldbank 2025"
+   "perUsd": 612.905,
+   "src": "erapi 23 Dec 2026"
   },
   "TUN": {
-   "perUsd": 2.99737,
-   "src": "worldbank 2025"
+   "perUsd": 3.11085,
+   "src": "erapi 23 Dec 2026"
   },
   "KHM": {
-   "perUsd": 4013.43,
-   "src": "worldbank 2025"
+   "perUsd": 4079.99,
+   "src": "erapi 23 Dec 2026"
   },
   "ZWE": {
-   "perUsd": 26.5962,
-   "src": "worldbank 2025"
+   "perUsd": 14.6326,
+   "src": "erapi 23 Dec 2026"
   },
   "TKM": {
-   "perUsd": 5200,
-   "src": "worldbank 2001"
+   "perUsd": 3.5,
+   "src": "erapi 23 Dec 2026"
   },
   "PRY": {
-   "perUsd": 7545.45,
-   "src": "worldbank 2025"
+   "perUsd": 6243.14,
+   "src": "erapi 23 Dec 2026"
   },
   "LVA": {
    "perUsd": 0.936505,
    "src": "ecb 2026-12-23"
   },
   "LBY": {
-   "perUsd": 5.30257,
-   "src": "worldbank 2025"
+   "perUsd": 6.54613,
+   "src": "erapi 23 Dec 2026"
   },
   "EST": {
    "perUsd": 0.936505,
    "src": "ecb 2026-12-23"
   },
   "NPL": {
-   "perUsd": 139.115,
-   "src": "worldbank 2025"
+   "perUsd": 148.517,
+   "src": "erapi 23 Dec 2026"
   },
   "CYP": {
    "perUsd": 0.936505,
    "src": "ecb 2026-12-23"
   },
   "HND": {
-   "perUsd": 25.9527,
-   "src": "worldbank 2025"
+   "perUsd": 26.8848,
+   "src": "erapi 23 Dec 2026"
   },
   "ISL": {
    "perUsd": 127.177,
    "src": "ecb 2026-12-23"
   },
   "GEO": {
-   "perUsd": 2.74264,
-   "src": "worldbank 2025"
+   "perUsd": 2.5838,
+   "src": "erapi 23 Dec 2026"
   },
   "SEN": {
-   "perUsd": 581.928,
-   "src": "worldbank 2025"
+   "perUsd": 612.905,
+   "src": "erapi 23 Dec 2026"
   },
   "SLV": {
    "perUsd": 1,
    "src": "usd"
   },
   "BIH": {
-   "perUsd": 1.73582,
-   "src": "worldbank 2025"
+   "perUsd": 1.82746,
+   "src": "erapi 23 Dec 2026"
   },
   "PNG": {
-   "perUsd": 4.12272,
-   "src": "worldbank 2025"
+   "perUsd": 4.54726,
+   "src": "erapi 23 Dec 2026"
   },
   "HTI": {
-   "perUsd": 130.626,
-   "src": "worldbank 2025"
+   "perUsd": 131.227,
+   "src": "erapi 23 Dec 2026"
   },
   "ALB": {
-   "perUsd": 86.8033,
-   "src": "worldbank 2025"
+   "perUsd": 83.7454,
+   "src": "erapi 23 Dec 2026"
   },
   "MLI": {
-   "perUsd": 581.928,
-   "src": "worldbank 2025"
+   "perUsd": 612.905,
+   "src": "erapi 23 Dec 2026"
   },
   "ARM": {
-   "perUsd": 387.01,
-   "src": "worldbank 2025"
+   "perUsd": 357.533,
+   "src": "erapi 23 Dec 2026"
   },
   "ZMB": {
-   "perUsd": 25.2757,
-   "src": "worldbank 2025"
+   "perUsd": 22.3106,
+   "src": "erapi 23 Dec 2026"
   },
   "GIN": {
-   "perUsd": 9565.08,
-   "src": "worldbank 2020"
+   "perUsd": 8919.76,
+   "src": "erapi 23 Dec 2026"
   },
   "BFA": {
-   "perUsd": 581.928,
-   "src": "worldbank 2025"
+   "perUsd": 612.905,
+   "src": "erapi 23 Dec 2026"
   },
   "GUY": {
-   "perUsd": 208.5,
-   "src": "worldbank 2025"
+   "perUsd": 209.522,
+   "src": "erapi 23 Dec 2026"
   },
   "LBN": {
    "perUsd": 89500,
-   "src": "worldbank 2025"
+   "src": "erapi 23 Dec 2026"
   },
   "MNG": {
-   "perUsd": 3545.14,
-   "src": "worldbank 2025"
+   "perUsd": 3614.34,
+   "src": "erapi 23 Dec 2026"
   },
   "BEN": {
-   "perUsd": 581.928,
-   "src": "worldbank 2025"
+   "perUsd": 612.905,
+   "src": "erapi 23 Dec 2026"
   },
   "SYR": {
-   "perUsd": 2505.75,
-   "src": "worldbank 2022"
+   "perUsd": 121.439,
+   "src": "erapi 23 Dec 2026"
   },
   "JAM": {
-   "perUsd": 159.096,
-   "src": "worldbank 2025"
+   "perUsd": 158.362,
+   "src": "erapi 23 Dec 2026"
   },
   "KGZ": {
-   "perUsd": 87.3598,
-   "src": "worldbank 2025"
+   "perUsd": 87.4633,
+   "src": "erapi 23 Dec 2026"
   },
   "MOZ": {
-   "perUsd": 63.905,
-   "src": "worldbank 2024"
+   "perUsd": 63.7188,
+   "src": "erapi 23 Dec 2026"
   },
   "NIC": {
-   "perUsd": 36.6243,
-   "src": "worldbank 2025"
+   "perUsd": 36.8202,
+   "src": "erapi 23 Dec 2026"
   },
   "NER": {
-   "perUsd": 581.928,
-   "src": "worldbank 2025"
+   "perUsd": 612.905,
+   "src": "erapi 23 Dec 2026"
   },
   "YEM": {
-   "perUsd": 1355.12,
-   "src": "worldbank 2023"
+   "perUsd": 236.676,
+   "src": "erapi 23 Dec 2026"
   },
   "TCD": {
-   "perUsd": 581.928,
-   "src": "worldbank 2025"
+   "perUsd": 612.905,
+   "src": "erapi 23 Dec 2026"
   },
   "GAB": {
-   "perUsd": 581.928,
-   "src": "worldbank 2025"
+   "perUsd": 612.905,
+   "src": "erapi 23 Dec 2026"
   },
   "MDA": {
-   "perUsd": 17.3778,
-   "src": "worldbank 2025"
+   "perUsd": 18.6784,
+   "src": "erapi 23 Dec 2026"
   },
   "BWA": {
-   "perUsd": 13.5024,
-   "src": "worldbank 2025"
+   "perUsd": 14.6326,
+   "src": "erapi 23 Dec 2026"
   },
   "MDG": {
-   "perUsd": 4529.75,
-   "src": "worldbank 2025"
+   "perUsd": 4622.93,
+   "src": "erapi 23 Dec 2026"
   },
   "MKD": {
-   "perUsd": 54.655,
-   "src": "worldbank 2025"
+   "perUsd": 57.4321,
+   "src": "erapi 23 Dec 2026"
   },
   "LAO": {
-   "perUsd": 20444.1,
-   "src": "worldbank 2025"
+   "perUsd": 22457.2,
+   "src": "erapi 23 Dec 2026"
   },
   "AFG": {
-   "perUsd": 76.8135,
-   "src": "worldbank 2020"
+   "perUsd": 67.1341,
+   "src": "erapi 23 Dec 2026"
   },
   "TJK": {
-   "perUsd": 10.0177,
-   "src": "worldbank 2025"
+   "perUsd": 9.27708,
+   "src": "erapi 23 Dec 2026"
   },
   "RWA": {
-   "perUsd": 1428.48,
-   "src": "worldbank 2025"
+   "perUsd": 1482.09,
+   "src": "erapi 23 Dec 2026"
   },
   "COG": {
-   "perUsd": 581.928,
-   "src": "worldbank 2025"
+   "perUsd": 612.905,
+   "src": "erapi 23 Dec 2026"
   },
   "BHS": {
    "perUsd": 1,
-   "src": "worldbank 2025"
+   "src": "erapi 23 Dec 2026"
   },
   "NAM": {
-   "perUsd": 17.8887,
-   "src": "worldbank 2025"
+   "perUsd": 17.813,
+   "src": "erapi 23 Dec 2026"
   },
   "BRN": {
-   "perUsd": 1.3076,
-   "src": "worldbank 2025"
+   "perUsd": 1.30075,
+   "src": "erapi 23 Dec 2026"
   },
   "MWI": {
-   "perUsd": 1161.09,
-   "src": "worldbank 2023"
+   "perUsd": 1742.89,
+   "src": "erapi 23 Dec 2026"
   },
   "SOM": {
-   "perUsd": 23098,
-   "src": "worldbank 2017"
+   "perUsd": 571.087,
+   "src": "erapi 23 Dec 2026"
   },
   "GNQ": {
-   "perUsd": 581.928,
-   "src": "worldbank 2025"
+   "perUsd": 612.905,
+   "src": "erapi 23 Dec 2026"
   },
   "SSD": {
-   "perUsd": 2163.1,
-   "src": "worldbank 2024"
+   "perUsd": 6000.27,
+   "src": "erapi 23 Dec 2026"
   },
   "TGO": {
-   "perUsd": 581.928,
-   "src": "worldbank 2025"
+   "perUsd": 612.905,
+   "src": "erapi 23 Dec 2026"
   },
   "MRT": {
-   "perUsd": 36.4892,
-   "src": "worldbank 2023"
+   "perUsd": 41.0001,
+   "src": "erapi 23 Dec 2026"
   },
   "MNE": {
    "perUsd": 0.936505,
    "src": "ecb 2026-12-23"
   },
   "NCL": {
-   "perUsd": 105.864,
-   "src": "worldbank 2025"
+   "perUsd": 111.5,
+   "src": "erapi 23 Dec 2026"
   },
   "SLE": {
-   "perUsd": 21.3049,
-   "src": "worldbank 2023"
+   "perUsd": 22982.3,
+   "src": "erapi 23 Dec 2026"
   },
   "FJI": {
-   "perUsd": 2.29903,
-   "src": "worldbank 2025"
+   "perUsd": 2.32518,
+   "src": "erapi 23 Dec 2026"
   },
   "LBR": {
-   "perUsd": 191.307,
-   "src": "worldbank 2024"
+   "perUsd": 161.56,
+   "src": "erapi 23 Dec 2026"
   },
   "SWZ": {
-   "perUsd": 17.8889,
-   "src": "worldbank 2025"
+   "perUsd": 17.813,
+   "src": "erapi 23 Dec 2026"
   },
   "DJI": {
    "perUsd": 177.721,
-   "src": "worldbank 2025"
+   "src": "erapi 23 Dec 2026"
   },
   "SUR": {
-   "perUsd": 37.2602,
-   "src": "worldbank 2025"
+   "perUsd": 37.5007,
+   "src": "erapi 23 Dec 2026"
   },
   "BTN": {
-   "perUsd": 87.1584,
-   "src": "worldbank 2025"
+   "perUsd": 92.8232,
+   "src": "erapi 23 Dec 2026"
   },
   "BDI": {
-   "perUsd": 2943.14,
-   "src": "worldbank 2025"
+   "perUsd": 3015.59,
+   "src": "erapi 23 Dec 2026"
   },
   "BLZ": {
    "perUsd": 2,
-   "src": "worldbank 2025"
+   "src": "erapi 23 Dec 2026"
   },
   "CAF": {
-   "perUsd": 581.928,
-   "src": "worldbank 2025"
+   "perUsd": 612.905,
+   "src": "erapi 23 Dec 2026"
   },
   "GMB": {
-   "perUsd": 71.2875,
-   "src": "worldbank 2025"
+   "perUsd": 74.805,
+   "src": "erapi 23 Dec 2026"
   },
   "LSO": {
-   "perUsd": 17.8887,
-   "src": "worldbank 2025"
+   "perUsd": 17.813,
+   "src": "erapi 23 Dec 2026"
   },
   "GNB": {
-   "perUsd": 581.928,
-   "src": "worldbank 2025"
+   "perUsd": 612.905,
+   "src": "erapi 23 Dec 2026"
   },
   "ERI": {
-   "perUsd": 15.075,
-   "src": "worldbank 2025"
+   "perUsd": 15,
+   "src": "erapi 23 Dec 2026"
   },
   "TLS": {
    "perUsd": 1,
    "src": "usd"
   },
   "SLB": {
-   "perUsd": 8.32684,
-   "src": "worldbank 2025"
+   "perUsd": 8.10052,
+   "src": "erapi 23 Dec 2026"
+  },
+  "FLK": {
+   "perUsd": 0.781844,
+   "src": "erapi 23 Dec 2026"
+  },
+  "TWN": {
+   "perUsd": 33.1032,
+   "src": "erapi 23 Dec 2026"
+  },
+  "ESH": {
+   "perUsd": 140.256,
+   "src": "erapi 23 Dec 2026"
   },
   "ATF": {
    "perUsd": 0.936505,
@@ -658,9 +671,6 @@
   }
  },
  "missing": [
-  "PRK:KPW",
-  "FLK:FKP",
-  "TWN:TWD",
-  "ESH:DZD"
+  "PRK:KPW"
  ]
 }
