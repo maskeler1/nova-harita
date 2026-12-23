@@ -105,6 +105,17 @@ func _ready() -> void:
 	Game.troops[tur] = Game.manpower_cap(tur)
 	check(Game.recruit(tur) == 0.0, "no recruiting above the cap")
 
+	# mercenaries
+	Game.treasury[tur] = 1e14
+	var cap0 := Game.manpower_cap(tur)
+	var merc := Game.hire_mercs(tur)
+	check(merc > 0.0 and Game.troops[tur] > cap0 * 1.2, "mercenaries go over the army limit")
+	check(Game.manpower_cap(tur) > cap0 * 1.2, "mercenaries raise the limit while they serve")
+	check(Game.hire_mercs(tur) == 0.0, "one mercenary contract at a time")
+	Game.mercs[tur][1] = Game.day - 5
+	Game.tick()
+	check(Game.merc_extra(tur) == 0.0 and Game.troops[tur] <= Game.manpower_cap(tur) * 1.01, "mercenaries leave when the contract ends")
+
 	# upgrades
 	Game.treasury[tur] = 1e13
 	var q0 := Game.quality(tur)

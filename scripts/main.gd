@@ -807,7 +807,7 @@ func _recruit() -> void:
 	var got := Game.recruit(Game.player)
 	if got <= 0.0:
 		if Game.daily_flow(Game.player).full:
-			_toast_show("Asker sınırı dolu.", UI.T2, "Daha çok toprak ya da Geliştir'den ordu seviyesi sınırı büyütür")
+			_toast_show("Asker sınırı dolu.", UI.T2, "Daha çok toprak, ordu seviyesi ya da Geliştir'den paralı asker")
 		else:
 			_toast_show("Kasada para yok.", UI.RED)
 	else:
@@ -1039,6 +1039,8 @@ func _desktop_panel(t: int) -> Control:
 			v.add_child(ult)
 		var h2 := UI.hbox(10)
 		var dip_text := "Barış teklif et" if Game.is_at_war(p, d) else ("İttifakı bitir" if Game.is_ally(p, d) else "İttifak öner")
+		if dip_text == "İttifak öner" and Game.can_ally(p, d) == "":
+			dip_text = "İttifak öner · şans %s" % Fmt.pct(Game.alliance_chance(p, d))
 		var dip := UI.button(dip_text, "dove" if Game.is_at_war(p, d) else "hand", UI.GREEN, false, 15, 48)
 		dip.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		dip.pressed.connect(_do_diplo.bind(t))
@@ -1132,7 +1134,10 @@ func _phone_panel(t: int) -> Control:
 			v.add_child(wl)
 	if d != p:
 		var h2 := UI.hbox(10)
-		var dip := UI.button("Barış" if Game.is_at_war(p, d) else ("İttifakı bitir" if Game.is_ally(p, d) else "İttifak"), "dove" if Game.is_at_war(p, d) else "hand", UI.GREEN, false, 14, 46)
+		var dip_label := "Barış" if Game.is_at_war(p, d) else ("İttifakı bitir" if Game.is_ally(p, d) else "İttifak")
+		if dip_label == "İttifak" and Game.can_ally(p, d) == "":
+			dip_label = "İttifak %s" % Fmt.pct(Game.alliance_chance(p, d))
+		var dip := UI.button(dip_label, "dove" if Game.is_at_war(p, d) else "hand", UI.GREEN, false, 14, 46)
 		dip.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		dip.pressed.connect(_do_diplo.bind(t))
 		h2.add_child(dip)
@@ -1379,7 +1384,11 @@ func _toast_show(text: String, col: Color, sub := "") -> void:
 		v.add_child(s)
 	hud.add_child(p)
 	p.reset_size()
-	p.position = Vector2((W - p.size.x) / 2.0 - (200.0 if (_panel and not phone) else 0.0), 90.0 if not phone else 170.0)
+	var top_y := 90.0
+	if phone:
+		# below the top bar, the war banner and the news strip
+		top_y = 112.0 + (52.0 if is_instance_valid(_war_banner) else 0.0) + (50.0 if is_instance_valid(_news_strip) else 0.0)
+	p.position = Vector2((W - p.size.x) / 2.0 - (200.0 if (_panel and not phone) else 0.0), top_y)
 	_toast = p
 	if _toast_tween:
 		_toast_tween.kill()
@@ -1405,8 +1414,6 @@ func _modal_custom(title: String, content: Control, buttons: Array) -> void:
 	shade.color = Color(0, 0, 0, 0.55)
 	shade.set_anchors_preset(Control.PRESET_FULL_RECT)
 	hud.add_child(shade)
-	shade.position = Vector2.ZERO
-	shade.size = Vector2(W, H)
 	var card := UI.panel(22)
 	var v := UI.vbox(12)
 	card.add_child(v)
@@ -1768,8 +1775,44 @@ func _show_upgrades() -> void:
 				_show_upgrades())
 		h.add_child(b)
 		v.add_child(row)
+	v.add_child(_merc_row())
 	v.add_child(UI.label("Kasa: %s" % Fmt.money(Game.treasury[p], p), 13, UI.GOLD, UI.font_mid))
 	_modal_custom("Geliştir", v, [["Kapat", "x", UI.T2, false, _resume_modal]])
+
+
+## Mercenaries: soldiers over the army limit for a while, at three times the price.
+func _merc_row() -> Control:
+	var p := Game.player
+	var row := UI.panel(12, UI.BG2, 12)
+	var h := UI.hbox(12)
+	row.add_child(h)
+	h.add_child(UI.icon("plus", 24, UI.BLUE))
+	var tv := UI.vbox(2)
+	tv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var left := Game.merc_days_left(p)
+	var head := "Paralı asker" if left <= 0 else "Paralı asker · %d gün kaldı" % left
+	tv.add_child(UI.label(head, 16, UI.T1, UI.font_disp))
+	var txt := "%s asker hemen gelir, asker sınırını %d gün aşar. Normal askerin üç katı pahalı." % [Fmt.troops(Game.merc_amount(p)), Game.MERC_DAYS]
+	if left > 0:
+		txt = "%s paralı asker yanında. Sözleşme bitince evlerine dönerler." % Fmt.troops(Game.merc_extra(p))
+	var dl := UI.label(txt, 12, UI.T2)
+	dl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	dl.custom_minimum_size = Vector2(minf(W - 220.0, 230.0), 0)
+	tv.add_child(dl)
+	h.add_child(tv)
+	var cost := Game.merc_cost(p)
+	var can := left <= 0 and Game.treasury[p] >= cost
+	var b := UI.button("Tutuldu" if left > 0 else Fmt.money(cost, p), "" if left > 0 else "plus", UI.BLUE if can else UI.T3, can, 14, 44)
+	b.disabled = not can
+	b.pressed.connect(func():
+		var got := Game.hire_mercs(p)
+		if got > 0.0:
+			_toast_show("%s paralı asker katıldı" % Fmt.troops(got), UI.BLUE, "%d gün sonra giderler" % Game.MERC_DAYS)
+			Sfx.play("click")
+			_refresh_hud()
+			_show_upgrades())
+	h.add_child(b)
+	return row
 
 
 func _cheapest_upgrade_text() -> String:
