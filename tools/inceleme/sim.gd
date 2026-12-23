@@ -12,6 +12,8 @@ var fronts_lost := 0
 var bot_attacks: Array = []   # [chance, won]
 var _open_est := {}           # target -> chance at start
 var out_dir := ""
+var accept_peace := true
+var end_reasons := {}
 
 
 func p(s: String) -> void:
@@ -31,18 +33,29 @@ func _ready() -> void:
 	Game.player_attacked.connect(func(_f): player_attacked += 1)
 	Game.peace_offer.connect(func(n):
 		peace_offers += 1
-		Game.make_peace(Game.player, n))
+		if accept_peace:
+			Game.make_peace(Game.player, n))
 	Game.game_over.connect(func(won): ended["won" if won else "lost"] += 1)
 	Game.front_ended.connect(func(f, won):
 		if f.attacker == Game.player and _open_est.has(f.target):
 			bot_attacks.append([_open_est[f.target], won])
-			_open_est.erase(f.target))
+			_open_est.erase(f.target)
+			var r := "alındı" if won else ("barış" if not Game.is_at_war(f.attacker, f.defender) else ("başkası aldı" if Game.own[f.target] != f.defender else "saldırı tükendi"))
+			end_reasons[r] = end_reasons.get(r, 0) + 1)
 
 	p("# Simülasyon raporu (v0.1.0)\n")
 	_world_only()
 	_start_economy()
 	_bots()
 	_calibration()
+	p("Cephelerin bitiş sebebi (barışı kabul eden bot): %s\n" % str(end_reasons))
+	accept_peace = false
+	bot_attacks.clear()
+	end_reasons.clear()
+	p("## 4b. Aynı botlar, AI barış tekliflerini reddederse\n")
+	_bots()
+	_calibration()
+	p("Cephelerin bitiş sebebi (barışı reddeden bot): %s\n" % str(end_reasons))
 	_alliances()
 	_perf()
 	var f := FileAccess.open(out_dir.path_join("sim.md"), FileAccess.WRITE)

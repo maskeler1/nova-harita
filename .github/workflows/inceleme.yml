@@ -25,6 +25,7 @@ jobs:
           mkdir -p out
           timeout 900 godot --headless --path . res://tools/inceleme/sim.tscn -- --out=$PWD/out 2>&1 | tail -n 300 > out/sim-log.txt || true
       - name: Screens
+        if: hashFiles('tools/inceleme/SADECE_SIM') == ''
         shell: bash
         run: |
           run() { timeout 600 xvfb-run -a -s "-screen 0 $2x24" godot --path . --rendering-driver opengl3 --resolution $2 --position 0,0 res://tools/inceleme/ui.tscn -- --out=$PWD/out/$1 --tag=$1 2>&1 | grep -E "SCRIPT ERROR|ERROR|at:|^[A-ZÇĞİÖŞÜ]" | head -n 120 > out/$1-log.txt || true; }
