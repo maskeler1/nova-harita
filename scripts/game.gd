@@ -15,6 +15,9 @@ signal ally_attacked(ally: int, attacker: int)
 signal player_attacked(f: Dictionary)
 signal player_broke(broke: bool)
 signal game_over(won: bool)
+signal goal_done(id: String, title: String, reward: float)
+signal year_over(year: int, summary: Dictionary)
+signal player_event(ev: Dictionary)
 
 const TAX := 0.05                 # share of GDP the state can use for this game
 const DAY_SECONDS := [0.0, 0.8, 0.4, 0.2, 0.1]   # paused, 1x, 2x, 4x, 8x
@@ -75,6 +78,24 @@ var fronts: Array = []            # Array of Dictionary
 var garrison: Dictionary = {}     # territory -> extra defenders sent there
 var hostile: Dictionary = {}      # nations that joined against the player
 var broke := false                # the player cannot pay the army
+var goals_done: Dictionary = {}   # goal id -> day reached
+var year_stats: Dictionary = {}   # what happened to the player this year
+var _next_event := 45             # day of the next event for the player
+var _ultimatum_day: Dictionary = {}
+
+## Goals on the way to the win, in order. [id, title, kind, value]
+const GOALS := [
+	["ilk", "İlk toprağını al", "lands", 2],
+	["muttefik", "Bir müttefik edin", "allies", 1],
+	["gelistir3", "Bir geliştirmeyi 3. seviyeye çıkar", "level", 3],
+	["bes", "5 ülkeye ulaş", "lands", 5],
+	["dunya3", "Dünya ekonomisinin %3'ünü al", "share", 0.03],
+	["on", "10 ülkeye ulaş", "lands", 10],
+	["dunya10", "Dünya ekonomisinin %10'unu al", "share", 0.10],
+	["yirmi", "20 ülkeye ulaş", "lands", 20],
+	["dunya25", "Dünya ekonomisinin %25'ini al", "share", 0.25],
+	["kirk", "40 ülkeye ulaş", "lands", 40],
+]
 var _last_ally_try: Dictionary = {}
 var _offer_cooldown: Dictionary = {}
 var _ally_offer_day: Dictionary = {}
@@ -101,7 +122,8 @@ func new_game(player_index: int, seed_value := 0, diff_index := 1) -> void:
 	floor_troops = PackedFloat64Array(); floor_troops.resize(n)
 	pop = PackedFloat64Array(); pop.resize(n)
 	levels.clear(); color.clear(); allies.clear(); truce.clear(); at_war.clear(); fronts.clear()
-	garrison.clear(); hostile.clear()
+	garrison.clear(); hostile.clear(); goals_done.clear(); _ultimatum_day.clear()
+	_next_event = 45
 	_last_ally_try.clear(); _offer_cooldown.clear(); _ally_offer_day.clear()
 	for i in n:
 		var c: Dictionary = Data.countries[i]
@@ -126,6 +148,7 @@ func new_game(player_index: int, seed_value := 0, diff_index := 1) -> void:
 	won_once = false
 	broke = false
 	started = true
+	_new_year_stats()
 
 
 func _process(delta: float) -> void:
@@ -492,6 +515,8 @@ func attack(n: int, t: int, share := ATTACK_SHARE) -> Dictionary:
 	fronts.append(f)
 	var new_war := not is_at_war(n, d)
 	at_war[key(n, d)] = day
+	if new_war and (n == player or d == player):
+		year_stats.wars += 1
 	if new_war:
 		news.emit("%s, %s savaş açtı" % [Data.name_of(n), Fmt.dat(Data.name_of(d))], color[n] if n != player else PLAYER_COLOR, "%s cephesi" % Data.name_of(t))
 	front_started.emit(f)
@@ -624,6 +649,8 @@ func make_peace(a: int, b: int) -> void:
 	if not gained.is_empty():
 		sub = "%s el değiştirdi · %s" % [", ".join(gained), sub]
 	news.emit("%s ile %s barış yaptı" % [Data.name_of(a), Data.name_of(b)], Color("#5BD08A"), sub)
+	if a == player or b == player:
+		year_stats.peace += 1
 	_check_win()
 
 
@@ -769,6 +796,18 @@ func tick() -> void:
 	_tick_revolts()
 	_tick_wars()
 	_tick_ai()
+	if day % 5 == 0:
+		_check_goals()
+	if day >= _next_event:
+		_world_event()
+	if day % 365 == 0 and player >= 0 and alive[player]:
+		var s := year_stats.duplicate()
+		s.lands = territory_count(player)
+		s.share = world_share(player)
+		s.troops = troops[player]
+		s.treasury = treasury[player]
+		year_over.emit(day / 365, s)
+		_new_year_stats()
 	day_passed.emit(day)
 
 
@@ -817,6 +856,10 @@ func _capture(f: Dictionary) -> void:
 	treasury[to] += loot
 	_end_front(f, true, false)
 	captured.emit(t, loser, to)
+	if to == player:
+		year_stats.took += 1
+	elif loser == player:
+		year_stats.lost += 1
 	var sub := "Gelir +%s / gün" % Fmt.money(gdp[t] * TAX / 365.0 * 0.5, player if player >= 0 else to)
 	news.emit("%s, %s aldı" % [Data.name_of(to), Fmt.acc(Data.name_of(t))], PLAYER_COLOR if to == player else color[to], sub)
 	_check_gone(loser)
@@ -911,6 +954,8 @@ func _free(t: int) -> void:
 	if not is_at_war(from, t):
 		truce[key(from, t)] = day + 120
 	revolted.emit(t, from, t)
+	if from == player:
+		year_stats.revolts += 1
 	var col := Color("#FF8A5B")
 	if reborn:
 		news.emit("%s bağımsızlığını ilan etti" % Data.name_of(t), col, "%s yönetimine karşı ayaklandı" % Fmt.gen(Data.name_of(from)))
@@ -1098,6 +1143,220 @@ func _coalition() -> void:
 		news.emit("%s seni tehdit olarak görüyor" % Data.name_of(a), Color("#FF6B5E"), "Büyüdükçe komşuların sana karşı hazırlanıyor")
 
 
+# ---------------------------------------------------------------- goals, years, events, demands
+
+func _new_year_stats() -> void:
+	year_stats = {"took": 0, "lost": 0, "revolts": 0, "wars": 0, "peace": 0,
+		"share0": world_share(player) if player >= 0 and own.size() > 0 else 0.0,
+		"lands0": territory_count(player) if player >= 0 and own.size() > 0 else 0}
+
+
+func goal_reward(_id: String) -> float:
+	return income(player) * 20.0
+
+
+func goal_progress(g: Array) -> float:
+	match g[2]:
+		"lands":
+			return float(territory_count(player))
+		"share":
+			return world_share(player)
+		"allies":
+			return float(ally_count(player))
+		"level":
+			var best := 0
+			for k in UPGRADES:
+				best = maxi(best, level(player, k))
+			return float(best)
+	return 0.0
+
+
+## The next goals that are not reached yet.
+func open_goals(count := 3) -> Array:
+	var out: Array = []
+	for g in GOALS:
+		if not goals_done.has(g[0]):
+			out.append(g)
+			if out.size() >= count:
+				break
+	return out
+
+
+func _check_goals() -> void:
+	if player < 0 or not alive[player]:
+		return
+	for g in GOALS:
+		if goals_done.has(g[0]):
+			continue
+		if goal_progress(g) >= float(g[3]):
+			goals_done[g[0]] = day
+			var r := goal_reward(g[0])
+			treasury[player] += r
+			goal_done.emit(g[0], g[1], r)
+
+
+## Something happens in the world every few weeks; now and then it is the player's to decide.
+func _world_event() -> void:
+	_next_event = day + rng.randi_range(25, 45)
+	if player >= 0 and alive[player] and rng.randf() < 0.4:
+		_player_event()
+		return
+	var k := -1
+	for i in 20:
+		var c := rng.randi_range(0, own.size() - 1)
+		if alive[c] and c != player:
+			k = c
+			break
+	if k < 0:
+		return
+	var kind := rng.randi_range(0, 4)
+	var col := Color("#C9B98A")
+	match kind:
+		0:
+			for t in territories_of(k):
+				gdp[t] *= 0.96
+			news.emit("%s kuraklıkla boğuşuyor" % Data.name_of(k), col, "Ekonomisi %4 küçüldü")
+		1:
+			for t in territories_of(k):
+				gdp[t] *= 1.05
+			news.emit("%s ekonomisi hızla büyüyor" % Data.name_of(k), col, "Ekonomisi %5 büyüdü")
+		2:
+			troops[k] *= 0.88
+			news.emit("%s ordusunda darbe girişimi" % Data.name_of(k), col, "Ordusu %12 küçüldü")
+		3:
+			troops[k] *= 0.95
+			for t in territories_of(k):
+				gdp[t] *= 0.98
+			news.emit("%s salgınla uğraşıyor" % Data.name_of(k), col, "Ordu ve ekonomi zayıfladı")
+		_:
+			for t in territories_of(k):
+				gdp[t] *= 1.07
+			news.emit("%s topraklarında zengin maden bulundu" % Data.name_of(k), col, "Ekonomisi %7 büyüdü")
+
+
+const PLAYER_EVENTS := [
+	{"id": "maden", "title": "Yeni bir maden bulundu",
+		"body": "Mühendisler zengin bir maden yatağı buldu. Hemen satarsan kasaya para girer, işletirsen ekonomin kalıcı olarak büyür.",
+		"a": "Hemen sat", "b": "İşlet"},
+	{"id": "grev", "title": "İşçiler greve çıktı",
+		"body": "Fabrikalarda grev var. Maaşları artırırsan kasadan para çıkar, artırmazsan ekonomi küçülür ve aldığın yerler huzursuzlanır.",
+		"a": "Maaşları artır", "b": "Görmezden gel"},
+	{"id": "gonullu", "title": "Gönüllüler orduya yazılmak istiyor",
+		"body": "Binlerce genç orduya katılmak istiyor. Kabul edersen ordun hemen büyür, etmezsen ekonomide çalışırlar.",
+		"a": "Orduya al", "b": "Ekonomide çalışsınlar"},
+	{"id": "kriz", "title": "Bankalarda kriz var",
+		"body": "Bankalar zor durumda. Kurtarırsan kasadan büyük para çıkar, kurtarmazsan ekonomin bir süre küçülür.",
+		"a": "Bankaları kurtar", "b": "Kendi başlarına kalsınlar"},
+]
+
+
+func _player_event() -> void:
+	var ev: Dictionary = PLAYER_EVENTS[rng.randi_range(0, PLAYER_EVENTS.size() - 1)].duplicate()
+	var inc := income(player)
+	match ev.id:
+		"maden":
+			ev.a_text = "Kasaya %s girer." % Fmt.money(inc * 40.0, player)
+			ev.b_text = "Ekonomin %6 büyür."
+		"grev":
+			ev.a_text = "Kasadan %s çıkar." % Fmt.money(inc * 15.0, player)
+			ev.b_text = "Ekonomin %3 küçülür, aldığın yerler huzursuzlanır."
+		"gonullu":
+			ev.a_text = "Orduna %s asker katılır." % Fmt.troops(manpower_cap(player) * 0.08)
+			ev.b_text = "Ekonomin %3 büyür."
+		"kriz":
+			ev.a_text = "Kasadan %s çıkar." % Fmt.money(minf(treasury[player] * 0.25, inc * 30.0), player)
+			ev.b_text = "Ekonomin %6 küçülür."
+	player_event.emit(ev)
+
+
+## Applies the player's choice for an event: true = first option.
+func answer_event(id: String, first: bool) -> void:
+	var p := player
+	var inc := income(p)
+	match id:
+		"maden":
+			if first:
+				treasury[p] += inc * 40.0
+			else:
+				_scale_home(p, 1.06)
+		"grev":
+			if first:
+				treasury[p] = maxf(treasury[p] - inc * 15.0, 0.0)
+			else:
+				_scale_home(p, 0.97)
+				for t in territories_of(p):
+					if t != p:
+						unrest[t] = minf(unrest[t] + 0.25, 1.0)
+		"gonullu":
+			if first:
+				troops[p] += manpower_cap(p) * 0.08
+			else:
+				_scale_home(p, 1.03)
+		"kriz":
+			if first:
+				treasury[p] = maxf(treasury[p] - minf(treasury[p] * 0.25, inc * 30.0), 0.0)
+			else:
+				_scale_home(p, 0.94)
+
+
+func _scale_home(n: int, f: float) -> void:
+	for t in territories_of(n):
+		gdp[t] *= f
+
+
+## Asking a much weaker neighbour to hand over land without a war.
+func ultimatum_chance(n: int, t: int) -> float:
+	var d := own[t]
+	if d == n or is_ally(n, d) or in_truce(n, d) or is_at_war(n, d) or source_for(n, t) < 0:
+		return 0.0
+	var ratio := free_troops(n) * quality(n) / maxf(defence_strength(t), 1.0)
+	var c := clampf((ratio - 3.0) / 6.0, 0.0, 0.75)
+	if t == d:
+		c *= 0.5      # giving up the homeland is much harder
+	if hostile.has(d):
+		c *= 0.5
+	return c
+
+
+func can_ultimatum(n: int, t: int) -> String:
+	var d := own[t]
+	if d == n:
+		return "Burası zaten senin."
+	if is_at_war(n, d):
+		return "Savaştasınız."
+	if is_ally(n, d):
+		return "Müttefikinden toprak isteyemezsin."
+	if in_truce(n, d):
+		return "Ateşkes var."
+	if source_for(n, t) < 0:
+		return "Sınırın yok."
+	var last: int = _ultimatum_day.get(d, -999)
+	if day - last < 90:
+		return "%d gün sonra yine isteyebilirsin." % (90 - (day - last))
+	return ""
+
+
+## Returns true when the land is handed over. A refusal angers them: no truce, a cooldown.
+func ultimatum(n: int, t: int) -> bool:
+	if can_ultimatum(n, t) != "":
+		return false
+	var d := own[t]
+	_ultimatum_day[d] = day
+	if rng.randf() < ultimatum_chance(n, t):
+		own[t] = n
+		unrest[t] = 0.6
+		garrison.erase(t)
+		captured.emit(t, d, n)
+		news.emit("%s, %s %s bıraktı" % [Data.name_of(d), Fmt.dat(Data.name_of(n)), Fmt.acc(Data.name_of(t))], PLAYER_COLOR if n == player else color[n], "Savaşmadan teslim etti")
+		if n == player:
+			year_stats.took += 1
+		_check_gone(d)
+		_check_win()
+		return true
+	news.emit("%s, %s isteğini reddetti" % [Data.name_of(d), Fmt.gen(Data.name_of(n))], Color("#93A0B5"), "%s vermedi" % Fmt.acc(Data.name_of(t)))
+	return false
+
+
 # ---------------------------------------------------------------- save / load
 
 func save_dict() -> Dictionary:
@@ -1120,6 +1379,7 @@ func save_dict() -> Dictionary:
 		"floor": Array(floor_troops), "levels": levels,
 		"allies": al, "truce": truce, "at_war": at_war, "fronts": fs,
 		"garrison": gs, "hostile": hostile.keys(),
+		"goals": goals_done, "year": year_stats, "next_event": _next_event,
 	}
 
 
@@ -1172,4 +1432,12 @@ func load_dict(s: Dictionary) -> bool:
 	hostile = {}
 	for h in s.get("hostile", []):
 		hostile[int(h)] = true
+	goals_done = {}
+	var gd: Dictionary = s.get("goals", {})
+	for k in gd:
+		goals_done[k] = int(gd[k])
+	var ys: Dictionary = s.get("year", {})
+	for k in ys:
+		year_stats[k] = ys[k]
+	_next_event = int(s.get("next_event", day + 30))
 	return true
