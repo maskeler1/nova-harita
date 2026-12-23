@@ -600,6 +600,9 @@ func _unhandled_input(ev) -> void:
 				_press_pos = ev.position
 				_moved = 0.0
 			else:
+				if not _dragging:
+					# the press went to a button; its release is not a map click
+					return
 				_dragging = false
 				if _moved < 10.0 and _touches.size() < 2:
 					var t := Data.territory_at(screen_to_world(ev.position))
