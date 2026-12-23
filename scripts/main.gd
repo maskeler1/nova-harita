@@ -242,7 +242,7 @@ func _build_start() -> void:
 	v.add_child(UI.label("Bir ülke seç", 34 if not phone else 26, UI.T1, UI.font_disp))
 	var info := UI.label("Haritada bir ülkeye dokun. Toprak al, büyü, dünyayı kendi rengine boya.", 14, UI.T2)
 	info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	info.custom_minimum_size = Vector2(minf(W - 60.0, 440.0), 0)
+	info.custom_minimum_size = Vector2(minf(W - 96.0, 440.0), 0)
 	v.add_child(info)
 	if FileAccess.file_exists(SAVE_PATH):
 		var cont := UI.button("Devam et", "play", UI.GOLD, true, 16, 44)
@@ -251,7 +251,7 @@ func _build_start() -> void:
 	_search = LineEdit.new()
 	_search.placeholder_text = "Ülke ara"
 	_search.text = _search_text
-	_search.custom_minimum_size = Vector2(minf(W - 60.0, 440.0), 42)
+	_search.custom_minimum_size = Vector2(minf(W - 96.0, 440.0), 42)
 	_search.add_theme_font_override("font", UI.font_reg)
 	_search.add_theme_font_size_override("font_size", 15)
 	_search.add_theme_stylebox_override("normal", UI.panel_style(UI.BG2, 12, UI.LINE, 10))
@@ -263,7 +263,7 @@ func _build_start() -> void:
 	_fill_search()
 	var ver := UI.label("Sürüm %s" % VERSION, 11, UI.T3)
 	v.add_child(ver)
-	_place(card, Vector2(24, 24 if not phone else 56))
+	_place(card, Vector2(24 if not phone else 14, 24 if not phone else 56))
 
 	if sel >= 0:
 		var c: Dictionary = Data.countries[sel]
