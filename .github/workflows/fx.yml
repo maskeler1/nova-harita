@@ -6,6 +6,9 @@ on:
     paths:
       - tools/fetch-fx.mjs
 
+permissions:
+  contents: write
+
 jobs:
   fx:
     runs-on: ubuntu-latest
@@ -15,6 +18,15 @@ jobs:
         with:
           node-version: 22
       - run: node tools/fetch-fx.mjs
+      - name: Commit data/fx.json
+        if: github.event_name == 'push'
+        run: |
+          cp fx-out/fx.json data/fx.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/fx.json
+          git commit -m "Update exchange rates" || exit 0
+          git push
       - uses: actions/upload-artifact@v4
         with:
           name: fx

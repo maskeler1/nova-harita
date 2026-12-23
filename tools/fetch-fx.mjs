@@ -1,5 +1,5 @@
 // Fetches exchange rates for every country's currency (local currency per 1 US dollar).
-// Run in GitHub Actions (see .github/workflows/fx.yml); the result is committed as data/fx.json.
+// Runs in GitHub Actions (see .github/workflows/fx.yml); the result is committed as data/fx.json.
 // Sources:
 //  - European Central Bank daily reference rates (about 30 currencies), converted through EUR.
 //  - World Bank "Official exchange rate" (PA.NUS.FCRF), most recent yearly value, for the rest.
