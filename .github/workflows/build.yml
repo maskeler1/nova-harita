@@ -1,0 +1,95 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+env:
+  GODOT_VERSION: 4.5.1
+
+jobs:
+  test:
+    name: Tests
+    runs-on: ubuntu-latest
+    container: barichello/godot-ci:4.5.1
+    steps:
+      - uses: actions/checkout@v4
+      - name: Import project
+        run: godot --headless --path . --import || godot --headless --path . --editor --quit || true
+      - name: Run tests
+        run: timeout 600 godot --headless --path . res://tests/test_runner.tscn
+
+  shots:
+    name: Screenshots
+    runs-on: ubuntu-latest
+    container: barichello/godot-ci:4.5.1
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install a virtual screen
+        run: |
+          apt-get update -qq
+          apt-get install -y -qq --no-install-recommends xvfb xauth libxcursor1 libxinerama1 libxrandr2 libxi6 libgl1 libgl1-mesa-dri libglx-mesa0 libfontconfig1 libxkbcommon0 > /dev/null
+      - name: Import project
+        run: godot --headless --path . --import || godot --headless --path . --editor --quit || true
+      - name: Desktop screenshots
+        run: timeout 600 xvfb-run -a -s "-screen 0 1920x1080x24" godot --path . --rendering-driver opengl3 --resolution 1920x1080 --position 0,0 -- --shots=$PWD/shots/masaustu
+      - name: Phone screenshots
+        run: timeout 600 xvfb-run -a -s "-screen 0 1080x2340x24" godot --path . --rendering-driver opengl3 --resolution 1080x2340 --position 0,0 -- --shots=$PWD/shots/telefon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ekran-goruntuleri
+          path: shots/
+
+  windows:
+    name: Windows
+    runs-on: ubuntu-latest
+    needs: test
+    container: barichello/godot-ci:4.5.1
+    steps:
+      - uses: actions/checkout@v4
+      - name: Templates
+        run: |
+          mkdir -v -p ~/.local/share/godot/export_templates/
+          mv /root/.local/share/godot/export_templates/${GODOT_VERSION}.stable ~/.local/share/godot/export_templates/${GODOT_VERSION}.stable
+      - name: Import project
+        run: godot --headless --path . --import || godot --headless --path . --editor --quit || true
+      - name: Export
+        run: |
+          mkdir -v -p build/windows
+          godot --headless --path . --export-release "Windows Desktop" build/windows/NOVA-Harita.exe
+          ls -la build/windows
+      - uses: actions/upload-artifact@v4
+        with:
+          name: NOVA-Harita-Windows
+          path: build/windows/
+
+  android:
+    name: Android
+    runs-on: ubuntu-latest
+    needs: test
+    container: barichello/godot-ci:4.5.1
+    env:
+      GODOT_ANDROID_KEYSTORE_DEBUG_PATH: /root/debug.keystore
+      GODOT_ANDROID_KEYSTORE_DEBUG_USER: androiddebugkey
+      GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD: android
+    steps:
+      - uses: actions/checkout@v4
+      - name: Templates and Android settings
+        run: |
+          mkdir -v -p ~/.local/share/godot/export_templates/
+          mkdir -v -p ~/.config/
+          cp -r /root/.config/godot ~/.config/godot || true
+          mv /root/.local/share/godot/export_templates/${GODOT_VERSION}.stable ~/.local/share/godot/export_templates/${GODOT_VERSION}.stable
+      - name: Import project
+        run: godot --headless --path . --import || godot --headless --path . --editor --quit || true
+      - name: Export
+        run: |
+          mkdir -v -p build/android
+          godot --headless --path . --export-debug "Android" build/android/NOVA-Harita.apk
+          ls -la build/android
+      - uses: actions/upload-artifact@v4
+        with:
+          name: NOVA-Harita-Android
+          path: build/android/
