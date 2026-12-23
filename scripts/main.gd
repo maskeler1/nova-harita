@@ -1888,7 +1888,7 @@ func _auto_calm_row() -> Control:
 	h.add_child(UI.icon("dove", 24, UI.GREEN))
 	var tv := UI.vbox(2)
 	tv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	tv.add_child(UI.label("Huzuru kendim sağlarım" if not Game.auto_calm else "Huzur kendiliğinden", 16, UI.T1, UI.font_disp))
+	tv.add_child(UI.label("Huzuru kendiliğinden sağla", 16, UI.T1, UI.font_disp))
 	var dl := UI.label("Açıkken huzursuz yerler kasada yeterli para varsa kendiliğinden sakinleşir. Her biri yine parayla.", 12, UI.T2)
 	dl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	dl.custom_minimum_size = Vector2(minf(W - 220.0, 230.0), 0)
