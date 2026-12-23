@@ -1593,9 +1593,32 @@ func _open_menu() -> void:
 	v.add_child(h)
 	if not phone:
 		v.add_child(UI.label("Kısayollar: Boşluk duraklatır, 1–4 hız, R asker toplar, G geliştirir, Esc kapatır.", 12, UI.T3))
+	var about := UI.button("Hakkında ve lisanslar", "", UI.T2, false, 13, 36)
+	about.pressed.connect(_open_about)
+	v.add_child(about)
 	v.add_child(UI.label("NOVA Harita %s" % VERSION, 11, UI.T3))
 	_modal_custom("Menü", v,
 		[["Devam", "play", UI.GOLD, true, _resume_modal], ["Yeni oyun", "flag", UI.T2, false, _confirm_new_game]])
+
+
+func _open_about() -> void:
+	var lines := [
+		"NOVA Harita %s" % VERSION,
+		"",
+		"Oyun motoru: Godot Engine, MIT lisansı. © Godot Engine contributors, Juan Linietsky, Ariel Manzur.",
+		"Ülke sınırları: Natural Earth (kamu malı), world-atlas üzerinden (ISC).",
+		"Ülke bilgileri: mledoze/countries (world-countries), ODbL 1.0.",
+		"Bayraklar: flag-icons, MIT lisansı.",
+		"Başkent ve şehir konumları: SimpleMaps World Cities Basic, CC BY 4.0.",
+		"Yazı tipleri: Inter ve Space Grotesk, SIL Open Font License 1.1.",
+		"Döviz kurları: Avrupa Merkez Bankası, open.er-api.com, Dünya Bankası.",
+		"",
+		"Lisans metinlerinin tamamı oyunun GitHub sayfasında, THIRD_PARTY.md ve licenses klasöründe.",
+	]
+	var l := UI.label("\n".join(PackedStringArray(lines)), 13, UI.T2)
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.custom_minimum_size = Vector2(minf(W - 80.0, 440.0), 0)
+	_modal_custom("Hakkında", l, [["Geri", "x", UI.T2, false, _open_menu]])
 
 
 func _confirm_new_game() -> void:

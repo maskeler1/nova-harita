@@ -9,15 +9,16 @@ Eski NOVA (`Yeni-ufuklar`) olduğu gibi duruyor; bu ayrı bir uygulama.
 - **Bütçe:** ekonomiye verdiğin pay kasada birikir ve ülkeyi büyütür, orduya verdiğin pay her gün asker olur.
 - **Asker topla:** kasadaki paranın dörtte biriyle hemen asker alırsın.
 - **Saldır:** haritadan bir komşu seç. Panel kazanma şansını, süreyi ve kaybını gösterir. Cephe çizgisi her gün ilerler.
-- **Barış / İttifak:** savaştığın ülkeye barış teklif edersin, diğerleriyle ittifak kurarsın.
+- **Barış / İttifak:** barışta yarısından fazlasını aldığın yer sende kalır, kaybeden tazminat öder. Müttefikler saldırıya uğrayana yardım eder.
+- **Geliştir:** kasadaki parayla ordu, ekonomi ve kale seviyesi alırsın.
+- **Hedef:** dünya ekonomisinin yarısı. Zorluk: Kolay, Normal, Zor.
 - Yapay zekâ ülkeleri de birbirine saldırır; harita sürekli değişir.
 
 ## İndirme
 
-Her derleme GitHub Actions'da yapılır. **Actions → Build → son çalışma → Artifacts** altında:
-- `NOVA-Harita-Windows` (Windows .exe)
-- `NOVA-Harita-Android` (Android .apk, deneme imzalı)
-- `ekran-goruntuleri`
+Ana daldaki son derleme **Releases → son-surum** sayfasındadır:
+- `NOVA-Harita-Windows.zip`: açıp `NOVA-Harita.exe`'yi çalıştır.
+- `NOVA-Harita-Android.apk`: telefona indirip kur. Kendi imzanla imzalamak için `docs/ANDROID-IMZA.md`.
 
 ## Geliştirme
 
@@ -26,4 +27,4 @@ Her derleme GitHub Actions'da yapılır. **Actions → Build → son çalışma 
 - `tools/fetch-fx.mjs`: döviz kurları (Avrupa Merkez Bankası + Dünya Bankası) → `data/fx.json`.
 - Testler: `godot --headless --path . res://tests/test_runner.tscn`
 
-Kaynaklar: Natural Earth (world-atlas), mledoze/countries (world-countries), flag-icons (MIT), Inter ve Space Grotesk yazı tipleri (OFL).
+Kullanılan kaynaklar ve lisansları: `THIRD_PARTY.md` ve `licenses/`.
