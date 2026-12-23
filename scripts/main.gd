@@ -1840,6 +1840,7 @@ func _show_upgrades() -> void:
 		h.add_child(b)
 		v.add_child(row)
 	v.add_child(_merc_row())
+	v.add_child(_auto_calm_row())
 	v.add_child(UI.label("Kasa: %s" % Fmt.money(Game.treasury[p], p), 13, UI.GOLD, UI.font_mid))
 	_modal_custom("Geliştir", v, [["Kapat", "x", UI.T2, false, _resume_modal]])
 
@@ -1875,6 +1876,30 @@ func _merc_row() -> Control:
 			Sfx.play("click")
 			_refresh_hud()
 			_show_upgrades())
+	h.add_child(b)
+	return row
+
+
+## A switch that lets restless land be calmed without opening each one.
+func _auto_calm_row() -> Control:
+	var row := UI.panel(12, UI.BG2, 12)
+	var h := UI.hbox(12)
+	row.add_child(h)
+	h.add_child(UI.icon("dove", 24, UI.GREEN))
+	var tv := UI.vbox(2)
+	tv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	tv.add_child(UI.label("Huzuru kendim sağlarım" if not Game.auto_calm else "Huzur kendiliğinden", 16, UI.T1, UI.font_disp))
+	var dl := UI.label("Açıkken huzursuz yerler kasada yeterli para varsa kendiliğinden sakinleşir. Her biri yine parayla.", 12, UI.T2)
+	dl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	dl.custom_minimum_size = Vector2(minf(W - 220.0, 230.0), 0)
+	tv.add_child(dl)
+	h.add_child(tv)
+	var b := UI.button("Açık" if Game.auto_calm else "Kapalı", "", UI.GREEN if Game.auto_calm else UI.T2, Game.auto_calm, 14, 44)
+	b.custom_minimum_size = Vector2(96, 44)
+	b.pressed.connect(func():
+		Game.auto_calm = not Game.auto_calm
+		Sfx.play("click")
+		_show_upgrades())
 	h.add_child(b)
 	return row
 
@@ -2064,7 +2089,7 @@ func _ultimatum_button(t: int) -> Control:
 const HINTS := {
 	"basla": ["Nasıl oynanır", "Haritada bir komşuna dokun. Panel kazanma şansını gösterir; şans yüksekse Saldır'a bas. Çok zayıf bir komşudan savaşmadan da toprak isteyebilirsin."],
 	"cephe": ["Cephe açıldı", "Renkli çizgi her gün biraz ilerler. Yüzde 100 olunca o yer senin. Takviye ile daha çok asker gönderebilir, Barış ile savaşı bitirebilirsin."],
-	"ilk-toprak": ["İlk toprağın", "Yeni yerin halkı bir süre huzursuz ve yarım gelir verir. Paneldeki Huzuru sağla ile sakinleştir. Kasada para birikince Geliştir ile ordunu ve ekonomini güçlendir."],
+	"ilk-toprak": ["İlk toprağın", "Yeni yerin halkı bir süre huzursuz ve yarım gelir verir. Paneldeki Huzuru sağla ile sakinleştir ya da Geliştir'den bunu kendiliğinden yaptır. Kasada para birikince Geliştir ile ordunu ve ekonomini güçlendir."],
 }
 
 

@@ -29,6 +29,7 @@ const MOBILISE := 0.006           # share of home population that can serve
 const MAX_LEVEL := 10
 const MAX_ALLIES := 3
 const MERC_SHARE := 0.25
+const AUTO_CALM_AT := 0.55
 const HELP_NEAR := 0.15
 const HELP_FAR := 0.06
 const HELP_MAX := 4.0      # allied help is at most this many times the player's own push
@@ -75,6 +76,9 @@ var eco: PackedFloat32Array
 var floor_troops: PackedFloat64Array
 ## hired soldiers: nation -> [extra cap, last day]
 var mercs := {}
+var _last_player_offer := -999
+## the player's restless land is calmed by itself when money allows
+var auto_calm := false
 var pop: PackedFloat64Array       # per territory, people
 var levels: Array = []            # Array of Dictionary kind -> level
 var color: Array = []
@@ -130,6 +134,8 @@ func new_game(player_index: int, seed_value := 0, diff_index := 1) -> void:
 	pop = PackedFloat64Array(); pop.resize(n)
 	levels.clear(); color.clear(); allies.clear(); truce.clear(); at_war.clear(); fronts.clear()
 	garrison.clear(); hostile.clear(); goals_done.clear(); _ultimatum_day.clear(); mercs.clear()
+	auto_calm = false
+	_last_player_offer = -999
 	_next_event = 45
 	_last_ally_try.clear(); _offer_cooldown.clear(); _ally_offer_day.clear()
 	for i in n:
@@ -547,6 +553,15 @@ func calm(n: int, t: int) -> bool:
 	return true
 
 
+## Calms the player's most restless land while it keeps two calms' worth of money.
+func _auto_calm() -> void:
+	if player < 0 or not alive[player]:
+		return
+	for t in own.size():
+		if own[t] == player and t != player and unrest[t] > AUTO_CALM_AT and treasury[player] > calm_cost(t) * 2.0:
+			calm(player, t)
+
+
 func attack(n: int, t: int, share := ATTACK_SHARE) -> Dictionary:
 	if can_attack(n, t) != "":
 		return {}
@@ -907,6 +922,8 @@ func tick() -> void:
 	for k in mercs.keys():
 		if day > int(mercs[k][1]):
 			_end_mercs(k)
+	if auto_calm and day % 3 == 0:
+		_auto_calm()
 	_tick_fronts()
 	_tick_revolts()
 	_tick_wars()
@@ -1131,7 +1148,8 @@ func _ai_think(k: int) -> void:
 	for e in wars_of(k):
 		var s := war_score(k, e)
 		if e == player:
-			if day - int(_offer_cooldown.get(k, -999)) <= 40:
+			# one nation asks at most every 60 days, and nobody asks more than every 25 days
+			if day - int(_offer_cooldown.get(k, -999)) <= 60 or day - _last_player_offer <= 25:
 				continue
 			var terms := peace_terms(k, player)
 			var wins := false
@@ -1140,6 +1158,7 @@ func _ai_think(k: int) -> void:
 					wins = true
 			if (s <= -0.45 and rng.randf() < 0.35) or (wins and s >= 0.3 and rng.randf() < 0.3):
 				_offer_cooldown[k] = day
+				_last_player_offer = day
 				peace_offer.emit(k, terms)
 		elif s <= -0.45 and rng.randf() < 0.35:
 			offer_peace(k, e)
@@ -1527,7 +1546,7 @@ func save_dict() -> Dictionary:
 		"allies": al, "truce": truce, "at_war": at_war, "fronts": fs,
 		"garrison": gs, "hostile": hostile.keys(),
 		"goals": goals_done, "year": year_stats, "next_event": _next_event,
-		"mercs": mercs,
+		"mercs": mercs, "auto_calm": auto_calm,
 	}
 
 
@@ -1547,6 +1566,7 @@ func load_dict(s: Dictionary) -> bool:
 	eco = PackedFloat32Array(s.eco)
 	if s.has("floor"):
 		floor_troops = PackedFloat64Array(s.floor)
+	auto_calm = bool(s.get("auto_calm", false))
 	mercs = {}
 	var ms: Dictionary = s.get("mercs", {})
 	for k in ms:
