@@ -961,8 +961,16 @@ func _desktop_panel(t: int) -> Control:
 	var p := Game.player
 	var d := Game.own[t]
 	var root := UI.panel(22, Color(0.07, 0.1, 0.15, 0.97), 0)
+	# details scroll on short screens; the action buttons stay at the bottom
+	var outer := UI.vbox(14)
+	root.add_child(outer)
+	var sc := ScrollContainer.new()
+	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	outer.add_child(sc)
 	var v := UI.vbox(14)
-	root.add_child(v)
+	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	sc.add_child(v)
 	# header
 	var head := UI.hbox(14)
 	head.add_child(UI.flag_rect(t, 58))
@@ -1036,16 +1044,13 @@ func _desktop_panel(t: int) -> Control:
 		else:
 			var nb := UI.label(why, 13, UI.T2)
 			v.add_child(nb)
-		var fill := Control.new()
-		fill.size_flags_vertical = Control.SIZE_EXPAND_FILL
-		v.add_child(fill)
 		var atk := UI.button("Saldır", "sword", UI.RED, true, 19, 56)
 		atk.disabled = why != ""
 		atk.pressed.connect(_do_attack.bind(t))
-		v.add_child(atk)
+		outer.add_child(atk)
 		var ult := _ultimatum_button(t)
 		if ult:
-			v.add_child(ult)
+			outer.add_child(ult)
 		var h2 := UI.hbox(10)
 		var dip_text := "Barış teklif et" if Game.is_at_war(p, d) else ("İttifakı bitir" if Game.is_ally(p, d) else "İttifak öner")
 		if dip_text == "İttifak öner" and Game.can_ally(p, d) == "":
@@ -1058,7 +1063,7 @@ func _desktop_panel(t: int) -> Control:
 		rec.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		rec.pressed.connect(_recruit)
 		h2.add_child(rec)
-		v.add_child(h2)
+		outer.add_child(h2)
 	var w := 400.0
 	root.custom_minimum_size = Vector2(w, H)
 	hud.add_child(root)

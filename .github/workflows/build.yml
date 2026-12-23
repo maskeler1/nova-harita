@@ -56,6 +56,10 @@ jobs:
         run: |
           mkdir -p logs shots
           timeout 600 xvfb-run -a -s "-screen 0 1920x1080x24" godot --path . --rendering-driver opengl3 --resolution 1920x1080 --position 0,0 -- --shots=$PWD/shots/masaustu 2>&1 | tee logs/shots-desktop.txt
+      - name: Laptop screenshots
+        shell: bash
+        run: |
+          timeout 600 xvfb-run -a -s "-screen 0 1366x768x24" godot --path . --rendering-driver opengl3 --resolution 1366x768 --position 0,0 -- --shots=$PWD/shots/dizustu 2>&1 | tee logs/shots-laptop.txt
       - name: Phone screenshots
         shell: bash
         run: |
