@@ -31,6 +31,7 @@ const MAX_ALLIES := 3
 const MERC_SHARE := 0.25
 const HELP_NEAR := 0.15
 const HELP_FAR := 0.06
+const HELP_MAX := 4.0      # allied help is at most this many times the player's own push
 const MERC_DAYS := 90
 const WIN_SHARE := 0.5            # share of the world economy that wins the game
 const AI_RATIO := 3.0             # strength an AI wants over another AI before attacking
@@ -38,7 +39,7 @@ const AI_RATIO := 3.0             # strength an AI wants over another AI before 
 const UPGRADES := ["ordu", "ekonomi", "kale"]
 
 const DIFFS := [
-	{"name": "Kolay", "ratio": 4.5, "weight": 0.5, "roll": 0.0, "bonus": 0.9, "grace": 180, "coalition": 0, "revolt": 0.6, "mob": 1.5, "open": 3},
+	{"name": "Kolay", "ratio": 4.5, "weight": 0.5, "roll": 0.0, "bonus": 0.9, "grace": 180, "coalition": 0, "revolt": 0.6, "mob": 2.0, "open": 3},
 	{"name": "Normal", "ratio": 2.4, "weight": 1.4, "roll": 0.05, "bonus": 1.0, "grace": 120, "coalition": 8, "revolt": 1.0, "mob": 1.2, "open": 2},
 	{"name": "Zor", "ratio": 1.7, "weight": 2.2, "roll": 0.1, "bonus": 1.15, "grace": 75, "coalition": 5, "revolt": 1.3, "mob": 1.0, "open": 1},
 ]
@@ -480,7 +481,9 @@ func defence_strength(t: int) -> float:
 func estimate(n: int, t: int, amount: float, help := -1.0) -> Dictionary:
 	if help < 0.0:
 		help = float(help_plan(n, t).strength) if n == player else 0.0
-	var att := amount * quality(n) + help
+	var own_att := amount * quality(n)
+	# allies back an attack, they do not fight it alone
+	var att := own_att + minf(help, own_att * HELP_MAX)
 	var def := defence_strength(t)
 	var r := att / maxf(att + def, 1.0)
 	var spd := _speed(r, t)
@@ -932,7 +935,8 @@ func _tick_fronts() -> void:
 			_end_front(f, false, true)
 			continue
 		at_war[key(a, d)] = day
-		var att: float = f.troops * quality(a) + help_strength(f)
+		var own_att: float = f.troops * quality(a)
+		var att: float = own_att + minf(help_strength(f), own_att * HELP_MAX)
 		var defs := defenders(t)
 		var def := defence_strength(t)
 		var r := att / maxf(att + def, 1.0)

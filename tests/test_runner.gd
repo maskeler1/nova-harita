@@ -195,11 +195,12 @@ func _ready() -> void:
 	var arm_h: int = Data.index_of["ARM"]
 	var tur_h: int = Data.index_of["TUR"]
 	Game.new_game(geo_h, 7, 0)
-	var alone := Game.estimate(geo_h, arm_h, Game.free_troops(geo_h) * 0.5, 0.0)
+	Game.troops[geo_h] = Game.manpower_cap(geo_h)
+	var alone := Game.estimate(geo_h, arm_h, Game.free_troops(geo_h) * 0.75, 0.0)
 	Game.form_alliance(geo_h, tur_h)
 	var plan := Game.help_plan(geo_h, arm_h)
 	check(float(plan.troops) > 0.0, "an ally next door offers soldiers")
-	var helped := Game.estimate(geo_h, arm_h, Game.free_troops(geo_h) * 0.5)
+	var helped := Game.estimate(geo_h, arm_h, Game.free_troops(geo_h) * 0.75)
 	check(helped.chance > alone.chance, "allied help raises the chance (%s → %s)" % [Fmt.pct(alone.chance), Fmt.pct(helped.chance)])
 	var free_tur := Game.free_troops(tur_h)
 	var fh := Game.attack(geo_h, arm_h, 0.5)

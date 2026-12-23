@@ -295,7 +295,7 @@ func _build_start() -> void:
 		pv.add_child(stats)
 		pv.add_child(UI.caps("Zorluk", 10))
 		var dh := UI.hbox(8)
-		var dtext := ["Komşular sana pek saldırmaz.", "Komşular güçlenince sana saldırır.", "Komşular birleşip üstüne gelir."]
+		var dtext := ["Komşular sana pek saldırmaz, ordun daha büyük olabilir. Küçük ülkeler için iyi.", "Komşular güçlenince sana saldırır.", "Komşular birleşip üstüne gelir."]
 		for i in Game.DIFFS.size():
 			var db := UI.button(Game.DIFFS[i].name, "", UI.GOLD if i == _diff else UI.T2, false, 14, 38)
 			db.size_flags_horizontal = Control.SIZE_EXPAND_FILL
