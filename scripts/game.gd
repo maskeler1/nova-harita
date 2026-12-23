@@ -329,7 +329,7 @@ func attack(n: int, t: int, share := ATTACK_SHARE) -> Dictionary:
 	fronts.append(f)
 	if not is_at_war(n, d):
 		at_war[key(n, d)] = true
-		news.emit("%s, %s'a savaş açtı" % [Data.name_of(n), Data.name_of(d)], color[n] if n != player else PLAYER_COLOR, "%s cephesi" % Data.name_of(t))
+		news.emit("%s, %s savaş açtı" % [Data.name_of(n), Fmt.dat(Data.name_of(d))], color[n] if n != player else PLAYER_COLOR, "%s cephesi" % Data.name_of(t))
 	front_started.emit(f)
 	if d == player:
 		player_attacked.emit(f)
@@ -467,7 +467,7 @@ func _capture(f: Dictionary) -> void:
 	_end_front(f, true, false)
 	captured.emit(t, loser, to)
 	var sub := "Gelir +%s / gün" % Fmt.money(gdp[t] * TAX / 365.0 * 0.5, player if player >= 0 else to)
-	news.emit("%s, %s'ı aldı" % [Data.name_of(to), Data.name_of(t)], PLAYER_COLOR if to == player else color[to], sub)
+	news.emit("%s, %s aldı" % [Data.name_of(to), Fmt.acc(Data.name_of(t))], PLAYER_COLOR if to == player else color[to], sub)
 	if territory_count(loser) == 0:
 		alive[loser] = 0
 		for f2 in fronts.duplicate():
@@ -546,7 +546,15 @@ func _ai_think(k: int) -> void:
 			busy += 1
 	if busy >= 2:
 		return
-	if rng.randf() > 0.18:
+	# big economies expand, small ones mostly defend themselves
+	var size := clampf((log(maxf(_total_gdp(k), 1.0)) / log(10.0) - 10.5) / 2.0, 0.0, 1.0)
+	if rng.randf() > 0.015 + 0.11 * size:
+		return
+	var ai_fronts := 0
+	for f in fronts:
+		if f.attacker != player:
+			ai_fronts += 1
+	if ai_fronts >= 10:
 		return
 	var avail := free_troops(k) * ATTACK_SHARE * quality(k)
 	var best := -1
@@ -566,7 +574,7 @@ func _ai_think(k: int) -> void:
 				continue
 			var def := defence_strength(x)
 			var ratio := avail / maxf(def, 1.0)
-			if ratio < 2.2:
+			if ratio < 3.0:
 				continue
 			var score := ratio * sqrt(gdp[x]) * (1.3 if Data.is_land_neighbor(t, x) else 0.8)
 			if d == player:

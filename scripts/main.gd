@@ -200,7 +200,7 @@ func _build_start() -> void:
 		var head := UI.hbox(12)
 		head.add_child(UI.flag_rect(sel, 46))
 		var hv := UI.vbox(0)
-		hv.add_child(UI.label(c.name, 24, UI.T1, UI.font_disp))
+		hv.add_child(UI.label(Data.name_of(sel), 24, UI.T1, UI.font_disp))
 		hv.add_child(UI.label("%s  ·  %s kişi" % [c.capital, Fmt.num(float(c.population))], 13, UI.T2))
 		head.add_child(hv)
 		pv.add_child(head)
@@ -726,7 +726,7 @@ func _relation_chips(t: int) -> HBoxContainer:
 		else:
 			row.add_child(UI.chip("Ulaşamıyorsun", UI.T3))
 	if d != t:
-		row.add_child(UI.chip("%s'ın elinde" % Data.name_of(d), Game.territory_color(t).lightened(0.3)))
+		row.add_child(UI.chip("%s elinde" % Fmt.gen(Data.name_of(d)), Game.territory_color(t).lightened(0.3)))
 	if Game.unrest[t] > 0.05:
 		row.add_child(UI.chip("Huzursuz", UI.RED))
 	return row
@@ -743,7 +743,7 @@ func _desktop_panel(t: int) -> Control:
 	var head := UI.hbox(14)
 	head.add_child(UI.flag_rect(t, 58))
 	var hv := UI.vbox(2)
-	hv.add_child(UI.label(c.name, 28, UI.T1, UI.font_disp))
+	hv.add_child(UI.label(Data.full_name(t) if Data.full_name(t).length() <= 18 else Data.name_of(t), 28, UI.T1, UI.font_disp))
 	hv.add_child(UI.label("%s  ·  %s kişi" % [c.capital, Fmt.num(float(c.population))], 13, UI.T2))
 	head.add_child(hv)
 	head.add_child(UI.spacer())
@@ -770,7 +770,7 @@ func _desktop_panel(t: int) -> Control:
 		var row := UI.hbox()
 		row.add_child(UI.label("Sen " + Fmt.troops(Game.free_troops(p) * Game.ATTACK_SHARE), 12, UI.GOLD, UI.font_mid))
 		row.add_child(UI.spacer())
-		row.add_child(UI.label(c.name + " " + Fmt.troops(defs), 12, UI.T2, UI.font_mid))
+		row.add_child(UI.label(Data.name_of(t) + " " + Fmt.troops(defs), 12, UI.T2, UI.font_mid))
 		v.add_child(row)
 		v.add_child(UI.split_bar(mine, theirs, UI.GOLD, Color("#9AA6B8")))
 		var why := Game.can_attack(p, t)
@@ -869,7 +869,7 @@ func _phone_panel(t: int) -> Control:
 	var head := UI.hbox(12)
 	head.add_child(UI.flag_rect(t, 40))
 	var hv := UI.vbox(0)
-	hv.add_child(UI.label(c.name, 20, UI.T1, UI.font_disp))
+	hv.add_child(UI.label(Data.name_of(t), 20, UI.T1, UI.font_disp))
 	var sub := "Senin bölgen" if d == p else ("%s · ordusu %s" % [_status_text(t), Fmt.troops(Game.defenders(t))])
 	hv.add_child(UI.label(sub, 12, UI.T2))
 	head.add_child(hv)
@@ -1069,7 +1069,7 @@ func _on_captured(t: int, from_nation: int, to_nation: int) -> void:
 	if to_nation == Game.player:
 		_toast_show("%s ele geçirildi!" % Data.name_of(t), UI.GOLD, "Gelir artacak, halk bir süre huzursuz")
 	elif from_nation == Game.player:
-		_toast_show("%s, %s'ı aldı" % [Data.name_of(to_nation), Data.name_of(t)], UI.RED)
+		_toast_show("%s, %s aldı" % [Data.name_of(to_nation), Fmt.acc(Data.name_of(t))], UI.RED)
 	_refresh_war()
 	_refresh_hud()
 
@@ -1085,7 +1085,7 @@ func _on_day(d: int) -> void:
 # ---------------------------------------------------------------- toast, modal, menu
 
 func _toast_show(text: String, col: Color, sub := "") -> void:
-	if _toast:
+	if is_instance_valid(_toast):
 		_toast.queue_free()
 	var bright := col == UI.GOLD
 	var p := UI.panel(14, col if bright else UI.BG, 14, Color(col.r, col.g, col.b, 0.5))
@@ -1107,15 +1107,11 @@ func _toast_show(text: String, col: Color, sub := "") -> void:
 	if _toast_tween:
 		_toast_tween.kill()
 	p.modulate.a = 0.0
-	_toast_tween = create_tween()
+	_toast_tween = p.create_tween()
 	_toast_tween.tween_property(p, "modulate:a", 1.0, 0.2)
 	_toast_tween.tween_interval(2.6)
 	_toast_tween.tween_property(p, "modulate:a", 0.0, 0.5)
-	_toast_tween.tween_callback(func():
-		if is_instance_valid(p):
-			p.queue_free()
-		if _toast == p:
-			_toast = null)
+	_toast_tween.tween_callback(p.queue_free)
 
 
 func _modal_card(title: String, body: String, buttons: Array) -> void:
@@ -1256,9 +1252,11 @@ func _run_shots() -> void:
 	Game.set_speed(0)
 	var f := Game.front_on(target)
 	var guard := 0
+	print("shots: attack on ", Data.name_of(target), " front=", not f.is_empty(), " fronts=", Game.fronts.size(), " day=", Game.day)
 	while not f.is_empty() and f.progress < 0.55 and guard < 200:
 		Game.tick()
 		guard += 1
+	print("shots: after ", guard, " days progress=", f.get("progress", -1.0), " day=", Game.day)
 	map.refresh()
 	_refresh_war()
 	map.focus_rect(Data.bboxes[target].merge(Data.bboxes[Game.player]).grow(6.0), 1.0, 0.0, 0.0)

@@ -9,7 +9,8 @@ var extra_land: Array = []         # shapes of land that is not part of the game
 var fx: Dictionary = {}            # id -> local currency per 1 USD
 var neighbors: Array = []          # index -> PackedInt32Array of reachable indices
 var rings: Array = []              # index -> Array[PackedVector2Array]
-var bboxes: Array = []             # index -> Rect2
+var bboxes: Array = []             # index -> Rect2 of the main landmass
+var hitboxes: Array = []           # index -> Rect2 of every part
 var flags: Dictionary = {}         # id -> Texture2D (lazy)
 
 
@@ -53,6 +54,8 @@ func load_all() -> void:
 		rings.append(rs)
 		var b: Array = c.bbox
 		bboxes.append(Rect2(b[0], b[1], b[2] - b[0], b[3] - b[1]))
+		var hb: Array = c.get("hit", b)
+		hitboxes.append(Rect2(hb[0], hb[1], hb[2] - hb[0], hb[3] - hb[1]))
 
 
 static func flat_to_points(flat: Array) -> PackedVector2Array:
@@ -67,7 +70,12 @@ func count() -> int:
 	return countries.size()
 
 
+## Short name used on the map and in messages (ABD, Kongo DC).
 func name_of(i: int) -> String:
+	return countries[i].get("short", countries[i].name)
+
+
+func full_name(i: int) -> String:
 	return countries[i].name
 
 
@@ -99,7 +107,7 @@ func currency_symbol(i: int) -> String:
 ## Index of the territory under a map point, or -1.
 func territory_at(p: Vector2) -> int:
 	for i in countries.size():
-		if not bboxes[i].grow(1.0).has_point(p):
+		if not hitboxes[i].grow(1.0).has_point(p):
 			continue
 		var inside := false
 		for r in rings[i]:

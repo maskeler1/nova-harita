@@ -26,8 +26,8 @@ func _ready() -> void:
 		if Data.shapes[c.id].tri.i.size() < 3:
 			no_shape.append(c.id)
 	check(no_shape.is_empty(), "every country has a shape %s" % [no_shape])
-	var tur := Data.index_of["TUR"]
-	var geo := Data.index_of["GEO"]
+	var tur: int = Data.index_of["TUR"]
+	var geo: int = Data.index_of["GEO"]
 	check(Data.neighbors[tur].has(geo), "Türkiye borders Gürcistan")
 	var lbl: Array = Data.countries[tur].label
 	check(Data.territory_at(Vector2(lbl[0], lbl[1])) == tur, "click on Türkiye's label finds Türkiye")
@@ -86,7 +86,7 @@ func _ready() -> void:
 	check(got > 0.0 and Game.troops[tur] > before, "recruiting adds troops")
 
 	# peace
-	var arm := Data.index_of["ARM"]
+	var arm: int = Data.index_of["ARM"]
 	Game.attack(tur, arm)
 	check(Game.is_at_war(tur, arm), "at war with Ermenistan")
 	Game.make_peace(tur, arm)

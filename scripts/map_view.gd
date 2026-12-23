@@ -27,6 +27,8 @@ var _touches := {}
 var _pinch_dist := 0.0
 var _time := 0.0
 var _focus_tween: Tween
+var _anchors: Dictionary = {}     # Label -> world position of its centre
+var _last_zoom := -1.0
 
 
 func _ready() -> void:
@@ -146,7 +148,22 @@ func _build_mesh_all() -> ArrayMesh:
 
 func _place_label(l: Label, pos: Array) -> void:
 	l.reset_size()
-	l.position = Vector2(pos[0], pos[1]) - l.size * l.scale / 2.0
+	_anchors[l] = Vector2(pos[0], pos[1])
+	l.position = _anchors[l] - l.size * l.scale / 2.0
+
+
+## Keeps a label between `lo` and `hi` pixels tall on screen; returns false if it is too small to show.
+func _fit_label(l: Label, lo: float, hi: float) -> bool:
+	var z := cam.zoom.x
+	var world_px: float = l.label_settings.font_size * 0.25
+	var px := world_px * z
+	if px < lo:
+		return false
+	var sc := 0.25 if px <= hi else 0.25 * hi / px
+	l.scale = Vector2(sc, sc)
+	if _anchors.has(l):
+		l.position = _anchors[l] - l.size * sc / 2.0
+	return true
 
 
 # ---------------------------------------------------------------- refresh
@@ -221,7 +238,7 @@ func _rebuild_big_labels() -> void:
 			l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			_label_layer.add_child(l)
 			big_labels[n] = l
-		l.text = Data.name_of(n).to_upper()
+		l.text = Fmt.upper(Data.name_of(n))
 		var home: int = n if Game.own[n] == n else _biggest_of(n)
 		var sz := clampf(float(Data.countries[home].labelSize) * 0.28, 5.0, 46.0)
 		l.label_settings.font_size = int(sz * 4.0)
@@ -244,20 +261,19 @@ func _biggest_of(n: int) -> int:
 
 
 func _update_label_visibility() -> void:
-	var z := cam.zoom.x
+	if cam == null:
+		return
+	_last_zoom = cam.zoom.x
 	var hidden_homes := {}
 	for n in big_labels:
 		var home: int = n if Game.own[n] == n else _biggest_of(n)
 		hidden_homes[home] = true
 		var l: Label = big_labels[n]
-		var px: float = l.label_settings.font_size * 0.25 * z
-		l.visible = px >= 9.0
+		l.visible = _fit_label(l, 9.0, 30.0)
 	for i in labels.size():
 		var l: Label = labels[i]
-		var px: float = l.label_settings.font_size * 0.25 * z
-		l.visible = not hidden_homes.has(i) and px >= 10.0 and px <= 60.0
-		if l.visible and Game.started and Game.own[i] != i:
-			l.visible = false
+		var want_vis := not hidden_homes.has(i) and not (Game.started and Game.own[i] != i)
+		l.visible = want_vis and _fit_label(l, 10.0, 17.0)
 
 
 # ---------------------------------------------------------------- drawing
@@ -354,6 +370,8 @@ func _draw_arrow(a: Vector2, b: Vector2, col: Color, z: float) -> void:
 
 func _process(delta: float) -> void:
 	_time += delta
+	if cam and cam.zoom.x != _last_zoom:
+		_update_label_visibility()
 	if Game.started and not Game.fronts.is_empty():
 		update_fronts()
 

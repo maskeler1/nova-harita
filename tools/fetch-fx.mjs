@@ -20,7 +20,7 @@ for (const m of ecbXml.matchAll(/currency=['"]([A-Z]{3})['"]\s+rate=['"]([0-9.]+
 const usdPerEur = perEur.USD;
 const ecbPerUsd = Object.fromEntries(Object.entries(perEur).map(([k, v]) => [k, v / usdPerEur]));
 
-const wb = JSON.parse(await get('https://api.worldbank.org/v2/country/all/indicator/PA.NUS.FCRF?format=json&mrv=1&per_page=400'));
+const wb = JSON.parse(await get('https://api.worldbank.org/v2/country/all/indicator/PA.NUS.FCRF?format=json&mrnev=1&per_page=400'));
 const wbBy = {};
 for (const row of wb[1] || []) if (row.value != null) wbBy[row.countryiso3code] = { perUsd: row.value, year: row.date };
 

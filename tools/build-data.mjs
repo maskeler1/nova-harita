@@ -45,36 +45,82 @@ const H = Math.round(yBot - yTop);
 const P = ll => { const p = proj(ll); return [+(p[0]).toFixed(1), +(p[1] - yTop).toFixed(1)]; };
 
 // Crimea goes with Ukraine in this game's map
+// Only the polygons near the cut go through polygon-clipping, which works on a flat
+// lon/lat plane and would break shapes that wrap around the date line (Russia).
+function nearBox(poly, box) {
+  const [[x0, y0], [x1, , ], [, y1]] = [box[0][0], box[0][1], box[0][2]];
+  return poly[0].some(([x, y]) => x >= x0 - 2 && x <= x1 + 2 && y >= y0 - 2 && y <= y1 + 2);
+}
+function unwrap(poly) {
+  // a ring that jumps across the date line (179.9 -> -180) gets continuous longitudes (up to 190)
+  return poly.map(r => {
+    let wraps = false;
+    for (let i = 1; i < r.length; i++) if (Math.abs(r[i][0] - r[i - 1][0]) > 180) wraps = true;
+    return wraps ? r.map(([x, y]) => [x < 0 ? x + 360 : x, y]) : r;
+  });
+}
+function moveArea(geoms, fromIso, toIso, box) {
+  geoms[fromIso] = geoms[fromIso].map(unwrap);
+  const near = geoms[fromIso].filter(p => nearBox(p, box));
+  const far = geoms[fromIso].filter(p => !nearBox(p, box));
+  const part = pc.intersection(near, box);
+  if (!part.length) return;
+  geoms[fromIso] = far.concat(pc.difference(near, box));
+  if (toIso in geoms) {
+    const tnear = geoms[toIso].filter(p => nearBox(p, box));
+    const tfar = geoms[toIso].filter(p => !nearBox(p, box));
+    geoms[toIso] = tfar.concat(pc.union(tnear, part));
+  } else geoms[toIso] = part;
+}
 function crimeaFix(geoms) {
-  const box = [[[32.2, 44.3], [36.65, 44.3], [36.65, 46.25], [32.2, 46.25], [32.2, 44.3]]];
-  const ru = geoms.RUS, ua = geoms.UKR;
-  const cr = pc.intersection(ru, box);
-  if (!cr.length) return;
-  geoms.RUS = pc.difference(ru, box);
-  geoms.UKR = pc.union(ua, cr);
+  // Crimea goes with Ukraine in this game's map
+  moveArea(geoms, 'RUS', 'UKR', [[[32.2, 44.3], [36.65, 44.3], [36.65, 46.25], [32.2, 46.25], [32.2, 44.3]]]);
   // French Guiana is its own country in NOVA's 167-country list
-  const gbox = [[[-54.7, 1.9], [-51.4, 1.9], [-51.4, 6.0], [-54.7, 6.0], [-54.7, 1.9]]];
-  const gu = pc.intersection(geoms.FRA, gbox);
-  if (gu.length) { geoms.GUF = gu; geoms.FRA = pc.difference(geoms.FRA, gbox); }
+  moveArea(geoms, 'FRA', 'GUF', [[[-54.7, 1.9], [-51.4, 1.9], [-51.4, 6.0], [-54.7, 6.0], [-54.7, 1.9]]]);
 }
 function toMulti(f) { const g = f.geometry; return g.type === 'Polygon' ? [g.coordinates] : g.coordinates; }
 
 const geomsLL = {};
 for (const [iso, fs_] of Object.entries(byIso3)) geomsLL[iso] = fs_.flatMap(toMulti);
 crimeaFix(geomsLL);
+// polygon-clipping returns rings in the opposite winding to d3; any polygon that
+// d3 reads as bigger than half the globe is inside out, so turn it around
+for (const iso of Object.keys(geomsLL)) {
+  geomsLL[iso] = geomsLL[iso].map(poly => d3.geoArea({ type: 'Polygon', coordinates: poly }) > 2 * Math.PI ? poly.map(r => r.slice().reverse()) : poly);
+}
 
 function areaOf(ring) { let a = 0; for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) a += (ring[j][0] - ring[i][0]) * (ring[j][1] + ring[i][1]); return a / 2; }
-function projectMulti(multi) {
-  const out = [];
-  for (const poly of multi) {
-    // project ring by ring; skip rings that fall off the map
-    const rings = poly.map(r => r.map(P)).filter(r => r.length >= 4);
-    if (!rings.length) continue;
-    // drop tiny islands (in projected px²)
-    if (Math.abs(areaOf(rings[0])) < 0.6) continue;
-    out.push(rings);
+// Projects a lon/lat multipolygon with d3 (which cuts shapes at the date line)
+// and returns [[outer, hole, ...], ...] in map coordinates.
+const gpath = d3.geoPath(proj);
+function parsePath(d) {
+  const rings = [];
+  if (!d) return rings;
+  for (const part of d.split('M').slice(1)) {
+    const pts = part.replace(/Z/g, '').split('L').map(t => t.split(',').map(Number)).filter(p => p.length === 2 && !isNaN(p[0]));
+    if (pts.length >= 3) rings.push(pts.map(([x, y]) => [+x.toFixed(1), +(y - yTop).toFixed(1)]));
   }
-  return out;
+  return rings;
+}
+function inRing(pt, ring) {
+  let c = false;
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    const [xi, yi] = ring[i], [xj, yj] = ring[j];
+    if (((yi > pt[1]) !== (yj > pt[1])) && pt[0] < (xj - xi) * (pt[1] - yi) / (yj - yi) + xi) c = !c;
+  }
+  return c;
+}
+function projectMulti(multi) {
+  const rings = parsePath(gpath({ type: 'MultiPolygon', coordinates: multi }));
+  // d3 writes outer rings clockwise on screen (positive shoelace with y down here) and holes the other way
+  const outers = [], holes = [];
+  for (const r of rings) (areaOf(r) > 0 ? outers : holes).push(r);
+  const polys = outers.filter(r => Math.abs(areaOf(r)) >= 0.6).map(r => [r]);
+  for (const h of holes) {
+    const owner = polys.find(p => inRing(h[0], p[0]));
+    if (owner) owner.push(h);
+  }
+  return polys;
 }
 function triangulate(multi) {
   const verts = [], idx = [];
@@ -152,6 +198,7 @@ for (const [a, set] of Object.entries(sea)) for (const b of set) sea[b].add(a);
 
 // ---- countries ----
 const wcBy = Object.fromEntries(wc.map(c => [c.cca3, c]));
+const SHORT = { USA: 'ABD', GBR: 'Birleşik Krallık', ARE: 'BAE', DOM: 'Dominik C.', COD: 'Kongo DC', COG: 'Kongo', CAF: 'Orta Afrika', SLB: 'Solomon Ad.', FLK: 'Falkland Ad.', ESH: 'Batı Sahra', ATF: 'Fransız Güney Ad.', GUF: 'Fransız Guyanası', PNG: 'Papua Yeni Gine', MKD: 'K. Makedonya', SAU: 'Suudi Arabistan' };
 const SYMBOL_FIX = { TRY: '₺', USD: '$', EUR: '€', GBP: '£', JPY: '¥', INR: '₹', CNY: '¥', RUB: '₽', KRW: '₩', BRL: 'R$', GEL: '₾' };
 for (const iso of Object.keys(shapes)) {
   const o = oldByIso[iso];
@@ -162,12 +209,16 @@ for (const iso of Object.keys(shapes)) {
   const multi = projectMulti(geomsLL[iso]);
   let best = multi[0], ba = 0; for (const p of multi) { const a = Math.abs(areaOf(p[0])); if (a > ba) { ba = a; best = p; } }
   const lab = polylabel(best, 0.5);
+  // bbox: the main landmass (for the camera); hit: every part (for clicks)
   let minx = 1e9, miny = 1e9, maxx = -1e9, maxy = -1e9;
-  for (const p of multi) for (const [x, y] of p[0]) { minx = Math.min(minx, x); miny = Math.min(miny, y); maxx = Math.max(maxx, x); maxy = Math.max(maxy, y); }
+  for (const [x, y] of best[0]) { minx = Math.min(minx, x); miny = Math.min(miny, y); maxx = Math.max(maxx, x); maxy = Math.max(maxy, y); }
+  let hx0 = 1e9, hy0 = 1e9, hx1 = -1e9, hy1 = -1e9;
+  for (const p of multi) for (const [x, y] of p[0]) { hx0 = Math.min(hx0, x); hy0 = Math.min(hy0, y); hx1 = Math.max(hx1, x); hy1 = Math.max(hy1, y); }
   const cap = o.latlng ? P([o.latlng[1], o.latlng[0]]) : [lab[0], lab[1]];
   game.push({
     id: iso,
     name: o.nameTR || o.name,
+    short: SHORT[iso] || o.nameTR || o.name,
     capital: o.capital || '',
     population: o.population || 0,
     area: o.area || 0,
@@ -180,6 +231,7 @@ for (const iso of Object.keys(shapes)) {
     label: [+lab[0].toFixed(1), +lab[1].toFixed(1)],
     labelSize: +Math.sqrt(ba).toFixed(1),
     bbox: [minx, miny, maxx, maxy].map(v => +v.toFixed(1)),
+    hit: [hx0, hy0, hx1, hy1].map(v => +v.toFixed(1)),
   });
 }
 game.sort((a, b) => b.gdp - a.gdp);
@@ -201,3 +253,9 @@ for (const c of game) {
   fs.writeFileSync(path.join(OUT, 'flags', c.id + '.png'), png); nf++;
 }
 console.log('flags', nf);
+// self-check: outer ring orientation after projection
+{
+  const t = shapes.TUR.rings[0];
+  let a = 0; for (let i = 0, j = t.length / 2 - 1; i < t.length / 2; j = i++) a += (t[j * 2] - t[i * 2]) * (t[j * 2 + 1] + t[i * 2 + 1]);
+  console.log('TUR outer ring sign', Math.sign(a), 'rings', shapes.TUR.rings.length, 'RUS rings', shapes.RUS.rings.length, 'bbox RUS', game.find(c => c.id === 'RUS').bbox);
+}
