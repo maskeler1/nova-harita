@@ -408,7 +408,7 @@ func _draw_badges(f: Dictionary, z: float) -> void:
 	var lp: Vector2 = Game._label(t)
 	var dir: Vector2 = f.dir
 	var cut := Game.cut_of(f)
-	var along := (lp - f.origin).dot(dir)
+	var along: float = (lp - f.origin).dot(dir)
 	var p: Vector2 = lp + dir * (cut - along)
 	var att_col := Game.PLAYER_COLOR if f.attacker == Game.player else Game.nation_color(f.attacker)
 	var def_col := Game.PLAYER_COLOR if f.defender == Game.player else Game.territory_color(t).lightened(0.15)

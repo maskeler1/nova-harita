@@ -15,6 +15,9 @@ func check(cond: bool, what: String) -> void:
 func _ready() -> void:
 	print("NOVA Harita tests")
 	Data.load_all()
+	for path in ["res://scripts/main.gd", "res://scripts/map_view.gd", "res://scripts/sfx.gd", "res://scripts/ui.gd"]:
+		var sc: GDScript = load(path)
+		check(sc != null and sc.can_instantiate(), "%s compiles" % path)
 	check(Data.count() == 167, "167 countries (got %d)" % Data.count())
 	var lonely := []
 	for i in Data.count():
