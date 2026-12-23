@@ -1013,6 +1013,12 @@ func _desktop_panel(t: int) -> Control:
 			g.add_child(_stat_small("Süre", ("~%d gün" % int(ceil(est.days))) if est.days < 400 else "Çok uzun", UI.T1))
 			g.add_child(_stat_small("Kayıp", "~" + Fmt.troops(est.loss) + " asker", Color("#FF8A7E")))
 			bv.add_child(g)
+			if why == "":
+				var plan := Game.help_plan(p, t)
+				if float(plan.troops) > 0.0:
+					var hl := UI.label("Müttefiklerin %s asker gönderir, şansa dahil." % Fmt.troops(plan.troops), 12, UI.GREEN)
+					hl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+					bv.add_child(hl)
 			v.add_child(box)
 			var gain := UI.panel(14, Color(0.96, 0.73, 0.26, 0.06), 14, Color(0.96, 0.73, 0.26, 0.22))
 			var gv := UI.vbox(6)
@@ -1283,7 +1289,7 @@ func _update_war_card(f: Dictionary) -> void:
 	bar.get_child(1).size_flags_stretch_ratio = maxf(1.0 - pct, 0.02)
 	(_war_refs.mine as Label).text = Fmt.troops(f.lost_att if attacking else f.lost_def)
 	(_war_refs.theirs as Label).text = Fmt.troops(f.lost_def if attacking else f.lost_att)
-	var est := Game.estimate(f.attacker, f.target, f.troops)
+	var est := Game.estimate(f.attacker, f.target, f.troops, Game.help_strength(f))
 	var left_d: float = (1.0 - f.progress) * est.days
 	var stalled := "Geriliyorsun" if attacking else "Geriliyorlar"
 	(_war_refs.left as Label).text = ("~%d gün" % int(ceil(left_d))) if est.days < 400 else stalled

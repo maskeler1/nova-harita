@@ -29,6 +29,8 @@ const MOBILISE := 0.006           # share of home population that can serve
 const MAX_LEVEL := 10
 const MAX_ALLIES := 3
 const MERC_SHARE := 0.25
+const HELP_NEAR := 0.15
+const HELP_FAR := 0.06
 const MERC_DAYS := 90
 const WIN_SHARE := 0.5            # share of the world economy that wins the game
 const AI_RATIO := 3.0             # strength an AI wants over another AI before attacking
@@ -338,9 +340,12 @@ func world_share(n: int) -> float:
 
 func committed(n: int) -> float:
 	var s := 0.0
+	var key_n := str(n)
 	for f in fronts:
 		if f.attacker == n:
 			s += f.troops
+		elif f.has("help_from") and f.help_from.has(key_n):
+			s += float(f.help_from[key_n]) * float(f.help) / maxf(float(f.help_start), 1.0)
 	for t in garrison:
 		if own[t] == n:
 			s += garrison[t]
@@ -472,8 +477,10 @@ func defence_strength(t: int) -> float:
 
 
 ## Estimate of an attack on t by n with `amount` troops: {chance, days, loss}.
-func estimate(n: int, t: int, amount: float) -> Dictionary:
-	var att := amount * quality(n)
+func estimate(n: int, t: int, amount: float, help := -1.0) -> Dictionary:
+	if help < 0.0:
+		help = float(help_plan(n, t).strength) if n == player else 0.0
+	var att := amount * quality(n) + help
 	var def := defence_strength(t)
 	var r := att / maxf(att + def, 1.0)
 	var spd := _speed(r, t)
@@ -573,7 +580,52 @@ func attack(n: int, t: int, share := ATTACK_SHARE) -> Dictionary:
 		player_attacked.emit(f)
 	if new_war:
 		_call_allies(d, n)
+	if n == player:
+		_send_help(f)
 	return f
+
+
+## Allies of the player send part of their free soldiers to the player's
+## attacks: neighbours of the target or of the player more, others less.
+func help_plan(n: int, t: int) -> Dictionary:
+	var d := own[t]
+	var sent := {}
+	var total := 0.0
+	var strength := 0.0
+	for c in allies[n].keys():
+		if not alive[c] or c == d or is_ally(c, d) or in_truce(c, d):
+			continue
+		if at_war_any(c) and not is_at_war(c, d):
+			continue
+		var near := borders(c, d) or borders(c, n)
+		var amt := maxf(free_troops(c), 0.0) * (HELP_NEAR if near else HELP_FAR)
+		if amt < 500.0:
+			continue
+		sent[c] = amt
+		total += amt
+		strength += amt * quality(c)
+	return {"from": sent, "troops": total, "strength": strength}
+
+
+func _send_help(f: Dictionary) -> void:
+	var plan := help_plan(f.attacker, f.target)
+	if float(plan.troops) <= 0.0:
+		return
+	f.help = plan.troops
+	f.help_start = plan.troops
+	f.help_q = float(plan.strength) / float(plan.troops)
+	var from := {}
+	var names := PackedStringArray()
+	for c in plan.from:
+		from[str(c)] = plan.from[c]
+		names.append(Data.name_of(c))
+	f.help_from = from
+	news.emit("Müttefiklerin %s asker gönderdi" % Fmt.troops(plan.troops), Color("#5BD08A"), ", ".join(names))
+
+
+## Strength the allies add to a front.
+func help_strength(f: Dictionary) -> float:
+	return float(f.get("help", 0.0)) * float(f.get("help_q", 0.0))
 
 
 ## Sends more of n's free troops to a front it attacks with.
@@ -626,10 +678,15 @@ func war_score(a: int, b: int) -> float:
 ## changes hands and the side that is losing pays.
 func peace_terms(a: int, b: int) -> Dictionary:
 	var land := {}
-	for f in fronts:
-		if ((f.attacker == a and f.defender == b) or (f.attacker == b and f.defender == a)) and f.progress >= 0.5:
-			land[int(f.target)] = int(f.attacker)
 	var s := war_score(a, b)
+	for f in fronts:
+		if not ((f.attacker == a and f.defender == b) or (f.attacker == b and f.defender == a)):
+			continue
+		# a side that is badly beaten also gives up land the winner is only part way into
+		var winner := a if s > 0.0 else b
+		var need := 0.25 if absf(s) >= 0.6 and f.attacker == winner else 0.5
+		if f.progress >= need:
+			land[int(f.target)] = int(f.attacker)
 	var payer := -1
 	var payee := -1
 	var amount := 0.0
@@ -875,7 +932,7 @@ func _tick_fronts() -> void:
 			_end_front(f, false, true)
 			continue
 		at_war[key(a, d)] = day
-		var att: float = f.troops * quality(a)
+		var att: float = f.troops * quality(a) + help_strength(f)
 		var defs := defenders(t)
 		var def := defence_strength(t)
 		var r := att / maxf(att + def, 1.0)
@@ -889,6 +946,14 @@ func _tick_fronts() -> void:
 			garrison[t] = maxf(g - ld * g / maxf(defs, 1.0), 0.0)
 		f.troops -= la
 		troops[a] = maxf(troops[a] - la, 0.0)
+		if float(f.get("help", 0.0)) > 0.0:
+			# helpers fall too, and their own countries lose them
+			var hl := minf(float(f.help) * 0.024 * (def / maxf(att + def, 1.0)), float(f.help))
+			f.help = float(f.help) - hl
+			var start := maxf(float(f.help_start), 1.0)
+			for c in f.help_from:
+				var k := int(c)
+				troops[k] = maxf(troops[k] - hl * float(f.help_from[c]) / start, 0.0)
 		troops[d] = maxf(troops[d] - ld, 0.0)
 		f.lost_att += la
 		f.lost_def += ld

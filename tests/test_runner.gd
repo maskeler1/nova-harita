@@ -152,6 +152,14 @@ func _ready() -> void:
 	Game.attack(tur, aze, 0.25)
 	Game.make_peace(tur, aze)
 	check(Game.in_truce(tur, aze) and Game.can_attack(tur, aze) != "", "no attack during truce")
+	var syr: int = Data.index_of["SYR"]
+	Game.troops[tur] = Game.manpower_cap(tur)
+	var fs := Game.attack(tur, syr, 0.5)
+	Game.troops[syr] = 100.0
+	fs.progress = 0.35
+	var ts := Game.peace_terms(syr, tur)
+	check(ts.score <= -0.6 and ts.land.get(syr, -1) == tur, "a badly beaten side gives up land the winner is part way into (%.2f)" % ts.score)
+	Game.make_peace(tur, syr)
 
 	# one front per territory, defence reinforcement
 	var irn: int = Data.index_of["IRN"]
@@ -181,6 +189,31 @@ func _ready() -> void:
 	check(Game.load_dict(back), "save loads")
 	check(Game.day == day_before and Game.own == own_before, "save keeps day and borders")
 	check(Game.level(tur, "ordu") == 1, "save keeps upgrades")
+
+	# allies help the player's attacks
+	var geo2: int = Data.index_of["GEO"]
+	var arm2: int = Data.index_of["ARM"]
+	var tur2: int = Data.index_of["TUR"]
+	Game.new_game(geo2, 7, 0)
+	var alone := Game.estimate(geo2, arm2, Game.free_troops(geo2) * 0.5, 0.0)
+	Game.form_alliance(geo2, tur2)
+	var plan := Game.help_plan(geo2, arm2)
+	check(float(plan.troops) > 0.0, "an ally next door offers soldiers")
+	var helped := Game.estimate(geo2, arm2, Game.free_troops(geo2) * 0.5)
+	check(helped.chance > alone.chance, "allied help raises the chance (%s → %s)" % [Fmt.pct(alone.chance), Fmt.pct(helped.chance)])
+	var free_tur := Game.free_troops(tur2)
+	var fh := Game.attack(geo2, arm2, 0.5)
+	check(float(fh.get("help", 0.0)) > 0.0, "help joins the front")
+	check(Game.free_troops(tur2) < free_tur, "soldiers sent to help are not free at home")
+	var back := Game.save_dict()
+	var loaded := Game.load_dict(JSON.parse_string(JSON.stringify(back)))
+	var kept := 0.0
+	for f2 in Game.fronts:
+		if int(f2.target) == arm2:
+			kept = float(f2.get("help", 0.0))
+	check(loaded and kept > 0.0, "help survives save and load")
+	for i in 40:
+		Game.tick()
 
 	# goals, land demands, player events
 	Game.new_game(tur, 21, 1)
