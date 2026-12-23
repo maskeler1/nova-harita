@@ -18,12 +18,18 @@ var _feed: Array = []            # [text, color, sub]
 var _toast: Control
 var _toast_tween: Tween
 var _modal: Control
+var _modal_queue: Array = []     # questions waiting for the one on screen
+var _modal_speed := 0            # speed to go back to after a question
 var _shots_dir := ""
+var _diff := 1                   # difficulty picked on the start screen
+var _share := 0.5                # share of free troops the player sends to a new front
 
 # widgets rebuilt by _build_ui
 var _tb_money: Label
 var _tb_income: Label
 var _tb_army: Label
+var _tb_army_sub: Label
+var _tb_land_sub: Label
 var _tb_land: Label
 var _tb_day: Label
 var _speed_btns: Array = []
@@ -31,6 +37,7 @@ var _budget_slider: HSlider
 var _budget_l: Label
 var _budget_r: Label
 var _recruit_sub: Label
+var _upgrade_sub: Label
 var _feed_box: VBoxContainer
 var _panel: Control
 var _war_banner: Control
@@ -95,6 +102,10 @@ func _ready() -> void:
 	Game.front_ended.connect(func(_f, _w): _refresh_war())
 	Game.player_attacked.connect(_on_player_attacked)
 	Game.peace_offer.connect(_on_peace_offer)
+	Game.alliance_offer.connect(_on_alliance_offer)
+	Game.ally_attacked.connect(_on_ally_attacked)
+	Game.revolted.connect(_on_revolted)
+	Game.player_broke.connect(_on_player_broke)
 	Game.game_over.connect(_on_game_over)
 
 	get_window().size_changed.connect(_on_resize)
@@ -131,9 +142,12 @@ func _reset_refs() -> void:
 	_tb_money = null
 	_tb_income = null
 	_tb_army = null
+	_tb_army_sub = null
+	_tb_land_sub = null
 	_tb_land = null
 	_tb_day = null
 	_recruit_sub = null
+	_upgrade_sub = null
 	_feed_box = null
 	_budget_l = null
 	_budget_r = null
@@ -209,6 +223,18 @@ func _build_start() -> void:
 		stats.add_child(_stat_small("Günlük gelir", Fmt.money(float(c.gdp) * Game.TAX / 365.0, sel), UI.GOLD))
 		stats.add_child(_stat_small("Para", "%s (%s)" % [c.currency.code, Data.currency_symbol(sel)], UI.GREEN))
 		pv.add_child(stats)
+		pv.add_child(UI.caps("Zorluk", 10))
+		var dh := UI.hbox(8)
+		var dtext := ["Komşular sana pek saldırmaz.", "Komşular güçlenince sana saldırır.", "Komşular birleşip üstüne gelir."]
+		for i in Game.DIFFS.size():
+			var db := UI.button(Game.DIFFS[i].name, "", UI.GOLD if i == _diff else UI.T2, false, 14, 38)
+			db.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			db.pressed.connect(func():
+				_diff = i
+				_build_ui())
+			dh.add_child(db)
+		pv.add_child(dh)
+		pv.add_child(UI.label(dtext[_diff], 12, UI.T2))
 		var go := UI.button("Bu ülkeyle başla", "flag", UI.GOLD, true, 18, 52)
 		go.pressed.connect(_start_game.bind(sel))
 		pv.add_child(go)
@@ -227,7 +253,7 @@ func _stat_small(k: String, v: String, col: Color) -> Control:
 
 
 func _start_game(t: int) -> void:
-	Game.new_game(t)
+	Game.new_game(t, 0, _diff)
 	playing = true
 	sel = -1
 	map.select(-1)
@@ -288,7 +314,8 @@ func _build_topbar() -> void:
 		av.add_child(UI.caps("Ordu", 10))
 	_tb_army = UI.label("", 17 if not phone else 14, UI.T1, UI.font_disp)
 	av.add_child(_tb_army)
-	av.add_child(UI.label("asker", 11, UI.BLUE))
+	_tb_army_sub = UI.label("asker", 11, UI.BLUE)
+	av.add_child(_tb_army_sub)
 	h.add_child(av)
 	if not phone:
 		h.add_child(_vsep())
@@ -296,7 +323,8 @@ func _build_topbar() -> void:
 		lv.add_child(UI.caps("Toprak", 10))
 		_tb_land = UI.label("", 17, UI.T1, UI.font_disp)
 		lv.add_child(_tb_land)
-		lv.add_child(UI.label("ülke", 11, UI.GREEN))
+		_tb_land_sub = UI.label("ülke", 11, UI.GREEN)
+		lv.add_child(_tb_land_sub)
 		h.add_child(lv)
 	_place(bar, Vector2(14 if phone else 20, 48 if phone else 16))
 	if phone:
@@ -368,14 +396,28 @@ func _refresh_hud() -> void:
 	var p := Game.player
 	_tb_day.text = "Gün %d  ·  %d. yıl" % [Game.day, Game.day / 365 + 1]
 	_tb_money.text = Fmt.money(Game.treasury[p], p)
-	var net := Game.income(p) * Game.eco[p] - Game.troops[p] * Game.upkeep(p)
-	_tb_income.text = ("+" if net >= 0.0 else "") + Fmt.money(net, p) + " / gün"
-	_tb_income.add_theme_color_override("font_color", UI.GOLD if net >= 0.0 else UI.RED)
+	var flow := Game.daily_flow(p)
+	var net: float = flow.net
+	if Game.broke:
+		_tb_income.text = "Kasa boş, askerler gidiyor"
+	else:
+		_tb_income.text = ("+" if net >= 0.0 else "") + Fmt.money(net, p) + " / gün"
+	_tb_income.add_theme_color_override("font_color", UI.GOLD if net >= 0.0 and not Game.broke else UI.RED)
 	_tb_army.text = Fmt.troops(Game.troops[p])
+	if _tb_army_sub:
+		if phone:
+			_tb_army_sub.text = "sınırda" if flow.full else "asker"
+		else:
+			_tb_army_sub.text = "asker · sınır dolu" if flow.full else "asker · sınır %s" % Fmt.troops(Game.manpower_cap(p))
 	if _tb_land:
 		_tb_land.text = str(Game.territory_count(p))
+	if _tb_land_sub:
+		_tb_land_sub.text = "ülke · dünya %s" % Fmt.pct(Game.world_share(p))
 	if _recruit_sub:
-		_recruit_sub.text = "+%s asker" % Fmt.troops(Game.treasury[p] * 0.25 / Game.soldier_cost(p))
+		var ra := Game.recruit_amount(p)
+		_recruit_sub.text = ("+%s asker" % Fmt.troops(ra)) if ra >= 1.0 else ("Asker sınırı dolu" if flow.full else "Kasada para yok")
+	if _upgrade_sub:
+		_upgrade_sub.text = _cheapest_upgrade_text()
 	_refresh_speed()
 
 
@@ -395,7 +437,7 @@ func _build_budget() -> void:
 	v.add_child(row)
 	_budget_slider = _make_budget_slider()
 	v.add_child(_budget_slider)
-	var help := UI.label("Ekonomiye verdiğin para kasada birikir ve ülkeyi büyütür. Orduya verdiğin para her gün asker olur.", 11, UI.T2)
+	var help := UI.label("Ekonomiye verdiğin para kasada birikir ve ülkeyi büyütür. Orduya verdiğin para her gün asker olur; asker sınırı dolunca kasaya kalır.", 11, UI.T2)
 	help.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	help.custom_minimum_size = Vector2(230, 0)
 	v.add_child(help)
@@ -450,7 +492,7 @@ func _refresh_budget_labels() -> void:
 		return
 	var e := int(round(Game.eco[Game.player] * 100.0))
 	_budget_l.text = "Ekonomi %%%d" % e
-	_budget_r.text = "Ordu %%%d" % (100 - e)
+	_budget_r.text = ("Ordu %%%d" % (100 - e)) + (" · dolu" if Game.daily_flow(Game.player).full else "")
 
 
 func _build_dock() -> void:
@@ -461,10 +503,11 @@ func _build_dock() -> void:
 		["Asker topla", "plus", UI.BLUE, "_recruit"],
 		["Saldır", "sword", UI.RED, "_dock_attack"],
 		["Barış / İttifak", "hand", UI.GREEN, "_dock_diplo"],
+		["Geliştir", "up", UI.GOLD, "_open_upgrades"],
 	]
 	for sp in specs:
 		var b := Button.new()
-		b.custom_minimum_size = Vector2(176, 58)
+		b.custom_minimum_size = Vector2(168, 58)
 		b.focus_mode = Control.FOCUS_NONE
 		UI.style_button(b, sp[2], false)
 		var row := UI.hbox(12)
@@ -484,6 +527,8 @@ func _build_dock() -> void:
 		h.add_child(b)
 		if sp[3] == "_recruit":
 			_recruit_sub = sub
+		elif sp[3] == "_open_upgrades":
+			_upgrade_sub = sub
 		elif sp[3] == "_dock_attack":
 			sub.text = "Bir ülke seç"
 		else:
@@ -555,7 +600,12 @@ func _build_phone_bottom() -> void:
 	rb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	rb.pressed.connect(_recruit)
 	h.add_child(rb)
-	var mb := UI.button("Menü", "menu", UI.T2, false, 15, 48)
+	var ub := UI.button("Geliştir", "up", UI.GOLD, false, 15, 48)
+	ub.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	ub.pressed.connect(_open_upgrades)
+	h.add_child(ub)
+	var mb := UI.button("", "menu", UI.T2, false, 15, 48)
+	mb.custom_minimum_size = Vector2(48, 48)
 	mb.pressed.connect(_open_menu)
 	h.add_child(mb)
 	v.add_child(h)
@@ -596,7 +646,10 @@ func _fit_sheet(sheet: PanelContainer) -> void:
 func _recruit() -> void:
 	var got := Game.recruit(Game.player)
 	if got <= 0.0:
-		_toast_show("Kasada para yok.", UI.RED)
+		if Game.daily_flow(Game.player).full:
+			_toast_show("Asker sınırı dolu.", UI.T2, "Daha çok toprak ya da Geliştir'den ordu seviyesi sınırı büyütür")
+		else:
+			_toast_show("Kasada para yok.", UI.RED)
 	else:
 		_toast_show("%s asker katıldı" % Fmt.troops(got), UI.BLUE)
 	_refresh_hud()
@@ -623,7 +676,7 @@ func _do_attack(t: int) -> void:
 	if why != "":
 		_toast_show(why, UI.RED)
 		return
-	var f := Game.attack(Game.player, t)
+	var f := Game.attack(Game.player, t, _share)
 	if f.is_empty():
 		return
 	_close_panel()
@@ -637,16 +690,17 @@ func _do_diplo(t: int) -> void:
 	if d == p:
 		return
 	if Game.is_at_war(p, d):
-		if Game.offer_peace(p, d):
-			_toast_show("%s barışı kabul etti." % Data.name_of(d), UI.GREEN)
-		else:
-			_toast_show("%s barışı reddetti." % Data.name_of(d), UI.RED)
+		_ask_peace(d)
+		return
 	elif Game.is_ally(p, d):
 		Game.break_alliance(p, d)
-		_toast_show("%s ile ittifak bitti." % Data.name_of(d), UI.T2)
+		_toast_show("%s ile ittifak bitti." % Data.name_of(d), UI.T2, "%d gün ona saldıramazsın" % Game.BREAK_DAYS)
 	else:
-		if Game.propose_alliance(p, d):
-			_toast_show("%s ittifakı kabul etti." % Data.name_of(d), UI.GREEN)
+		var why := Game.can_ally(p, d)
+		if why != "":
+			_toast_show(why, UI.T2)
+		elif Game.propose_alliance(p, d):
+			_toast_show("%s ittifakı kabul etti." % Data.name_of(d), UI.GREEN, "Birinize saldıran olursa öteki yardıma gelir")
 		else:
 			_toast_show("%s şimdilik istemiyor. 30 gün sonra yine sorabilirsin." % Data.name_of(d), UI.T2)
 	map.refresh()
@@ -727,10 +781,14 @@ func _relation_chips(t: int) -> HBoxContainer:
 			row.add_child(UI.chip("Kara sınırı var" if Data.is_land_neighbor(s, t) else "Deniz yolu var", UI.GREEN if Data.is_land_neighbor(s, t) else UI.BLUE))
 		else:
 			row.add_child(UI.chip("Ulaşamıyorsun", UI.T3))
-	if d != t:
+	if d != t and d != p:
 		row.add_child(UI.chip("%s elinde" % Fmt.gen(Data.name_of(d)), Game.territory_color(t).lightened(0.3)))
-	if Game.unrest[t] > 0.05:
-		row.add_child(UI.chip("Huzursuz", UI.RED))
+	if Game.unrest[t] > 0.35:
+		row.add_child(UI.chip("İsyan çıkabilir", UI.RED))
+	elif Game.unrest[t] > 0.05:
+		row.add_child(UI.chip("Huzursuz", Color("#FF8A5B")))
+	if Game.hostile.has(d):
+		row.add_child(UI.chip("Sana karşı", UI.RED))
 	return row
 
 
@@ -756,28 +814,29 @@ func _desktop_panel(t: int) -> Control:
 	v.add_child(head)
 	v.add_child(_relation_chips(t))
 
-	var inc := float(Game.gdp[t]) * Game.TAX / 365.0 * (1.0 - 0.5 * Game.unrest[t])
+	var inc := Game.territory_income(t) if d == p else float(Game.gdp[t]) * Game.TAX / 365.0
 	var cards := UI.hbox(10)
 	cards.add_child(_stat_card("Günlük gelir", Fmt.money(inc, t), ("≈ " + Fmt.money(inc, p) + " senin paranla") if Data.countries[t].currency.code != Data.countries[p].currency.code else "bu bölgeden"))
 	if d == p:
-		cards.add_child(_stat_card("Bölgen", "Huzursuzluk %s" % Fmt.pct(Game.unrest[t]), "Yeni alınan yer önce yarım gelir verir"))
+		cards.add_child(_stat_card("Askere uygun", Fmt.troops(Game._people_for_army(t)), "Bu bölgeden en fazla bu kadar asker"))
 		v.add_child(cards)
+		_own_section(v, t)
 	else:
 		var defs := Game.defenders(t)
 		cards.add_child(_stat_card("Ordusu", Fmt.troops(defs) + " asker", "Seninki " + Fmt.troops(Game.free_troops(p)) + " boşta"))
 		v.add_child(cards)
-		var mine := Game.free_troops(p) * Game.ATTACK_SHARE * Game.quality(p)
+		var mine := Game.free_troops(p) * _share * Game.quality(p)
 		var theirs := Game.defence_strength(t)
-		v.add_child(UI.caps("Güç dengesi", 10))
+		v.add_child(_share_row(t))
 		var row := UI.hbox()
-		row.add_child(UI.label("Sen " + Fmt.troops(Game.free_troops(p) * Game.ATTACK_SHARE), 12, UI.GOLD, UI.font_mid))
+		row.add_child(UI.label("Sen " + Fmt.troops(Game.free_troops(p) * _share), 12, UI.GOLD, UI.font_mid))
 		row.add_child(UI.spacer())
 		row.add_child(UI.label(Data.name_of(t) + " " + Fmt.troops(defs), 12, UI.T2, UI.font_mid))
 		v.add_child(row)
 		v.add_child(UI.split_bar(mine, theirs, UI.GOLD, Color("#9AA6B8")))
 		var why := Game.can_attack(p, t)
 		if why == "" or Game.is_at_war(p, d):
-			var est := Game.estimate(p, t, Game.free_troops(p) * Game.ATTACK_SHARE)
+			var est := Game.estimate(p, t, Game.free_troops(p) * _share)
 			var box := UI.panel(14, Color(1, 0.42, 0.37, 0.08), 14, Color(1, 0.42, 0.37, 0.3))
 			var bv := UI.vbox(8)
 			box.add_child(bv)
@@ -878,7 +937,7 @@ func _phone_panel(t: int) -> Control:
 	head.add_child(UI.spacer())
 	var why := Game.can_attack(p, t)
 	if d != p and why == "":
-		var est := Game.estimate(p, t, Game.free_troops(p) * Game.ATTACK_SHARE)
+		var est := Game.estimate(p, t, Game.free_troops(p) * _share)
 		var cv := UI.vbox(0)
 		cv.add_child(UI.label("Kazanma", 11, UI.T2))
 		cv.add_child(UI.label(Fmt.pct(est.chance), 20, UI.GREEN if est.chance >= 0.6 else UI.GOLD, UI.font_disp))
@@ -889,9 +948,11 @@ func _phone_panel(t: int) -> Control:
 	head.add_child(x)
 	v.add_child(head)
 	if d == p:
-		v.add_child(_kv("Günlük gelir", Fmt.money(float(Game.gdp[t]) * Game.TAX / 365.0, p)))
-		v.add_child(_kv("Huzursuzluk", Fmt.pct(Game.unrest[t])))
+		v.add_child(_kv("Günlük gelir", Fmt.money(Game.territory_income(t), p)))
+		_own_section(v, t)
 	else:
+		if why == "":
+			v.add_child(_share_row(t))
 		var atk := UI.button("Saldır", "sword", UI.RED, true, 18, 54)
 		atk.disabled = why != ""
 		atk.pressed.connect(_do_attack.bind(t))
@@ -900,17 +961,17 @@ func _phone_panel(t: int) -> Control:
 			var wl := UI.label(why, 12, UI.T2)
 			wl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 			v.add_child(wl)
-	var h2 := UI.hbox(10)
 	if d != p:
+		var h2 := UI.hbox(10)
 		var dip := UI.button("Barış" if Game.is_at_war(p, d) else ("İttifakı bitir" if Game.is_ally(p, d) else "İttifak"), "dove" if Game.is_at_war(p, d) else "hand", UI.GREEN, false, 14, 46)
 		dip.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		dip.pressed.connect(_do_diplo.bind(t))
 		h2.add_child(dip)
-	var rec := UI.button("Asker topla", "plus", UI.BLUE, false, 14, 46)
-	rec.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	rec.pressed.connect(_recruit)
-	h2.add_child(rec)
-	v.add_child(h2)
+		var rec := UI.button("Asker topla", "plus", UI.BLUE, false, 14, 46)
+		rec.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		rec.pressed.connect(_recruit)
+		h2.add_child(rec)
+		v.add_child(h2)
 	_fit_sheet(sheet)
 	return sheet
 
@@ -994,30 +1055,25 @@ func _refresh_war() -> void:
 
 
 func _war_buttons(box: HBoxContainer, f: Dictionary, attacking: bool) -> void:
-	var tb := UI.button("Takviye gönder" if not phone else "Takviye", "plus", UI.BLUE, false, 14, 44)
+	var tb_text := ("Takviye gönder" if attacking else "Savunmaya asker") if not phone else ("Takviye" if attacking else "Savun")
+	var tb := UI.button(tb_text, "plus" if attacking else "shield", UI.BLUE, false, 14, 44)
 	tb.size_flags_horizontal = Control.SIZE_EXPAND_FILL if phone else Control.SIZE_FILL
 	tb.pressed.connect(func():
-		var add := Game.free_troops(Game.player) * 0.5
-		if attacking and add > 1000.0:
-			f.troops += add
-			f.start_troops = maxf(f.start_troops, f.troops)
-			_toast_show("%s asker cepheye gitti" % Fmt.troops(add), UI.BLUE)
-		elif not attacking:
-			_toast_show("Savunmada bütün boştaki askerin zaten savaşıyor.", UI.T2)
+		var amt := Game.free_troops(Game.player) * 0.5
+		var got := Game.reinforce_front(f, amt) if attacking else Game.reinforce_defence(int(f.target), amt)
+		if got >= 1.0:
+			if attacking:
+				_toast_show("%s asker cepheye gitti" % Fmt.troops(got), UI.BLUE)
+			else:
+				_toast_show("%s asker %s savunuyor" % [Fmt.troops(got), Fmt.acc(Data.name_of(int(f.target)))], UI.BLUE)
 		else:
-			_toast_show("Boşta askerin yok.", UI.T2)
+			_toast_show("Boşta askerin yok.", UI.T2, "Asker topla ya da başka bir cepheyi bitir")
 		_refresh_war())
 	box.add_child(tb)
 	var other: int = f.defender if attacking else f.attacker
-	var pb := UI.button("Barış teklif et", "dove", UI.GREEN, false, 14, 44)
+	var pb := UI.button("Barış teklif et" if not phone else "Barış", "dove", UI.GREEN, false, 14, 44)
 	pb.size_flags_horizontal = Control.SIZE_EXPAND_FILL if phone else Control.SIZE_FILL
-	pb.pressed.connect(func():
-		if Game.offer_peace(Game.player, other):
-			_toast_show("%s barışı kabul etti." % Data.name_of(other), UI.GREEN)
-		else:
-			_toast_show("%s barışı reddetti." % Data.name_of(other), UI.RED)
-		map.refresh()
-		_refresh_war())
+	pb.pressed.connect(func(): _ask_peace(other))
 	box.add_child(pb)
 
 
@@ -1123,6 +1179,13 @@ func _toast_show(text: String, col: Color, sub := "") -> void:
 
 
 func _modal_card(title: String, body: String, buttons: Array) -> void:
+	var b := UI.label(body, 14, UI.T2)
+	b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	b.custom_minimum_size = Vector2(minf(W - 80.0, 400.0), 0)
+	_modal_custom(title, b, buttons)
+
+
+func _modal_custom(title: String, content: Control, buttons: Array) -> void:
 	if _modal:
 		_modal.queue_free()
 	var shade := ColorRect.new()
@@ -1134,11 +1197,11 @@ func _modal_card(title: String, body: String, buttons: Array) -> void:
 	var card := UI.panel(22)
 	var v := UI.vbox(12)
 	card.add_child(v)
-	v.add_child(UI.label(title, 24, UI.T1, UI.font_disp))
-	var b := UI.label(body, 14, UI.T2)
-	b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	b.custom_minimum_size = Vector2(minf(W - 80.0, 380.0), 0)
-	v.add_child(b)
+	var tl := UI.label(title, 24 if not phone else 21, UI.T1, UI.font_disp)
+	tl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	tl.custom_minimum_size = Vector2(minf(W - 80.0, 400.0), 0)
+	v.add_child(tl)
+	v.add_child(content)
 	var h := UI.hbox(10)
 	for spec in buttons:
 		var bt := UI.button(spec[0], spec[1], spec[2], spec[3], 15, 46)
@@ -1159,45 +1222,292 @@ func _close_modal() -> void:
 	if _modal:
 		_modal.queue_free()
 		_modal = null
+	if not _modal_queue.is_empty():
+		var next: Callable = _modal_queue.pop_front()
+		next.call_deferred()
 
 
-func _on_peace_offer(n: int) -> void:
-	_speed_before = maxi(Game.speed, 1)
-	Game.set_speed(0)
-	_refresh_speed()
+## Pauses the game while a question is on screen, unless it is already paused.
+func _pause_modal() -> void:
+	if Game.speed > 0 and _modal_speed == 0:
+		_modal_speed = Game.speed
+		Game.set_speed(0)
+		_refresh_speed()
+
+
+func _resume_modal() -> void:
+	if _modal_speed > 0 and _modal_queue.is_empty():
+		Game.set_speed(_modal_speed)
+		_modal_speed = 0
+		_refresh_speed()
+
+
+func _terms_text(terms: Dictionary) -> String:
+	var p := Game.player
+	var other: int = terms.a if terms.b == p else terms.b
+	var lines := PackedStringArray()
+	for t in terms.land:
+		var to: int = terms.land[t]
+		if to == p:
+			lines.append("• %s sana geçer." % Data.name_of(t))
+		else:
+			lines.append("• %s, %s geçer." % [Data.name_of(t), Fmt.dat(Data.name_of(to))])
+	if terms.payer == p:
+		lines.append("• %s %s tazminat ödersin." % [Fmt.dat(Data.name_of(other)), Fmt.money(terms.amount, p)])
+	elif terms.payee == p:
+		lines.append("• %s sana %s tazminat öder." % [Data.name_of(other), Fmt.money(terms.amount, p)])
+	if lines.is_empty():
+		lines.append("• Kimse toprak ya da para almaz.")
+	lines.append("• %d gün ateşkes olur." % Game.TRUCE_DAYS)
+	return "\n".join(lines)
+
+
+func _ask_peace(d: int) -> void:
+	var p := Game.player
+	if not Game.is_at_war(p, d):
+		return
+	_pause_modal()
+	var terms := Game.peace_terms(p, d)
+	var send := func():
+		if Game.offer_peace(p, d):
+			_toast_show("%s barışı kabul etti." % Data.name_of(d), UI.GREEN)
+		else:
+			_toast_show("%s barışı reddetti." % Data.name_of(d), UI.RED, "Savaşı kazanabileceğini düşünüyor")
+		map.refresh()
+		_refresh_war()
+		_refresh_hud()
+		if sel >= 0:
+			_open_panel(sel)
+		_resume_modal()
+	_modal_card("%s ile barış" % Data.name_of(d), "Bugün barış yaparsan:\n" + _terms_text(terms) + "\n\nCephelerde yarıdan fazlası alınmış yerler alan tarafa geçer. Kaybeden taraf tazminat öder.",
+		[["Teklif et", "dove", UI.GREEN, true, send], ["Vazgeç", "x", UI.T2, false, _resume_modal]])
+
+
+func _on_peace_offer(n: int, terms: Dictionary) -> void:
+	if _modal:
+		_modal_queue.append(_on_peace_offer.bind(n, terms))
+		return
+	if not Game.is_at_war(n, Game.player):
+		return
+	terms = Game.peace_terms(n, Game.player)
+	_pause_modal()
 	var accept := func():
 		Game.make_peace(Game.player, n)
 		map.refresh()
 		_refresh_war()
-		_set_speed(_speed_before)
-	var refuse := func():
-		_set_speed(_speed_before)
-	var body := "Savaş onlar için kötü gidiyor. Kabul edersen cepheler kapanır ve %d gün ateşkes olur." % Game.TRUCE_DAYS
-	_modal_card("%s barış istiyor" % Data.name_of(n), body,
-		[["Kabul et", "dove", UI.GREEN, true, accept], ["Savaşa devam", "sword", UI.RED, false, refuse]])
+		_refresh_hud()
+		_resume_modal()
+	var winning: bool = terms.score > 0.0
+	var lead := "Savaşı kazandığını düşünüyor ve şunları istiyor:" if winning else "Savaş onlar için kötü gidiyor. Kabul edersen:"
+	_modal_card("%s barış istiyor" % Data.name_of(n), lead + "\n" + _terms_text(terms),
+		[["Kabul et", "dove", UI.GREEN, true, accept], ["Savaşa devam", "sword", UI.RED, false, _resume_modal]])
+
+
+func _on_alliance_offer(n: int) -> void:
+	if _modal:
+		_modal_queue.append(_on_alliance_offer.bind(n))
+		return
+	var p := Game.player
+	if not Game.alive[n] or Game.is_ally(p, n) or Game.is_at_war(p, n) or Game.ally_count(p) >= Game.MAX_ALLIES:
+		return
+	_pause_modal()
+	var enemies := PackedStringArray()
+	for x in Game.wars_of(n):
+		enemies.append(Data.name_of(x))
+	var why := ("%s ile savaşta ve yardım arıyor. " % ", ".join(enemies)) if not enemies.is_empty() else ""
+	var accept := func():
+		Game.form_alliance(p, n)
+		map.refresh()
+		_resume_modal()
+	_modal_card("%s ittifak istiyor" % Data.name_of(n), why + "Kabul edersen birbirinize saldırmazsınız ve birinize saldıran olursa öteki yardıma gelir. En fazla %d müttefikin olabilir." % Game.MAX_ALLIES,
+		[["Kabul et", "hand", UI.GREEN, true, accept], ["Hayır", "x", UI.T2, false, _resume_modal]])
+
+
+func _on_ally_attacked(ally: int, attacker: int) -> void:
+	_toast_show("%s, müttefikin %s saldırdı" % [Data.name_of(attacker), Fmt.dat(Data.name_of(ally))], UI.GOLD, "Yardım etmek istersen %s saldırabilirsin" % Fmt.dat(Data.name_of(attacker)))
+
+
+func _on_revolted(t: int, from_nation: int, to_nation: int) -> void:
+	map.refresh()
+	if from_nation == Game.player:
+		_toast_show("%s ayaklandı ve senden koptu" % Data.name_of(t), UI.RED, "Huzursuz yerleri bölge panelinden sakinleştirebilirsin")
+	elif to_nation == Game.player:
+		_toast_show("%s halkı ayaklandı, toprağın geri döndü" % Data.name_of(t), UI.GOLD)
+	_refresh_hud()
+	if sel == t and _panel:
+		_open_panel(t)
+
+
+func _on_player_broke(is_broke: bool) -> void:
+	if is_broke:
+		_toast_show("Kasa boş: askerlerin evine dönüyor", UI.RED, "Bütçede orduya daha az pay ver")
+	_refresh_hud()
 
 
 func _on_game_over(won: bool) -> void:
+	if _modal:
+		_modal_queue.append(_on_game_over.bind(won))
+		return
+	_pause_modal()
+	if won:
+		var share := Game.world_share(Game.player)
+		var title := "Dünya ekonomisinin yarısı senin" if share >= Game.WIN_SHARE else "Dünya senin"
+		var body := "%d günde kazandın. Dünyanın %s kadarı artık senin. İstersen oynamaya devam edebilirsin." % [Game.day, Fmt.pct(share)]
+		_modal_card(title, body, [["Devam et", "play", UI.GOLD, true, _resume_modal], ["Yeni oyun", "flag", UI.T2, false, _new_game]])
+		return
 	Game.set_speed(0)
+	_modal_speed = 0
 	if FileAccess.file_exists(SAVE_PATH):
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(SAVE_PATH))
-	var title := "Dünya senin" if won else "Ülken haritadan silindi"
-	var body := ("%d günde bütün dünyayı aldın." % Game.day) if won else ("%d gün dayandın. Başka bir ülkeyle yeniden dene." % Game.day)
-	_modal_card(title, body, [["Yeni oyun", "flag", UI.GOLD, true, _new_game]])
+	var body2 := "%d gün dayandın. Başka bir ülkeyle ya da daha kolay bir zorlukla yeniden dene." % Game.day
+	_modal_card("Ülken haritadan silindi", body2, [["Yeni oyun", "flag", UI.GOLD, true, _new_game]])
 
 
 func _open_menu() -> void:
-	_speed_before = maxi(Game.speed, 1)
-	Game.set_speed(0)
-	_refresh_speed()
-	var resume := func():
-		_set_speed(_speed_before)
-	_modal_card("Menü", "Oyun her 15 günde bir ve kapatırken kendiliğinden kaydedilir.",
-		[["Devam", "play", UI.GOLD, true, resume], ["Yeni oyun", "flag", UI.T2, false, _new_game]])
+	_pause_modal()
+	var share := Game.world_share(Game.player)
+	var body := "Zorluk: %s. Hedef: dünya ekonomisinin yarısı (şimdi %s).\nOyun her 15 günde bir ve kapatırken kendiliğinden kaydedilir." % [Game.diff().name, Fmt.pct(share)]
+	_modal_card("Menü", body,
+		[["Devam", "play", UI.GOLD, true, _resume_modal], ["Yeni oyun", "flag", UI.T2, false, _new_game]])
+
+
+# ---------------------------------------------------------------- upgrades, own land
+
+const UPGRADE_SPECS := [
+	["ordu", "Ordu", "sword", Color("#FF6B5E"), "Askerlerin %6 daha güçlü olur, asker sınırın %12 büyür."],
+	["ekonomi", "Ekonomi", "coins", Color("#5BD08A"), "Gelirin %8 artar, ülken daha hızlı büyür."],
+	["kale", "Kale", "fort", Color("#7FB3FF"), "Bütün toprakların %12 daha zor alınır."],
+]
+
+
+func _open_upgrades() -> void:
+	if not playing:
+		return
+	_pause_modal()
+	_show_upgrades()
+
+
+func _show_upgrades() -> void:
+	var p := Game.player
+	var v := UI.vbox(10)
+	v.add_child(UI.label("Kasandaki parayı kalıcı güce çevir. Her seviye bir öncekinden pahalı.", 13, UI.T2))
+	for sp in UPGRADE_SPECS:
+		var kind: String = sp[0]
+		var lv := Game.level(p, kind)
+		var row := UI.panel(12, UI.BG2, 12)
+		var h := UI.hbox(12)
+		row.add_child(h)
+		h.add_child(UI.icon(sp[2], 24, sp[3]))
+		var tv := UI.vbox(2)
+		tv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		tv.add_child(UI.label("%s · seviye %d" % [sp[1], lv], 16, UI.T1, UI.font_disp))
+		var dl := UI.label(sp[4], 12, UI.T2)
+		dl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		dl.custom_minimum_size = Vector2(minf(W - 220.0, 230.0), 0)
+		tv.add_child(dl)
+		h.add_child(tv)
+		var top := lv >= Game.MAX_LEVEL
+		var cost := Game.upgrade_cost(p, kind)
+		var can := not top and Game.treasury[p] >= cost
+		var b := UI.button("Son seviye" if top else Fmt.money(cost, p), "" if top else "up", UI.GOLD if can else UI.T3, can, 14, 44)
+		b.disabled = not can
+		b.pressed.connect(func():
+			if Game.buy_upgrade(p, kind):
+				_toast_show("%s seviye %d oldu" % [sp[1], Game.level(p, kind)], UI.GOLD)
+				_refresh_hud()
+				_show_upgrades())
+		h.add_child(b)
+		v.add_child(row)
+	v.add_child(UI.label("Kasa: %s" % Fmt.money(Game.treasury[p], p), 13, UI.GOLD, UI.font_mid))
+	_modal_custom("Geliştir", v, [["Kapat", "x", UI.T2, false, _resume_modal]])
+
+
+func _cheapest_upgrade_text() -> String:
+	var p := Game.player
+	var best := INF
+	for sp in UPGRADE_SPECS:
+		if Game.level(p, sp[0]) < Game.MAX_LEVEL:
+			best = minf(best, Game.upgrade_cost(p, sp[0]))
+	if best == INF:
+		return "Hepsi son seviyede"
+	if Game.treasury[p] >= best:
+		return "Alınabilir"
+	return "En ucuzu %s" % Fmt.money(best, p)
+
+
+## Attack size buttons: 25, 50 or 75 percent of the free troops.
+func _share_row(t: int) -> Control:
+	var v := UI.vbox(6)
+	v.add_child(UI.caps("Saldırı gücü · boştaki askerin", 10))
+	var h := UI.hbox(8)
+	for s in [0.25, 0.5, 0.75]:
+		var on := absf(_share - s) < 0.01
+		var b := UI.button("%%%d" % int(s * 100), "", UI.GOLD if on else UI.T2, on, 14, 36)
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.pressed.connect(func():
+			_share = s
+			_open_panel(t))
+		h.add_child(b)
+	v.add_child(h)
+	return v
+
+
+## The player's own territory: people, unrest, defence and upgrades.
+func _own_section(v: VBoxContainer, t: int) -> void:
+	var p := Game.player
+	if t != p:
+		var u := Game.unrest[t]
+		var row := UI.hbox()
+		row.add_child(UI.caps("Huzursuzluk", 10))
+		row.add_child(UI.spacer())
+		row.add_child(UI.label(Fmt.pct(u), 13, UI.RED if u > 0.35 else (Color("#FF8A5B") if u > 0.05 else UI.GREEN), UI.font_mid))
+		v.add_child(row)
+		v.add_child(UI.split_bar(u, 1.0 - u, UI.RED, Color(0.36, 0.82, 0.54, 0.35)))
+		var txt := "Halk sakin, bölge tam gelir veriyor."
+		if u > 0.35:
+			txt = "Halk ayaklanabilir ve bölge senden kopabilir. Huzursuz yer yarım gelir verir."
+		elif u > 0.05:
+			txt = "Halk yavaş yavaş sakinleşiyor. Huzursuz yer daha az gelir verir."
+		var tl := UI.label(txt, 12, UI.T2)
+		tl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		tl.custom_minimum_size = Vector2(minf(W - 60.0, 340.0), 0)
+		v.add_child(tl)
+		if u > 0.05:
+			var cost := Game.calm_cost(t)
+			var cb := UI.button("Huzuru sağla · %s" % Fmt.money(cost, p), "dove", UI.GREEN, false, 14, 44)
+			cb.disabled = Game.treasury[p] < cost
+			cb.pressed.connect(func():
+				if Game.calm(p, t):
+					_toast_show("%s sakinleşti" % Data.name_of(t), UI.GREEN)
+					_refresh_hud()
+					_open_panel(t))
+			v.add_child(cb)
+	else:
+		v.add_child(UI.caps("Başkentin", 10))
+		for sp in UPGRADE_SPECS:
+			v.add_child(_kv(sp[1], "seviye %d" % Game.level(p, sp[0])))
+	var g := float(Game.garrison.get(t, 0.0))
+	if g >= 1.0:
+		v.add_child(_kv("Savunmadaki asker", Fmt.troops(g)))
+	var fill := Control.new()
+	fill.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	v.add_child(fill)
+	var h := UI.hbox(10)
+	var rec := UI.button("Asker topla", "plus", UI.BLUE, false, 15, 48)
+	rec.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	rec.pressed.connect(_recruit)
+	h.add_child(rec)
+	var up := UI.button("Geliştir", "up", UI.GOLD, false, 15, 48)
+	up.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	up.pressed.connect(_open_upgrades)
+	h.add_child(up)
+	v.add_child(h)
 
 
 func _new_game() -> void:
 	_save()
+	_modal_queue.clear()
+	_modal_speed = 0
 	playing = false
 	Game.started = false
 	sel = -1

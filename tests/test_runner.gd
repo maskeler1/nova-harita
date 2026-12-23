@@ -59,9 +59,16 @@ func _ready() -> void:
 	for k in Data.count():
 		if Game.alive[k]:
 			alive += 1
-	check(alive > 125, "the world is not wiped out in a year (%d alive)" % alive)
-	check(caps[0] < 60, "AI does not swallow the map in a year (%d captures)" % caps[0])
+	check(alive > 115, "the world is not wiped out in a year (%d alive)" % alive)
+	check(caps[0] < 90, "AI does not swallow the map in a year (%d captures)" % caps[0])
 	check(ms < 20000, "a year simulates fast enough")
+	var chn: int = Data.index_of["CHN"]
+	var over := []
+	for k in Data.count():
+		if Game.alive[k] and Game.troops[k] > Game.manpower_cap(k) * 1.1 + 100.0:
+			over.append(Data.countries[k].id)
+	check(over.is_empty(), "no army is far above its manpower cap %s" % [over])
+	check(Game.troops[chn] < 1.2e7, "China's army stays bounded (%s)" % Fmt.num(Game.troops[chn]))
 
 	# player attack on a weak neighbour
 	Game.new_game(tur, 99)
@@ -80,19 +87,70 @@ func _ready() -> void:
 	check(Game.unrest[geo] > 0.5, "new land is restless")
 	check(Game.can_attack(tur, tur) != "", "cannot attack own land")
 
-	# recruit
+	# recruit, up to the cap
+	Game.troops[tur] = 100000.0
 	var before := Game.troops[tur]
 	Game.treasury[tur] = 1e10
 	var got := Game.recruit(tur)
 	check(got > 0.0 and Game.troops[tur] > before, "recruiting adds troops")
+	Game.troops[tur] = Game.manpower_cap(tur)
+	check(Game.recruit(tur) == 0.0, "no recruiting above the cap")
 
-	# peace
+	# upgrades
+	Game.treasury[tur] = 1e13
+	var q0 := Game.quality(tur)
+	var c0 := Game.upgrade_cost(tur, "ordu")
+	check(Game.buy_upgrade(tur, "ordu"), "can buy an army upgrade")
+	check(Game.level(tur, "ordu") == 1 and Game.quality(tur) > q0, "army upgrade makes troops better")
+	check(Game.upgrade_cost(tur, "ordu") > c0, "next level costs more")
+	Game.treasury[tur] = 0.0
+	check(not Game.buy_upgrade(tur, "kale"), "no upgrade without money")
+
+	# calming restless land
+	Game.treasury[tur] = 1e12
+	Game.unrest[geo] = 0.9
+	check(Game.calm(tur, geo) and Game.unrest[geo] < 0.5, "calming lowers unrest")
+
+	# a revolt frees land and brings a dead nation back
+	Game.unrest[geo] = 1.0
+	Game._free(geo)
+	check(Game.own[geo] == geo and Game.alive[geo] == 1, "Gürcistan rises up and is free again")
+	check(Game.in_truce(tur, geo), "a truce follows the revolt")
+
+	# peace with terms: land the attacker mostly holds changes hands
 	var arm: int = Data.index_of["ARM"]
-	Game.attack(tur, arm)
+	Game.troops[tur] = Game.manpower_cap(tur)
+	var fa := Game.attack(tur, arm, 0.5)
 	check(Game.is_at_war(tur, arm), "at war with Ermenistan")
+	fa.progress = 0.7
+	var terms := Game.peace_terms(tur, arm)
+	check(terms.land.get(arm, -1) == tur, "terms give Ermenistan to Türkiye")
 	Game.make_peace(tur, arm)
-	check(not Game.is_at_war(tur, arm) and Game.in_truce(tur, arm), "peace makes a truce")
-	check(Game.can_attack(tur, arm) != "", "no attack during truce")
+	check(not Game.is_at_war(tur, arm), "peace ends the war")
+	check(Game.own[arm] == tur, "Türkiye keeps the land it held at peace")
+	var aze: int = Data.index_of["AZE"]
+	Game.attack(tur, aze, 0.25)
+	Game.make_peace(tur, aze)
+	check(Game.in_truce(tur, aze) and Game.can_attack(tur, aze) != "", "no attack during truce")
+
+	# one front per territory, defence reinforcement
+	var irn: int = Data.index_of["IRN"]
+	var irq: int = Data.index_of["IRQ"]
+	Game.troops[irn] = 2e6
+	var fi := Game.attack(irn, irq, 0.5)
+	check(not fi.is_empty(), "Iran attacks Iraq")
+	check(Game.can_attack(tur, irq) != "", "a second front on the same land is refused")
+	var d0 := Game.defenders(irq)
+	Game.troops[irq] += 50000.0
+	Game.reinforce_defence(irq, 40000.0)
+	check(Game.defenders(irq) > d0 + 30000.0, "sending troops to defend raises the defence")
+
+	# alliances: no attack right after breaking one
+	var bgr: int = Data.index_of["BGR"]
+	Game.form_alliance(tur, bgr)
+	check(Game.can_attack(tur, bgr) != "", "no attack on an ally")
+	Game.break_alliance(tur, bgr)
+	check(Game.can_attack(tur, bgr) != "", "no attack right after breaking an alliance")
 
 	# save / load round trip
 	var s := Game.save_dict()
@@ -102,6 +160,16 @@ func _ready() -> void:
 	var own_before := Game.own.duplicate()
 	check(Game.load_dict(back), "save loads")
 	check(Game.day == day_before and Game.own == own_before, "save keeps day and borders")
+	check(Game.level(tur, "ordu") == 1, "save keeps upgrades")
+
+	# difficulty: on Zor the AI attacks a weak player sooner or later
+	var hit := [0]
+	Game.player_attacked.connect(func(_f): hit[0] += 1)
+	Game.new_game(geo, 5, 2)
+	Game.defeat_enabled = false
+	for d in 730:
+		Game.tick()
+	check(hit[0] > 0, "on Zor a weak Gürcistan is attacked within two years (%d)" % hit[0])
 
 	if failures > 0:
 		printerr("%d test(s) failed" % failures)

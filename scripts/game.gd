@@ -5,23 +5,41 @@ extends Node
 signal day_passed(day: int)
 signal news(text: String, color: Color, sub: String)
 signal captured(t: int, from_nation: int, to_nation: int)
+signal revolted(t: int, from_nation: int, to_nation: int)
 signal front_started(f: Dictionary)
 signal front_ended(f: Dictionary, won: bool)
 signal nation_gone(n: int)
-signal peace_offer(n: int)
+signal peace_offer(n: int, terms: Dictionary)
+signal alliance_offer(n: int)
+signal ally_attacked(ally: int, attacker: int)
 signal player_attacked(f: Dictionary)
+signal player_broke(broke: bool)
 signal game_over(won: bool)
 
 const TAX := 0.05                 # share of GDP the state can use for this game
-const DAY_SECONDS := [0.0, 0.8, 0.4, 0.2]   # paused, 1x, 2x, 4x
-const ATTACK_SHARE := 0.6         # share of free troops sent to a new front
+const DAY_SECONDS := [0.0, 0.8, 0.4, 0.2, 0.1]   # paused, 1x, 2x, 4x, 8x
+const ATTACK_SHARE := 0.6         # share of free troops an AI sends to a new front
 const TRUCE_DAYS := 180
+const BREAK_DAYS := 60            # no attack on a former ally for this long
 const UNREST_DAYS := 150.0
+const MOBILISE := 0.006           # share of home population that can serve
+const MAX_LEVEL := 10
+const MAX_ALLIES := 3
+const WIN_SHARE := 0.5            # share of the world economy that wins the game
+const AI_RATIO := 3.0             # strength an AI wants over another AI before attacking
+
+const UPGRADES := ["ordu", "ekonomi", "kale"]
+
+const DIFFS := [
+	{"name": "Kolay", "ratio": 4.5, "weight": 0.5, "roll": 0.0, "bonus": 0.9, "grace": 180, "coalition": 0, "revolt": 0.6},
+	{"name": "Normal", "ratio": 2.4, "weight": 1.4, "roll": 0.05, "bonus": 1.0, "grace": 120, "coalition": 8, "revolt": 1.0},
+	{"name": "Zor", "ratio": 1.7, "weight": 2.2, "roll": 0.1, "bonus": 1.15, "grace": 75, "coalition": 5, "revolt": 1.3},
+]
 
 const PALETTE := [
 	Color("#D9534F"), Color("#4C8DF6"), Color("#E8833A"), Color("#35B87A"), Color("#9A6BF0"),
-	Color("#24B8BE"), Color("#E0659F"), Color("#9CCB4E"), Color("#C9A227"), Color("#5E7CE2"),
-	Color("#D96C3B"), Color("#3FA7D6"), Color("#B5578C"), Color("#6CC3A0"),
+	Color("#24B8BE"), Color("#E0659F"), Color("#9CCB4E"), Color("#B0473F"), Color("#5E7CE2"),
+	Color("#C0612F"), Color("#3FA7D6"), Color("#B5578C"), Color("#6CC3A0"),
 ]
 const PLAYER_COLOR := Color("#F4B942")
 const NEUTRALS := [Color("#2F3B4D"), Color("#354357"), Color("#2C3849"), Color("#394659"), Color("#323F52")]
@@ -31,8 +49,10 @@ var started := false
 var player := -1
 var day := 0
 var speed := 1                    # index into DAY_SECONDS
+var difficulty := 1               # index into DIFFS
 var _acc := 0.0
 var defeat_enabled := true
+var won_once := false
 
 # per territory (index = country index)
 var own: PackedInt32Array
@@ -44,20 +64,31 @@ var alive: PackedByteArray
 var treasury: PackedFloat64Array
 var troops: PackedFloat64Array
 var eco: PackedFloat32Array
+var floor_troops: PackedFloat64Array
+var pop: PackedFloat64Array       # per territory, people
+var levels: Array = []            # Array of Dictionary kind -> level
 var color: Array = []
 var allies: Array = []            # Array of Dictionary(set) of nation indices
 var truce: Dictionary = {}        # "a:b" -> day the truce ends
-var at_war: Dictionary = {}       # "a:b" -> true
+var at_war: Dictionary = {}       # "a:b" -> day of the last fighting
 var fronts: Array = []            # Array of Dictionary
+var garrison: Dictionary = {}     # territory -> extra defenders sent there
+var hostile: Dictionary = {}      # nations that joined against the player
+var broke := false                # the player cannot pay the army
 var _last_ally_try: Dictionary = {}
 var _offer_cooldown: Dictionary = {}
+var _ally_offer_day: Dictionary = {}
 
 
 func _ready() -> void:
 	Data.load_all()
 
 
-func new_game(player_index: int, seed_value := 0) -> void:
+func diff() -> Dictionary:
+	return DIFFS[difficulty]
+
+
+func new_game(player_index: int, seed_value := 0, diff_index := 1) -> void:
 	var n := Data.count()
 	rng.seed = seed_value if seed_value != 0 else int(Time.get_unix_time_from_system())
 	own = PackedInt32Array(); own.resize(n)
@@ -67,8 +98,11 @@ func new_game(player_index: int, seed_value := 0) -> void:
 	treasury = PackedFloat64Array(); treasury.resize(n)
 	troops = PackedFloat64Array(); troops.resize(n)
 	eco = PackedFloat32Array(); eco.resize(n)
-	color.clear(); allies.clear(); truce.clear(); at_war.clear(); fronts.clear()
-	_last_ally_try.clear(); _offer_cooldown.clear()
+	floor_troops = PackedFloat64Array(); floor_troops.resize(n)
+	pop = PackedFloat64Array(); pop.resize(n)
+	levels.clear(); color.clear(); allies.clear(); truce.clear(); at_war.clear(); fronts.clear()
+	garrison.clear(); hostile.clear()
+	_last_ally_try.clear(); _offer_cooldown.clear(); _ally_offer_day.clear()
 	for i in n:
 		var c: Dictionary = Data.countries[i]
 		own[i] = i
@@ -77,14 +111,20 @@ func new_game(player_index: int, seed_value := 0) -> void:
 		alive[i] = 1
 		treasury[i] = gdp[i] * TAX / 365.0 * 30.0
 		troops[i] = maxf(float(c.troops), 1500.0)
+		floor_troops[i] = troops[i] * 1.25
+		pop[i] = float(c.population)
 		eco[i] = 0.6
+		levels.append({"ordu": 0, "ekonomi": 0, "kale": 0})
 		color.append(PALETTE[absi(hash(c.id)) % PALETTE.size()])
 		allies.append({})
 	player = player_index
+	difficulty = clampi(diff_index, 0, DIFFS.size() - 1)
 	color[player] = PLAYER_COLOR
 	day = 0
 	speed = 1
 	_acc = 0.0
+	won_once = false
+	broke = false
 	started = true
 
 
@@ -125,12 +165,34 @@ func territory_count(n: int) -> int:
 	return k
 
 
+func level(n: int, kind: String) -> int:
+	return int(levels[n].get(kind, 0))
+
+
+func territory_income(t: int) -> float:
+	return gdp[t] * TAX / 365.0 * (1.0 - 0.5 * unrest[t]) * (1.0 + 0.08 * level(own[t], "ekonomi"))
+
+
 func income(n: int) -> float:
 	var s := 0.0
 	for t in own.size():
 		if own[t] == n:
-			s += gdp[t] * TAX / 365.0 * (1.0 - 0.5 * unrest[t])
+			s += territory_income(t)
+	if n != player:
+		s *= float(diff().bonus)
 	return s
+
+
+## Where a nation's money goes each day.
+func daily_flow(n: int) -> Dictionary:
+	var inc := income(n)
+	var room := maxf(manpower_cap(n) - troops[n], 0.0)
+	var recruits := minf(inc * (1.0 - eco[n]) / soldier_cost(n), room)
+	var upkeep_total := troops[n] * upkeep(n)
+	return {
+		"income": inc, "recruits": recruits, "upkeep": upkeep_total,
+		"net": inc - recruits * soldier_cost(n) - upkeep_total, "full": room <= 1.0,
+	}
 
 
 func gdppc(n: int) -> float:
@@ -146,7 +208,51 @@ func upkeep(n: int) -> float:
 
 
 func quality(n: int) -> float:
-	return clampf(0.4 + log(gdppc(n)) / log(10.0) * 0.13, 0.7, 1.05)
+	return clampf(0.4 + log(gdppc(n)) / log(10.0) * 0.13, 0.7, 1.05) * (1.0 + 0.06 * level(n, "ordu"))
+
+
+## Most soldiers a nation can keep: a share of the people it rules.
+func manpower_cap(n: int) -> float:
+	var s := 0.0
+	var has_home := false
+	for t in own.size():
+		if own[t] != n:
+			continue
+		s += _people_for_army(t)
+		if t == n:
+			has_home = true
+	if has_home:
+		s = maxf(s, floor_troops[n])
+	return s * (1.0 + 0.12 * level(n, "ordu"))
+
+
+func _people_for_army(t: int) -> float:
+	if own[t] == t:
+		return pop[t] * MOBILISE
+	return pop[t] * MOBILISE * 0.5 * (1.0 - 0.6 * unrest[t])
+
+
+## manpower_cap for every nation in one pass.
+func _all_caps() -> PackedFloat64Array:
+	var n := own.size()
+	var caps := PackedFloat64Array(); caps.resize(n)
+	for t in n:
+		caps[own[t]] += _people_for_army(t)
+	for k in n:
+		if own[k] == k:
+			caps[k] = maxf(caps[k], floor_troops[k])
+		caps[k] *= 1.0 + 0.12 * level(k, "ordu")
+	return caps
+
+
+func world_share(n: int) -> float:
+	var mine := 0.0
+	var all := 0.0
+	for t in own.size():
+		all += gdp[t]
+		if own[t] == n:
+			mine += gdp[t]
+	return mine / maxf(all, 1.0)
 
 
 func committed(n: int) -> float:
@@ -154,6 +260,9 @@ func committed(n: int) -> float:
 	for f in fronts:
 		if f.attacker == n:
 			s += f.troops
+	for t in garrison:
+		if own[t] == n:
+			s += garrison[t]
 	return s
 
 
@@ -215,6 +324,16 @@ func front_on(t: int) -> Dictionary:
 	return {}
 
 
+func borders(a: int, b: int) -> bool:
+	for t in own.size():
+		if own[t] != a:
+			continue
+		for x in Data.neighbors[t]:
+			if own[x] == b:
+				return true
+	return false
+
+
 ## Territory of `n` from which territory t can be reached, or -1.
 func source_for(n: int, t: int) -> int:
 	var best := -1
@@ -237,13 +356,14 @@ func can_attack(n: int, t: int) -> String:
 		return "Müttefikine saldıramazsın."
 	if in_truce(n, d):
 		return "Ateşkes var, %d gün sonra bitiyor." % (truce[key(n, d)] - day)
-	if not front_on(t).is_empty():
-		var f := front_on(t)
+	var f := front_on(t)
+	if not f.is_empty():
 		if f.attacker == n:
 			return "Burada zaten savaşıyorsun."
+		return "Burada başka bir savaş sürüyor."
 	if source_for(n, t) == -1:
 		return "Sınırın ya da yakın kıyın yok."
-	if free_troops(n) < 2000.0:
+	if free_troops(n) < 2000.0 and free_troops(n) < troops[n] * 0.3:
 		return "Boşta askerin yok."
 	return ""
 
@@ -257,7 +377,7 @@ func defenders(t: int) -> float:
 		total += gdp[x]
 	var share := 1.0 if lands.size() <= 1 else clampf(gdp[t] / maxf(total, 1.0), 0.15, 0.8)
 	# troops busy attacking elsewhere are not at home
-	return maxf(troops[d] - committed(d), troops[d] * 0.2) * share
+	return maxf(free_troops(d), troops[d] * 0.2) * share + float(garrison.get(t, 0.0))
 
 
 func area_factor(t: int) -> float:
@@ -267,7 +387,7 @@ func area_factor(t: int) -> float:
 func defence_strength(t: int) -> float:
 	var d := own[t]
 	var home_bonus := 1.2 if t == d else 1.0
-	return defenders(t) * quality(d) * 1.25 * home_bonus
+	return defenders(t) * quality(d) * 1.25 * home_bonus * (1.0 + 0.12 * level(d, "kale"))
 
 
 ## Estimate of an attack on t by n with `amount` troops: {chance, days, loss}.
@@ -289,17 +409,51 @@ func _speed(r: float, t: int) -> float:
 # ---------------------------------------------------------------- actions
 
 func set_speed(s: int) -> void:
-	speed = clampi(s, 0, 3)
+	speed = clampi(s, 0, DAY_SECONDS.size() - 1)
+
+
+func recruit_amount(n: int) -> float:
+	return minf(treasury[n] * 0.25 / soldier_cost(n), maxf(manpower_cap(n) - troops[n], 0.0))
 
 
 func recruit(n: int) -> float:
-	var spend := treasury[n] * 0.25
-	if spend <= 0.0:
+	var got := recruit_amount(n)
+	if got <= 0.0:
 		return 0.0
-	treasury[n] -= spend
-	var got := spend / soldier_cost(n)
+	treasury[n] -= got * soldier_cost(n)
 	troops[n] += got
 	return got
+
+
+func upgrade_cost(n: int, kind: String) -> float:
+	return maxf(income(n), 1e5) * 25.0 * pow(1.6, level(n, kind))
+
+
+func buy_upgrade(n: int, kind: String) -> bool:
+	if level(n, kind) >= MAX_LEVEL:
+		return false
+	var cost := upgrade_cost(n, kind)
+	if treasury[n] < cost:
+		return false
+	treasury[n] -= cost
+	levels[n][kind] = level(n, kind) + 1
+	return true
+
+
+## Cost of calming a restless territory.
+func calm_cost(t: int) -> float:
+	return gdp[t] * TAX / 365.0 * 40.0
+
+
+func calm(n: int, t: int) -> bool:
+	if own[t] != n or unrest[t] < 0.05:
+		return false
+	var cost := calm_cost(t)
+	if treasury[n] < cost:
+		return false
+	treasury[n] -= cost
+	unrest[t] = maxf(unrest[t] - 0.5, 0.0)
+	return true
 
 
 func attack(n: int, t: int, share := ATTACK_SHARE) -> Dictionary:
@@ -307,7 +461,7 @@ func attack(n: int, t: int, share := ATTACK_SHARE) -> Dictionary:
 		return {}
 	var d := own[t]
 	var s := source_for(n, t)
-	var amount := free_troops(n) * share
+	var amount := free_troops(n) * clampf(share, 0.05, 1.0)
 	var src_p: Vector2 = _label(s)
 	var to: Vector2 = _label(t)
 	var dir := (to - src_p).normalized()
@@ -327,13 +481,37 @@ func attack(n: int, t: int, share := ATTACK_SHARE) -> Dictionary:
 		"lost_att": 0.0, "lost_def": 0.0, "day": day,
 	}
 	fronts.append(f)
-	if not is_at_war(n, d):
-		at_war[key(n, d)] = true
+	var new_war := not is_at_war(n, d)
+	at_war[key(n, d)] = day
+	if new_war:
 		news.emit("%s, %s savaş açtı" % [Data.name_of(n), Fmt.dat(Data.name_of(d))], color[n] if n != player else PLAYER_COLOR, "%s cephesi" % Data.name_of(t))
 	front_started.emit(f)
 	if d == player:
 		player_attacked.emit(f)
+	if new_war:
+		_call_allies(d, n)
 	return f
+
+
+## Sends more of n's free troops to a front it attacks with.
+func reinforce_front(f: Dictionary, amount: float) -> float:
+	var n: int = f.attacker
+	var add := minf(amount, free_troops(n))
+	if add <= 0.0:
+		return 0.0
+	f.troops += add
+	f.start_troops = maxf(f.start_troops, f.troops)
+	return add
+
+
+## Moves free troops of the owner into territory t to hold it.
+func reinforce_defence(t: int, amount: float) -> float:
+	var n := own[t]
+	var add := minf(amount, free_troops(n))
+	if add <= 0.0:
+		return 0.0
+	garrison[t] = float(garrison.get(t, 0.0)) + add
+	return add
 
 
 func _label(t: int) -> Vector2:
@@ -345,58 +523,192 @@ func cut_of(f: Dictionary) -> float:
 	return lerpf(f.dmin, f.dmax, clampf(f.progress, 0.0, 1.0))
 
 
+# ---------------------------------------------------------------- peace
+
+## How the war between a and b goes for a: above 0 a is winning.
+func war_score(a: int, b: int) -> float:
+	var s := 0.0
+	for f in fronts:
+		if f.attacker == a and f.defender == b:
+			s += maxf(f.progress, 0.0)
+		elif f.attacker == b and f.defender == a:
+			s -= maxf(f.progress, 0.0)
+	var pa := free_troops(a) * quality(a)
+	var pb := free_troops(b) * quality(b)
+	s += clampf(log(maxf(pa, 1.0) / maxf(pb, 1.0)) / log(10.0) * 0.3, -0.3, 0.3)
+	return s
+
+
+## What happens if a and b make peace now: land the attacker mostly holds
+## changes hands and the side that is losing pays.
+func peace_terms(a: int, b: int) -> Dictionary:
+	var land := {}
+	for f in fronts:
+		if ((f.attacker == a and f.defender == b) or (f.attacker == b and f.defender == a)) and f.progress >= 0.5:
+			land[int(f.target)] = int(f.attacker)
+	var s := war_score(a, b)
+	var payer := -1
+	var payee := -1
+	var amount := 0.0
+	if absf(s) >= 0.35:
+		payer = b if s > 0.0 else a
+		payee = a if s > 0.0 else b
+		amount = minf(treasury[payer] * 0.3, income(payer) * 60.0 * minf(absf(s), 1.5))
+		if amount < 1.0:
+			payer = -1
+			payee = -1
+			amount = 0.0
+	return {"a": a, "b": b, "land": land, "payer": payer, "payee": payee, "amount": amount, "score": s}
+
+
+## Would nation `ai` agree to the terms of a peace with `other`?
+func ai_accepts_peace(ai: int, other: int) -> bool:
+	var terms := peace_terms(ai, other)
+	var s: float = terms.score
+	var gets_land := false
+	var loses_land := false
+	for t in terms.land:
+		if terms.land[t] == ai:
+			gets_land = true
+		else:
+			loses_land = true
+	if s >= 0.2:
+		return gets_land or terms.payee == ai
+	if s > -0.2:
+		return not loses_land and rng.randf() < 0.6
+	return true
+
+
 func offer_peace(n: int, other: int) -> bool:
 	if not is_at_war(n, other):
 		return false
-	var mine := 0.0
-	var theirs := 0.0
-	for f in fronts:
-		if f.attacker == n and f.defender == other:
-			mine += f.progress
-		elif f.attacker == other and f.defender == n:
-			theirs += f.progress
-	var power := free_troops(n) * quality(n) / maxf(free_troops(other) * quality(other), 1.0)
-	var willing := mine >= theirs + 0.2 or power > 1.4 or (theirs < 0.1 and rng.randf() < 0.5)
-	if other == player:
-		willing = true
+	var willing := true if other == player else ai_accepts_peace(other, n)
 	if willing:
 		make_peace(n, other)
 	return willing
 
 
 func make_peace(a: int, b: int) -> void:
+	var terms := peace_terms(a, b)
 	at_war.erase(key(a, b))
 	truce[key(a, b)] = day + TRUCE_DAYS
 	for f in fronts.duplicate():
 		if (f.attacker == a and f.defender == b) or (f.attacker == b and f.defender == a):
 			_end_front(f, false, true)
-	news.emit("%s ile %s barış yaptı" % [Data.name_of(a), Data.name_of(b)], Color("#5BD08A"), "%d gün ateşkes" % TRUCE_DAYS)
+	var gained := PackedStringArray()
+	for t in terms.land:
+		var to: int = terms.land[t]
+		var from: int = own[t]
+		if from == to or not alive[to]:
+			continue
+		own[t] = to
+		unrest[t] = 0.7
+		garrison.erase(t)
+		gained.append(Data.name_of(t))
+		captured.emit(t, from, to)
+		_check_gone(from)
+	if terms.payer >= 0:
+		var amt := minf(terms.amount, treasury[terms.payer])
+		treasury[terms.payer] -= amt
+		treasury[terms.payee] += amt
+	var sub := "%d gün ateşkes" % TRUCE_DAYS
+	if not gained.is_empty():
+		sub = "%s el değiştirdi · %s" % [", ".join(gained), sub]
+	news.emit("%s ile %s barış yaptı" % [Data.name_of(a), Data.name_of(b)], Color("#5BD08A"), sub)
+	_check_win()
+
+
+# ---------------------------------------------------------------- alliances
+
+func ally_count(n: int) -> int:
+	return allies[n].size()
+
+
+func can_ally(n: int, other: int) -> String:
+	if n == other or not alive[other]:
+		return "Olmaz."
+	if is_at_war(n, other):
+		return "Savaştasınız. Önce barış yap."
+	if is_ally(n, other):
+		return "Zaten müttefiksiniz."
+	if ally_count(n) >= MAX_ALLIES:
+		return "En fazla %d müttefikin olabilir." % MAX_ALLIES
+	var last: int = _last_ally_try.get(key(n, other), -999)
+	if day - last < 30:
+		return "%d gün sonra yine sorabilirsin." % (30 - (day - last))
+	return ""
 
 
 func propose_alliance(n: int, other: int) -> bool:
-	if is_at_war(n, other) or not alive[other]:
-		return false
-	var last: int = _last_ally_try.get(key(n, other), -999)
-	if day - last < 30:
+	if can_ally(n, other) != "":
 		return false
 	_last_ally_try[key(n, other)] = day
+	if hostile.has(other) and n == player:
+		return false
 	var ratio := troops[n] / maxf(troops[other], 1.0)
 	var common_enemy := false
 	for e in wars_of(n):
 		if is_at_war(other, e):
 			common_enemy = true
-	var p := 0.25 + (0.35 if common_enemy else 0.0) + clampf(ratio - 0.5, 0.0, 1.0) * 0.3
+	var p := 0.2 + (0.35 if common_enemy else 0.0) + clampf(ratio - 0.5, 0.0, 1.0) * 0.3
+	if ally_count(other) >= MAX_ALLIES:
+		p = 0.0
 	if rng.randf() < p:
-		allies[n][other] = true
-		allies[other][n] = true
-		news.emit("%s ile %s müttefik oldu" % [Data.name_of(n), Data.name_of(other)], Color("#5BD08A"), "Birbirlerine saldırmazlar")
+		form_alliance(n, other)
 		return true
 	return false
+
+
+func form_alliance(a: int, b: int) -> void:
+	allies[a][b] = true
+	allies[b][a] = true
+	news.emit("%s ile %s müttefik oldu" % [Data.name_of(a), Data.name_of(b)], Color("#5BD08A"), "Birbirlerine saldırmaz, saldırıya uğrayana yardım ederler")
 
 
 func break_alliance(n: int, other: int) -> void:
 	allies[n].erase(other)
 	allies[other].erase(n)
+	truce[key(n, other)] = day + BREAK_DAYS
+
+
+## Allies of `d` answer an attack by `attacker`.
+func _call_allies(d: int, attacker: int) -> void:
+	for c in allies[d].keys():
+		if c == attacker or not alive[c] or is_ally(c, attacker) or in_truce(c, attacker) or is_at_war(c, attacker):
+			continue
+		if c == player:
+			ally_attacked.emit(d, attacker)
+			continue
+		var p := 0.75 if d == player else 0.55
+		if rng.randf() > p:
+			continue
+		at_war[key(c, attacker)] = day
+		news.emit("%s, müttefiki %s için savaşa girdi" % [Data.name_of(c), Data.name_of(d)], Color("#5BD08A") if d == player else color[c], "%s ile savaşta" % Data.name_of(attacker))
+		_ai_strike(c, attacker, 1.3)
+
+
+## AI nation k attacks the best reachable territory of `enemy`.
+func _ai_strike(k: int, enemy: int, need: float) -> bool:
+	var avail := free_troops(k) * ATTACK_SHARE * quality(k)
+	var best := -1
+	var best_score := 0.0
+	for t in own.size():
+		if own[t] != enemy or not front_on(t).is_empty():
+			continue
+		var s := source_for(k, t)
+		if s < 0:
+			continue
+		var ratio := avail / maxf(defence_strength(t), 1.0)
+		if ratio < need:
+			continue
+		var score := ratio * sqrt(gdp[t]) * (1.3 if Data.is_land_neighbor(s, t) else 0.8)
+		if score > best_score:
+			best_score = score
+			best = t
+	if best >= 0:
+		attack(k, best)
+		return true
+	return false
 
 
 # ---------------------------------------------------------------- daily tick
@@ -405,23 +717,48 @@ func tick() -> void:
 	day += 1
 	var n := own.size()
 	var inc := PackedFloat64Array(); inc.resize(n)
+	var size_of := PackedInt32Array(); size_of.resize(n)
 	for t in n:
-		inc[own[t]] += gdp[t] * TAX / 365.0 * (1.0 - 0.5 * unrest[t])
+		size_of[own[t]] += 1
+	for t in n:
+		var o := own[t]
+		inc[o] += territory_income(t)
 		if unrest[t] > 0.0:
-			unrest[t] = maxf(unrest[t] - 1.0 / UNREST_DAYS, 0.0)
-		gdp[t] *= 1.0 + (eco[own[t]] - 0.2) * 0.00025
+			var slow := 1.0 + 0.03 * maxf(size_of[o] - 3, 0)
+			unrest[t] = maxf(unrest[t] - 1.0 / (UNREST_DAYS * slow), 0.0)
+		gdp[t] *= 1.0 + (eco[o] - 0.3) * 0.0005 + 0.00004 * level(o, "ekonomi")
+	var bonus: float = diff().bonus
+	var caps := _all_caps()
 	for k in n:
 		if not alive[k]:
 			continue
 		var e := eco[k]
-		treasury[k] += inc[k] * e
-		troops[k] += inc[k] * (1.0 - e) / soldier_cost(k)
+		var day_inc := inc[k] * (bonus if k != player else 1.0)
+		var cap := caps[k]
+		var army_money := day_inc * (1.0 - e)
+		var room := maxf(cap - troops[k], 0.0)
+		var recruits := minf(army_money / soldier_cost(k), room)
+		troops[k] += recruits
+		# money the army could not use stays in the treasury
+		treasury[k] += day_inc - recruits * soldier_cost(k)
 		treasury[k] -= troops[k] * upkeep(k)
+		if troops[k] > cap * 1.02:
+			# more soldiers than the country can keep: some go home
+			troops[k] -= (troops[k] - cap) * 0.01
 		if treasury[k] < 0.0:
 			# cannot pay the army: some soldiers go home
 			troops[k] *= 0.995
 			treasury[k] = 0.0
+			if k == player and not broke:
+				broke = true
+				player_broke.emit(true)
+				news.emit("Kasa boş: askerler evine dönüyor", Color("#FF6B5E"), "Orduya daha az pay ver ya da ordu küçülsün")
+		elif k == player and broke and treasury[k] > troops[k] * upkeep(k) * 3.0:
+			broke = false
+			player_broke.emit(false)
 	_tick_fronts()
+	_tick_revolts()
+	_tick_wars()
 	_tick_ai()
 	day_passed.emit(day)
 
@@ -434,6 +771,7 @@ func _tick_fronts() -> void:
 		if d != f.defender:
 			_end_front(f, false, true)
 			continue
+		at_war[key(a, d)] = day
 		var att: float = f.troops * quality(a)
 		var defs := defenders(t)
 		var def := defence_strength(t)
@@ -443,6 +781,9 @@ func _tick_fronts() -> void:
 		var ld: float = defs * 0.012 * 2.0 * (att / maxf(att + def, 1.0))
 		la = minf(la, f.troops)
 		ld = minf(ld, troops[d])
+		var g := float(garrison.get(t, 0.0))
+		if g > 0.0:
+			garrison[t] = maxf(g - ld * g / maxf(defs, 1.0), 0.0)
 		f.troops -= la
 		troops[a] = maxf(troops[a] - la, 0.0)
 		troops[d] = maxf(troops[d] - ld, 0.0)
@@ -460,6 +801,7 @@ func _capture(f: Dictionary) -> void:
 	var to: int = f.attacker
 	own[t] = to
 	unrest[t] = 1.0
+	garrison.erase(t)
 	# part of the loser's treasury is taken with the land
 	var loot := treasury[loser] * clampf(gdp[t] / maxf(_total_gdp(loser) + gdp[t], 1.0), 0.0, 1.0) * 0.5
 	treasury[loser] -= loot
@@ -468,21 +810,30 @@ func _capture(f: Dictionary) -> void:
 	captured.emit(t, loser, to)
 	var sub := "Gelir +%s / gün" % Fmt.money(gdp[t] * TAX / 365.0 * 0.5, player if player >= 0 else to)
 	news.emit("%s, %s aldı" % [Data.name_of(to), Fmt.acc(Data.name_of(t))], PLAYER_COLOR if to == player else color[to], sub)
-	if territory_count(loser) == 0:
-		alive[loser] = 0
-		for f2 in fronts.duplicate():
-			if f2.attacker == loser:
-				_end_front(f2, false, true)
-		for k in at_war.keys():
-			var p: PackedStringArray = k.split(":")
-			if int(p[0]) == loser or int(p[1]) == loser:
-				at_war.erase(k)
-		troops[loser] = 0.0
-		nation_gone.emit(loser)
-		news.emit("%s haritadan silindi" % Data.name_of(loser), Color("#93A0B5"), "Toprağı kalmadı")
-		if loser == player and defeat_enabled:
-			game_over.emit(false)
+	_check_gone(loser)
 	_check_win()
+
+
+func _check_gone(loser: int) -> void:
+	if not alive[loser] or territory_count(loser) > 0:
+		return
+	alive[loser] = 0
+	for f2 in fronts.duplicate():
+		if f2.attacker == loser:
+			_end_front(f2, false, true)
+	for k in at_war.keys():
+		var p: PackedStringArray = k.split(":")
+		if int(p[0]) == loser or int(p[1]) == loser:
+			at_war.erase(k)
+	for a in allies[loser].keys():
+		allies[a].erase(loser)
+	allies[loser] = {}
+	hostile.erase(loser)
+	troops[loser] = 0.0
+	nation_gone.emit(loser)
+	news.emit("%s haritadan silindi" % Data.name_of(loser), Color("#93A0B5"), "Toprağı kalmadı")
+	if loser == player and defeat_enabled:
+		game_over.emit(false)
 
 
 func _total_gdp(n: int) -> float:
@@ -495,20 +846,88 @@ func _total_gdp(n: int) -> float:
 
 func _end_front(f: Dictionary, won: bool, quiet: bool) -> void:
 	fronts.erase(f)
+	var t: int = f.target
+	if garrison.has(t) and front_on(t).is_empty():
+		garrison.erase(t)
 	if not won and not quiet:
 		news.emit("%s saldırısı durdu" % Data.name_of(f.attacker), Color("#93A0B5"), "%s cephesinde geri çekildi" % Data.name_of(f.target))
 	front_ended.emit(f, won)
 
 
 func _check_win() -> void:
-	if player < 0 or not alive[player]:
+	if player < 0 or not alive[player] or won_once:
 		return
 	var others := 0
 	for k in alive.size():
 		if alive[k] and k != player and not is_ally(player, k):
 			others += 1
-	if others == 0:
+	if others == 0 or world_share(player) >= WIN_SHARE:
+		won_once = true
 		game_over.emit(true)
+
+
+## Restless conquered land can rise up and become free again.
+func _tick_revolts() -> void:
+	var factor: float = diff().revolt
+	for t in own.size():
+		var o := own[t]
+		if o == t or unrest[t] < 0.35:
+			continue
+		var p := 0.0035 * (unrest[t] - 0.35) / 0.65
+		if at_war_any(o):
+			p *= 1.6
+		if o == player:
+			p *= factor
+		if rng.randf() >= p:
+			continue
+		_free(t)
+
+
+func _free(t: int) -> void:
+	var from := own[t]
+	var reborn := not alive[t]
+	own[t] = t
+	unrest[t] = 0.3
+	garrison.erase(t)
+	if reborn:
+		alive[t] = 1
+		troops[t] = maxf(float(Data.countries[t].population) * 0.003, 1500.0)
+		treasury[t] = gdp[t] * TAX / 365.0 * 20.0
+		eco[t] = 0.6
+		allies[t] = {}
+		levels[t] = {"ordu": 0, "ekonomi": 0, "kale": 0}
+		for f in fronts.duplicate():
+			if f.attacker == t:
+				_end_front(f, false, true)
+	if not is_at_war(from, t):
+		truce[key(from, t)] = day + 120
+	revolted.emit(t, from, t)
+	var col := Color("#FF8A5B")
+	if reborn:
+		news.emit("%s bağımsızlığını ilan etti" % Data.name_of(t), col, "%s yönetimine karşı ayaklandı" % Fmt.gen(Data.name_of(from)))
+	else:
+		news.emit("%s halkı ayaklandı" % Data.name_of(t), col, "Bölge yeniden %s oldu" % Data.name_of(t))
+	_check_gone(from)
+
+
+## Wars where nobody fights any more end on their own.
+func _tick_wars() -> void:
+	if day % 10 != 0:
+		return
+	for k in at_war.keys():
+		var last: int = at_war[k]
+		if day - last < 90:
+			continue
+		var p: PackedStringArray = k.split(":")
+		var a := int(p[0])
+		var b := int(p[1])
+		if a == player or b == player:
+			var other := b if a == player else a
+			if day - int(_offer_cooldown.get(other, -999)) > 60:
+				_offer_cooldown[other] = day
+				peace_offer.emit(other, peace_terms(other, player))
+			continue
+		make_peace(a, b)
 
 
 # ---------------------------------------------------------------- AI
@@ -522,23 +941,31 @@ func _tick_ai() -> void:
 		if (k + day) % 12 != 0:
 			continue
 		_ai_think(k)
+	if day % 30 == 0:
+		_coalition()
 
 
 func _ai_think(k: int) -> void:
-	eco[k] = 0.45 if at_war_any(k) else 0.6
-	# peace when a war goes badly
+	var war := at_war_any(k)
+	eco[k] = 0.45 if war else 0.6
+	_ai_spend(k, war)
+	# peace when a war goes badly, or a demand on the player while winning
 	for e in wars_of(k):
-		var losing := false
-		for f in fronts:
-			if f.attacker == e and f.defender == k and f.progress > 0.45:
-				losing = true
-		if losing and rng.randf() < 0.35:
-			if e == player:
-				if day - int(_offer_cooldown.get(k, -999)) > 40:
-					_offer_cooldown[k] = day
-					peace_offer.emit(k)
-			else:
-				offer_peace(k, e)
+		var s := war_score(k, e)
+		if e == player:
+			if day - int(_offer_cooldown.get(k, -999)) <= 40:
+				continue
+			var terms := peace_terms(k, player)
+			var wins := false
+			for t in terms.land:
+				if terms.land[t] == k:
+					wins = true
+			if (s <= -0.45 and rng.randf() < 0.35) or (wins and s >= 0.3 and rng.randf() < 0.3):
+				_offer_cooldown[k] = day
+				peace_offer.emit(k, terms)
+		elif s <= -0.45 and rng.randf() < 0.35:
+			offer_peace(k, e)
+	_ai_ally(k)
 	# start a new front?
 	var busy := 0
 	for f in fronts:
@@ -546,15 +973,21 @@ func _ai_think(k: int) -> void:
 			busy += 1
 	if busy >= 2:
 		return
+	var d: Dictionary = diff()
+	var grace := day < int(d.grace)
+	var near_player := not grace and borders(k, player) and not is_ally(k, player)
 	# big economies expand, small ones mostly defend themselves
 	var size := clampf((log(maxf(_total_gdp(k), 1.0)) / log(10.0) - 10.5) / 2.0, 0.0, 1.0)
-	if rng.randf() > 0.006 + 0.05 * size:
+	var roll := 0.006 + 0.05 * size
+	if near_player:
+		roll += float(d.roll) * (2.0 if hostile.has(k) else 1.0)
+	if rng.randf() > roll:
 		return
 	var ai_fronts := 0
 	for f in fronts:
 		if f.attacker != player:
 			ai_fronts += 1
-	if ai_fronts >= 7:
+	if ai_fronts >= 9:
 		return
 	var avail := free_troops(k) * ATTACK_SHARE * quality(k)
 	var best := -1
@@ -567,23 +1000,93 @@ func _ai_think(k: int) -> void:
 			if seen.has(x):
 				continue
 			seen[x] = true
-			var d := own[x]
-			if d == k or is_ally(k, d) or in_truce(k, d):
+			var o := own[x]
+			if o == k or is_ally(k, o) or in_truce(k, o):
+				continue
+			if o == player and grace:
 				continue
 			if not front_on(x).is_empty():
 				continue
-			var def := defence_strength(x)
-			var ratio := avail / maxf(def, 1.0)
-			if ratio < 3.5:
+			var need := AI_RATIO
+			if o == player:
+				need = float(d.ratio) * (0.8 if hostile.has(k) else 1.0)
+			var ratio := avail / maxf(defence_strength(x), 1.0)
+			if ratio < need:
 				continue
 			var score := ratio * sqrt(gdp[x]) * (1.3 if Data.is_land_neighbor(t, x) else 0.8)
-			if d == player:
-				score *= 0.7
+			if o == player:
+				score *= float(d.weight) * (1.5 if hostile.has(k) else 1.0)
 			if score > best_score:
 				best_score = score
 				best = x
 	if best >= 0:
 		attack(k, best)
+
+
+## The AI spends money it does not need: calm land, then improve the country.
+func _ai_spend(k: int, war: bool) -> void:
+	for t in own.size():
+		if own[t] == k and t != k and unrest[t] > 0.6 and treasury[k] > calm_cost(t) * 3.0:
+			calm(k, t)
+	var kind := "ordu" if war else ("kale" if hostile.has(k) or rng.randf() < 0.25 else "ekonomi")
+	if level(k, kind) < MAX_LEVEL and treasury[k] > upgrade_cost(k, kind) * 1.4:
+		buy_upgrade(k, kind)
+	elif treasury[k] > upgrade_cost(k, "ordu") * 2.5:
+		buy_upgrade(k, "ordu")
+
+
+func _ai_ally(k: int) -> void:
+	if ally_count(k) >= 2 or rng.randf() > 0.04:
+		return
+	# look for a partner against a common enemy or a strong neighbour
+	var threat := -1
+	var threat_power := troops[k] * quality(k) * 1.8
+	for e in wars_of(k):
+		if troops[e] * quality(e) > threat_power:
+			threat = e
+			threat_power = troops[e] * quality(e)
+	if threat < 0:
+		return
+	for j in alive.size():
+		if j == k or j == threat or not alive[j] or is_ally(k, j) or is_at_war(k, j):
+			continue
+		if not borders(j, threat):
+			continue
+		if j == player:
+			if day - int(_ally_offer_day.get(k, -999)) > 120 and ally_count(player) < MAX_ALLIES and not hostile.has(k):
+				_ally_offer_day[k] = day
+				alliance_offer.emit(k)
+			return
+		if ally_count(j) < 2 and not is_ally(j, threat) and rng.randf() < 0.5:
+			form_alliance(k, j)
+			return
+
+
+## When the player grows big, strong neighbours join against them.
+func _coalition() -> void:
+	var need: int = diff().coalition
+	if need <= 0 or player < 0 or not alive[player] or day < int(diff().grace):
+		return
+	if territory_count(player) < need:
+		return
+	var cands: Array = []
+	for j in alive.size():
+		if j == player or not alive[j] or is_ally(j, player) or hostile.has(j):
+			continue
+		if borders(j, player):
+			cands.append(j)
+	if cands.is_empty():
+		return
+	cands.sort_custom(func(a, b): return troops[a] * quality(a) > troops[b] * quality(b))
+	var a: int = cands[0]
+	hostile[a] = true
+	if cands.size() > 1 and not is_ally(a, cands[1]) and ally_count(a) < MAX_ALLIES and ally_count(cands[1]) < MAX_ALLIES:
+		var b: int = cands[1]
+		hostile[b] = true
+		form_alliance(a, b)
+		news.emit("%s ile %s sana karşı birleşti" % [Data.name_of(a), Data.name_of(b)], Color("#FF6B5E"), "Büyüdükçe komşuların seni tehdit olarak görüyor")
+	else:
+		news.emit("%s seni tehdit olarak görüyor" % Data.name_of(a), Color("#FF6B5E"), "Büyüdükçe komşuların sana karşı hazırlanıyor")
 
 
 # ---------------------------------------------------------------- save / load
@@ -598,19 +1101,26 @@ func save_dict() -> Dictionary:
 	var al: Array = []
 	for a in allies:
 		al.append(a.keys())
+	var gs := {}
+	for t in garrison:
+		gs[str(t)] = garrison[t]
 	return {
-		"v": 1, "player": player, "day": day,
+		"v": 2, "player": player, "day": day, "difficulty": difficulty, "won": won_once,
 		"owner": Array(own), "unrest": Array(unrest), "gdp": Array(gdp),
 		"alive": Array(alive), "treasury": Array(treasury), "troops": Array(troops), "eco": Array(eco),
-		"allies": al, "truce": truce, "at_war": at_war.keys(), "fronts": fs,
+		"floor": Array(floor_troops), "levels": levels,
+		"allies": al, "truce": truce, "at_war": at_war, "fronts": fs,
+		"garrison": gs, "hostile": hostile.keys(),
 	}
 
 
 func load_dict(s: Dictionary) -> bool:
-	if int(s.get("v", 0)) != 1 or int(s.owner.size()) != Data.count():
+	var v := int(s.get("v", 0))
+	if (v != 1 and v != 2) or int(s.owner.size()) != Data.count():
 		return false
-	new_game(int(s.player))
+	new_game(int(s.player), 0, int(s.get("difficulty", 1)))
 	day = int(s.day)
+	won_once = bool(s.get("won", false))
 	own = PackedInt32Array(s.owner)
 	unrest = PackedFloat32Array(s.unrest)
 	gdp = PackedFloat64Array(s.gdp)
@@ -618,6 +1128,13 @@ func load_dict(s: Dictionary) -> bool:
 	treasury = PackedFloat64Array(s.treasury)
 	troops = PackedFloat64Array(s.troops)
 	eco = PackedFloat32Array(s.eco)
+	if s.has("floor"):
+		floor_troops = PackedFloat64Array(s.floor)
+	if s.has("levels"):
+		for i in levels.size():
+			var l: Dictionary = s.levels[i]
+			for kind in UPGRADES:
+				levels[i][kind] = int(l.get(kind, 0))
 	for i in allies.size():
 		allies[i] = {}
 		for a in s.allies[i]:
@@ -626,8 +1143,12 @@ func load_dict(s: Dictionary) -> bool:
 	for k in s.truce:
 		truce[k] = int(s.truce[k])
 	at_war = {}
-	for k in s.at_war:
-		at_war[k] = true
+	if typeof(s.at_war) == TYPE_DICTIONARY:
+		for k in s.at_war:
+			at_war[k] = int(s.at_war[k])
+	else:
+		for k in s.at_war:
+			at_war[k] = day
 	fronts = []
 	for g in s.fronts:
 		var f: Dictionary = g.duplicate()
@@ -636,4 +1157,10 @@ func load_dict(s: Dictionary) -> bool:
 		f.origin = Vector2(g.origin[0], g.origin[1])
 		f.dir = Vector2(g.dir[0], g.dir[1])
 		fronts.append(f)
+	garrison = {}
+	for k in s.get("garrison", {}):
+		garrison[int(k)] = float(s.garrison[k])
+	hostile = {}
+	for h in s.get("hostile", []):
+		hostile[int(h)] = true
 	return true
