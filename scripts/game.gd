@@ -780,7 +780,7 @@ func tick() -> void:
 		treasury[k] -= troops[k] * upkeep(k)
 		if troops[k] > cap * 1.02:
 			# more soldiers than the country can keep: some go home
-			troops[k] -= (troops[k] - cap) * 0.01
+			troops[k] -= (troops[k] - cap) * 0.04
 		if treasury[k] < 0.0:
 			# cannot pay the army: some soldiers go home
 			troops[k] *= 0.995
