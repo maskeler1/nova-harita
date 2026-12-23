@@ -44,6 +44,7 @@ var _feed_box: VBoxContainer
 var _panel: Control
 var _dock: Control
 var _war_banner: Control
+var _front_sel: Dictionary = {}
 var _war_card: Control
 var _war_front: Dictionary = {}
 var _war_refs: Dictionary = {}
@@ -1164,14 +1165,42 @@ func _status_text(t: int) -> String:
 
 # ---------------------------------------------------------------- war UI
 
-func _player_front() -> Dictionary:
+## The player's fronts: their own attacks first, then the ones they defend.
+func _player_fronts() -> Array:
+	var out: Array = []
 	for f in Game.fronts:
 		if f.attacker == Game.player:
-			return f
+			out.append(f)
 	for f in Game.fronts:
 		if f.defender == Game.player:
+			out.append(f)
+	return out
+
+
+func _player_front() -> Dictionary:
+	var all := _player_fronts()
+	if all.is_empty():
+		return {}
+	for f in all:
+		if is_same(f, _front_sel):
 			return f
-	return {}
+	return all[0]
+
+
+## Tapping the war banner shows the next front.
+func _next_front() -> void:
+	var all := _player_fronts()
+	if all.size() < 2:
+		return
+	var i := 0
+	var cur := _player_front()
+	for k in all.size():
+		if is_same(all[k], cur):
+			i = k
+	_front_sel = all[(i + 1) % all.size()]
+	Sfx.play("click")
+	_refresh_war()
+	_focus_war(_front_sel.target)
 
 
 func _refresh_war(rebuild := true) -> void:
@@ -1256,7 +1285,8 @@ func _update_war_card(f: Dictionary) -> void:
 	(_war_refs.theirs as Label).text = Fmt.troops(f.lost_def if attacking else f.lost_att)
 	var est := Game.estimate(f.attacker, f.target, f.troops)
 	var left_d: float = (1.0 - f.progress) * est.days
-	(_war_refs.left as Label).text = ("~%d gün" % int(ceil(left_d))) if est.days < 400 else "Belirsiz"
+	var stalled := "Geriliyorsun" if attacking else "Geriliyorlar"
+	(_war_refs.left as Label).text = ("~%d gün" % int(ceil(left_d))) if est.days < 400 else stalled
 
 
 func _war_buttons(box: HBoxContainer, f: Dictionary, attacking: bool) -> void:
@@ -1290,7 +1320,12 @@ func _refresh_war_banner_only() -> void:
 	var p := Game.player
 	var other: int = f.defender if f.attacker == p else f.attacker
 	var days_text := "·  %d. gün" % (Game.day - int(f.day) + 1)
-	if is_instance_valid(_war_banner) and _war_banner.get_meta("front_day", -1) == int(f.day) and _war_banner.get_meta("other", -1) == other:
+	var all := _player_fronts()
+	var idx := 0
+	for k in all.size():
+		if is_same(all[k], f):
+			idx = k
+	if is_instance_valid(_war_banner) and _war_banner.get_meta("front_day", -1) == int(f.day) and _war_banner.get_meta("other", -1) == other and _war_banner.get_meta("count", -1) == all.size() and _war_banner.get_meta("idx", -1) == idx:
 		(_war_banner.get_meta("days") as Label).text = days_text
 		return
 	if _war_banner:
@@ -1307,9 +1342,25 @@ func _refresh_war_banner_only() -> void:
 	h.add_child(UI.label(Data.name_of(other), 19 if not phone else 15, UI.T1, UI.font_disp))
 	var dl := UI.label(days_text, 13, UI.T2)
 	h.add_child(dl)
+	if all.size() > 1:
+		h.add_child(UI.chip("%d/%d  ›" % [idx + 1, all.size()], UI.T2))
+	# a tap shows this front on the map, or the next one when there are several
+	s.mouse_filter = Control.MOUSE_FILTER_STOP
+	s.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	s.tooltip_text = "Öteki cepheyi göster" if all.size() > 1 else "Cepheyi haritada göster"
+	var target: int = f.target
+	s.gui_input.connect(func(ev: InputEvent):
+		var mb := ev as InputEventMouseButton
+		if mb and mb.pressed and mb.button_index == MOUSE_BUTTON_LEFT:
+			if _player_fronts().size() > 1:
+				_next_front()
+			else:
+				_focus_war(target))
 	s.set_meta("days", dl)
 	s.set_meta("front_day", int(f.day))
 	s.set_meta("other", other)
+	s.set_meta("count", all.size())
+	s.set_meta("idx", idx)
 	hud.add_child(s)
 	s.reset_size()
 	if phone:

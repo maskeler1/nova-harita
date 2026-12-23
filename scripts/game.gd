@@ -1332,7 +1332,7 @@ func _player_event() -> void:
 			ev.a_text = "Kasadan %s çıkar." % Fmt.money(inc * 15.0, player)
 			ev.b_text = "Ekonomin %3 küçülür, aldığın yerler huzursuzlanır."
 		"gonullu":
-			ev.a_text = "Orduna %s asker katılır." % Fmt.troops(manpower_cap(player) * 0.08)
+			ev.a_text = "Orduna %s asker katılır, 120 gün asker sınırının üstünde kalabilirler." % Fmt.troops(manpower_cap(player) * 0.08)
 			ev.b_text = "Ekonomin %3 büyür."
 		"kriz":
 			ev.a_text = "Kasadan %s çıkar." % Fmt.money(minf(treasury[player] * 0.25, inc * 30.0), player)
@@ -1360,7 +1360,14 @@ func answer_event(id: String, first: bool) -> void:
 						unrest[t] = minf(unrest[t] + 0.25, 1.0)
 		"gonullu":
 			if first:
-				troops[p] += manpower_cap(p) * 0.08
+				# they serve over the army limit for a while, like mercenaries
+				var amt := manpower_cap(p) * 0.08
+				troops[p] += amt
+				if merc_extra(p) > 0.0:
+					mercs[p][0] = float(mercs[p][0]) + amt
+					mercs[p][1] = maxi(int(mercs[p][1]), day + 120)
+				else:
+					mercs[p] = [amt, day + 120]
 			else:
 				_scale_home(p, 1.03)
 		"kriz":
