@@ -91,6 +91,14 @@ jobs:
           godot --headless --path . --export-release "Windows Desktop" build/windows/NOVA-Harita.exe 2>&1 | tee logs/windows.txt
           ls -la build/windows | tee -a logs/windows.txt
           test -f build/windows/NOVA-Harita.exe
+      - name: Check the exe icon
+        continue-on-error: true
+        shell: bash
+        run: |
+          apt-get update -qq && apt-get install -y -qq icoutils > /dev/null
+          wrestool -l build/windows/NOVA-Harita.exe | tee logs/exe-resources.txt
+          wrestool -x -t 14 build/windows/NOVA-Harita.exe -o logs/exe-icon.ico
+          icotool -x -w 256 logs/exe-icon.ico -o logs/ || true
       - uses: actions/upload-artifact@v4
         if: always()
         with:
