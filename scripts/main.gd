@@ -1053,7 +1053,7 @@ func _refresh_war_banner_only() -> void:
 ## Shows the fought-over land above the war card.
 func _focus_war(t: int, duration := 0.8) -> void:
 	var r: Rect2 = Data.bboxes[t]
-	var g := maxf(r.size.x, r.size.y) * 0.9 + 12.0
+	var g := maxf(r.size.x, r.size.y) * 0.35 + 6.0
 	map.focus_rect(r.grow(g), 1.0, 0.0, duration, 150.0 if phone else 110.0, 0.62)
 
 
