@@ -101,7 +101,13 @@ func per_usd(i: int) -> float:
 func currency_symbol(i: int) -> String:
 	if not fx.has(countries[i].id) and countries[i].currency.code != "USD":
 		return "$"
-	return countries[i].currency.symbol
+	var sym: String = countries[i].currency.symbol
+	# fall back to the currency code when the font cannot draw the sign
+	if UI.font_reg:
+		for k in sym.length():
+			if not UI.font_reg.has_char(sym.unicode_at(k)):
+				return countries[i].currency.code
+	return sym
 
 
 ## Index of the territory under a map point, or -1.

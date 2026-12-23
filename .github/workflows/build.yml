@@ -27,6 +27,12 @@ jobs:
           mkdir -p logs
           set -o pipefail
           timeout 240 godot --headless --path . res://tests/test_runner.tscn 2>&1 | tee logs/test.txt
+      - name: Balance report
+        if: always()
+        continue-on-error: true
+        shell: bash
+        run: |
+          timeout 500 godot --headless --path . res://tests/balance.tscn -- --out=$PWD/logs 2>&1 | tail -n 5
       - uses: actions/upload-artifact@v4
         if: always()
         with:
