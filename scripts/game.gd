@@ -548,13 +548,13 @@ func _ai_think(k: int) -> void:
 		return
 	# big economies expand, small ones mostly defend themselves
 	var size := clampf((log(maxf(_total_gdp(k), 1.0)) / log(10.0) - 10.5) / 2.0, 0.0, 1.0)
-	if rng.randf() > 0.015 + 0.11 * size:
+	if rng.randf() > 0.006 + 0.05 * size:
 		return
 	var ai_fronts := 0
 	for f in fronts:
 		if f.attacker != player:
 			ai_fronts += 1
-	if ai_fronts >= 10:
+	if ai_fronts >= 7:
 		return
 	var avail := free_troops(k) * ATTACK_SHARE * quality(k)
 	var best := -1
@@ -574,7 +574,7 @@ func _ai_think(k: int) -> void:
 				continue
 			var def := defence_strength(x)
 			var ratio := avail / maxf(def, 1.0)
-			if ratio < 3.0:
+			if ratio < 3.5:
 				continue
 			var score := ratio * sqrt(gdp[x]) * (1.3 if Data.is_land_neighbor(t, x) else 0.8)
 			if d == player:

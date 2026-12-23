@@ -59,7 +59,8 @@ func _ready() -> void:
 	for k in Data.count():
 		if Game.alive[k]:
 			alive += 1
-	check(alive > 100, "the world is not wiped out in a year (%d alive)" % alive)
+	check(alive > 125, "the world is not wiped out in a year (%d alive)" % alive)
+	check(caps[0] < 60, "AI does not swallow the map in a year (%d captures)" % caps[0])
 	check(ms < 20000, "a year simulates fast enough")
 
 	# player attack on a weak neighbour

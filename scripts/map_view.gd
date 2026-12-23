@@ -426,11 +426,11 @@ func screen_to_world(p: Vector2) -> Vector2:
 
 ## Smoothly moves the camera to show a rectangle of the map.
 ## `screen_frac` is the part of the screen width that may be used (a side panel covers the rest).
-func focus_rect(r: Rect2, screen_frac := 1.0, offset_x := 0.0, duration := 0.6) -> void:
+func focus_rect(r: Rect2, screen_frac := 1.0, offset_x := 0.0, duration := 0.6, offset_y := 0.0, height_frac := 1.0) -> void:
 	var vs := get_viewport_rect().size
-	var avail := Vector2(vs.x * screen_frac, vs.y) * 0.7
+	var avail := Vector2(vs.x * screen_frac, vs.y * height_frac) * 0.7
 	var z := clampf(minf(avail.x / maxf(r.size.x, 1.0), avail.y / maxf(r.size.y, 1.0)), min_zoom(), 40.0)
-	var center := r.get_center() + Vector2(offset_x / z, 0)
+	var center := r.get_center() + Vector2(offset_x / z, offset_y / z)
 	if _focus_tween:
 		_focus_tween.kill()
 	if duration <= 0.0:

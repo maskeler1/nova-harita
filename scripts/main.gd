@@ -675,9 +675,11 @@ func _select(t: int) -> void:
 		_speed_before = Game.speed
 		Game.set_speed(0)
 	_open_panel(t)
+	var r: Rect2 = Data.bboxes[t]
 	if not phone:
-		var r: Rect2 = Data.bboxes[t]
 		map.focus_rect(r.merge(Data.bboxes[Game.player]).grow(40.0), 0.7, 220.0, 0.5)
+	else:
+		map.focus_rect(r.grow(maxf(r.size.x, r.size.y) * 1.5 + 20.0), 1.0, 0.0, 0.5, 110.0, 0.6)
 
 
 func _close_panel() -> void:
@@ -1048,10 +1050,16 @@ func _refresh_war_banner_only() -> void:
 	_war_banner = s
 
 
+## Shows the fought-over land above the war card.
+func _focus_war(t: int, duration := 0.8) -> void:
+	var r: Rect2 = Data.bboxes[t]
+	var g := maxf(r.size.x, r.size.y) * 0.9 + 12.0
+	map.focus_rect(r.grow(g), 1.0, 0.0, duration, 150.0 if phone else 110.0, 0.62)
+
+
 func _on_front_started(f: Dictionary) -> void:
 	if f.attacker == Game.player:
-		var r: Rect2 = Data.bboxes[f.target].merge(Data.bboxes[f.source])
-		map.focus_rect(r.grow(10.0), 1.0, 0.0, 0.8)
+		_focus_war(f.target)
 	_refresh_war()
 
 
@@ -1059,7 +1067,7 @@ func _on_player_attacked(f: Dictionary) -> void:
 	_speed_before = maxi(Game.speed, 1)
 	Game.set_speed(0)
 	_toast_show("%s sana saldırdı! Hedef: %s" % [Data.name_of(f.attacker), Data.name_of(f.target)], UI.RED)
-	map.focus_rect(Data.bboxes[f.target].merge(Data.bboxes[f.source]).grow(10.0), 1.0, 0.0, 0.8)
+	_focus_war(f.target)
 	_refresh_war()
 	_refresh_speed()
 
@@ -1238,6 +1246,8 @@ func _run_shots() -> void:
 		if Game.own[t] == Game.player or Game.can_attack(Game.player, t) != "":
 			continue
 		var ds := Game.defence_strength(t)
+		if Data.is_land_neighbor(Game.source_for(Game.player, t), t):
+			ds *= 0.2
 		if ds < best:
 			best = ds
 			target = t
@@ -1259,7 +1269,7 @@ func _run_shots() -> void:
 	print("shots: after ", guard, " days progress=", f.get("progress", -1.0), " day=", Game.day)
 	map.refresh()
 	_refresh_war()
-	map.focus_rect(Data.bboxes[target].merge(Data.bboxes[Game.player]).grow(6.0), 1.0, 0.0, 0.0)
+	_focus_war(target, 0.0)
 	await _shot(pre + "3-savas")
 	guard = 0
 	while not Game.front_on(target).is_empty() and guard < 300:
