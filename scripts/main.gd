@@ -1018,6 +1018,8 @@ func _desktop_panel(t: int) -> Control:
 				if float(plan.troops) > 0.0:
 					var hl := UI.label("Müttefiklerin %s asker gönderir, şansa dahil." % Fmt.troops(plan.troops), 12, UI.GREEN)
 					hl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+					# a wrapped label needs a width, or the panel grows tall and pushes Saldır off screen
+					hl.custom_minimum_size = Vector2(300, 0)
 					bv.add_child(hl)
 			v.add_child(box)
 			var gain := UI.panel(14, Color(0.96, 0.73, 0.26, 0.06), 14, Color(0.96, 0.73, 0.26, 0.22))
