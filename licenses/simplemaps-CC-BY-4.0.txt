@@ -1,0 +1,4 @@
+World city locations: SimpleMaps World Cities Database (Basic), https://simplemaps.com/data/world-cities
+Licensed under the Creative Commons Attribution 4.0 International License (CC BY 4.0):
+https://creativecommons.org/licenses/by/4.0/
+Changes: only each country's capital and up to two other large cities are kept, projected onto the game map; some names are given in Turkish.
