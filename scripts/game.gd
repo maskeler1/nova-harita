@@ -31,9 +31,9 @@ const AI_RATIO := 3.0             # strength an AI wants over another AI before 
 const UPGRADES := ["ordu", "ekonomi", "kale"]
 
 const DIFFS := [
-	{"name": "Kolay", "ratio": 4.5, "weight": 0.5, "roll": 0.0, "bonus": 0.9, "grace": 180, "coalition": 0, "revolt": 0.6},
-	{"name": "Normal", "ratio": 2.4, "weight": 1.4, "roll": 0.05, "bonus": 1.0, "grace": 120, "coalition": 8, "revolt": 1.0},
-	{"name": "Zor", "ratio": 1.7, "weight": 2.2, "roll": 0.1, "bonus": 1.15, "grace": 75, "coalition": 5, "revolt": 1.3},
+	{"name": "Kolay", "ratio": 4.5, "weight": 0.5, "roll": 0.0, "bonus": 0.9, "grace": 180, "coalition": 0, "revolt": 0.6, "mob": 1.5, "open": 3},
+	{"name": "Normal", "ratio": 2.4, "weight": 1.4, "roll": 0.05, "bonus": 1.0, "grace": 120, "coalition": 8, "revolt": 1.0, "mob": 1.2, "open": 2},
+	{"name": "Zor", "ratio": 1.7, "weight": 2.2, "roll": 0.1, "bonus": 1.15, "grace": 75, "coalition": 5, "revolt": 1.3, "mob": 1.0, "open": 1},
 ]
 
 const PALETTE := [
@@ -227,9 +227,18 @@ func manpower_cap(n: int) -> float:
 
 
 func _people_for_army(t: int) -> float:
+	var m := MOBILISE * (float(diff().mob) if own[t] == player else 1.0)
 	if own[t] == t:
-		return pop[t] * MOBILISE
-	return pop[t] * MOBILISE * 0.5 * (1.0 - 0.6 * unrest[t])
+		return pop[t] * m
+	return pop[t] * m * 0.5 * (1.0 - 0.6 * unrest[t])
+
+
+## On Kolay and Normal a player who has not expanded is left alone,
+## unless the AI is already at war with them or has joined against them.
+func player_open_to(k: int) -> bool:
+	if is_at_war(k, player) or hostile.has(k):
+		return true
+	return territory_count(player) >= int(diff().open)
 
 
 ## manpower_cap for every nation in one pass.
@@ -1003,7 +1012,7 @@ func _ai_think(k: int) -> void:
 			var o := own[x]
 			if o == k or is_ally(k, o) or in_truce(k, o):
 				continue
-			if o == player and grace:
+			if o == player and (grace or not player_open_to(k)):
 				continue
 			if not front_on(x).is_empty():
 				continue

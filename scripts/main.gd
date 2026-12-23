@@ -40,6 +40,7 @@ var _recruit_sub: Label
 var _upgrade_sub: Label
 var _feed_box: VBoxContainer
 var _panel: Control
+var _dock: Control
 var _war_banner: Control
 var _war_card: Control
 
@@ -159,6 +160,7 @@ func _build_ui() -> void:
 	UI.clear(hud)
 	_reset_refs()
 	_panel = null
+	_dock = null
 	_war_banner = null
 	_war_card = null
 	_toast = null
@@ -536,6 +538,7 @@ func _build_dock() -> void:
 	hud.add_child(p)
 	p.reset_size()
 	p.position = Vector2((W - p.size.x) / 2.0, H - p.size.y - 20.0)
+	_dock = p
 
 
 func _build_feed() -> void:
@@ -546,6 +549,8 @@ func _build_feed() -> void:
 
 
 func _render_feed() -> void:
+	if is_instance_valid(_dock):
+		_dock.visible = _panel == null
 	if _feed_box == null or phone:
 		return
 	UI.clear(_feed_box)
