@@ -120,11 +120,28 @@ func currency_symbol(i: int) -> String:
 		return "$"
 	var sym: String = countries[i].currency.symbol
 	# fall back to the currency code when the font cannot draw the sign
-	if UI.font_reg:
+	for f in [UI.font_reg, UI.font_disp, UI.font_mid]:
+		if f == null:
+			continue
 		for k in sym.length():
-			if not UI.font_reg.has_char(sym.unicode_at(k)):
+			if not _font_has(f, sym.unicode_at(k)):
 				return countries[i].currency.code
 	return sym
+
+
+func _font_has(f: Font, ch: int) -> bool:
+	if f.has_char(ch):
+		return true
+	for fb in f.fallbacks:
+		if fb.has_char(ch):
+			return true
+	return false
+
+
+## Capital shown in panels: the map's own (Turkish where known) name first.
+func capital_label(i: int) -> String:
+	var c := capital_name(i)
+	return c if c != "" else String(countries[i].capital)
 
 
 ## Index of the territory under a map point, or -1.
