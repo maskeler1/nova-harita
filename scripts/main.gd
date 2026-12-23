@@ -2010,6 +2010,9 @@ func _on_year_over(year: int, s: Dictionary) -> void:
 
 
 func _on_player_event(ev: Dictionary) -> void:
+	if _shots_dir != "":
+		# screenshots for CI stay free of random questions
+		return
 	if _modal:
 		_modal_queue.append(_on_player_event.bind(ev))
 		return
