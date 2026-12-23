@@ -15,6 +15,9 @@ func check(cond: bool, what: String) -> void:
 func _ready() -> void:
 	print("NOVA Harita tests")
 	Data.load_all()
+	for path in ["res://scripts/main.gd", "res://scripts/map_view.gd", "res://scripts/sfx.gd", "res://scripts/ui.gd"]:
+		var sc: GDScript = load(path)
+		check(sc != null and sc.can_instantiate(), "%s compiles" % path)
 	check(Data.count() == 167, "167 countries (got %d)" % Data.count())
 	var lonely := []
 	for i in Data.count():
@@ -38,6 +41,12 @@ func _ready() -> void:
 	check(Fmt.num(9.8e9) == "9,8 Mr", "9,8 Mr (%s)" % Fmt.num(9.8e9))
 	check(Fmt.num(412000) == "412 B", "412 B (%s)" % Fmt.num(412000))
 	check(Fmt.num(3.0e6) == "3 Mn", "3 Mn (%s)" % Fmt.num(3.0e6))
+	check(Fmt.date(0) == "1 Ocak 2027", "day 0 is 1 Ocak 2027 (%s)" % Fmt.date(0))
+	check(Fmt.date(59) == "1 Mart 2027", "day 59 is 1 Mart 2027 (%s)" % Fmt.date(59))
+	check(Fmt.lower("IĞDIR İzmir") == "ığdır izmir", "Turkish lower case (%s)" % Fmt.lower("IĞDIR İzmir"))
+	check(Data.capital_name(tur) == "Ankara", "Türkiye's capital is Ankara")
+	check(Data.capital_name(geo) == "Tiflis", "Gürcistan's capital is Tiflis")
+	check(Data.gdp_rank[Data.index_of["USA"]] == 0, "USA has the biggest economy")
 
 	# a year of AI play
 	Game.new_game(tur, 12345)

@@ -3,6 +3,7 @@ extends Node
 
 const SAVE_PATH := "user://save.json"
 const MapView := preload("res://scripts/map_view.gd")
+var VERSION: String = ProjectSettings.get_setting("application/config/version", "")
 
 var map: MapView
 var bg_layer: CanvasLayer
@@ -22,6 +23,7 @@ var _modal_queue: Array = []     # questions waiting for the one on screen
 var _modal_speed := 0            # speed to go back to after a question
 var _shots_dir := ""
 var _diff := 1                   # difficulty picked on the start screen
+var _last_speed := 1
 var _share := 0.5                # share of free troops the player sends to a new front
 
 # widgets rebuilt by _build_ui
@@ -43,6 +45,17 @@ var _panel: Control
 var _dock: Control
 var _war_banner: Control
 var _war_card: Control
+var _war_front: Dictionary = {}
+var _war_refs: Dictionary = {}
+var _bottom_sheet: Control
+var _news_strip: Control
+var _hover_card: Control
+var _hover_t := -1
+var _last_mouse := Vector2.ZERO
+var _start_focused := false
+var _search: LineEdit
+var _search_box: VBoxContainer
+var _search_text := ""
 
 
 func _ready() -> void:
@@ -109,6 +122,16 @@ func _ready() -> void:
 	Game.player_broke.connect(_on_player_broke)
 	Game.game_over.connect(_on_game_over)
 
+	map.territory_hovered.connect(_on_hover)
+	get_tree().node_added.connect(func(n):
+		if n is BaseButton:
+			n.pressed.connect(Sfx.play.bind("click")))
+	if OS.has_feature("mobile"):
+		var dpi := maxf(float(DisplayServer.screen_get_dpi()), 1.0)
+		var inches := Vector2(DisplayServer.screen_get_size()).length() / dpi
+		if inches < 7.0:
+			# phones play upright: the side-ways layout is too small to read
+			DisplayServer.screen_set_orientation(DisplayServer.SCREEN_SENSOR_PORTRAIT)
 	get_window().size_changed.connect(_on_resize)
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--shots="):
@@ -122,6 +145,8 @@ func _ready() -> void:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_CLOSE_REQUEST or what == NOTIFICATION_APPLICATION_PAUSED:
 		_save()
+	elif what == NOTIFICATION_WM_GO_BACK_REQUEST:
+		_go_back()
 
 
 # ---------------------------------------------------------------- layout
@@ -137,6 +162,16 @@ func _on_resize() -> void:
 	W = vs.x
 	H = vs.y
 	_build_ui()
+	if not playing and not _start_focused and sel < 0:
+		_start_focused = true
+		_start_view()
+
+
+func _start_view() -> void:
+	if phone:
+		# show Europe and the Middle East rather than the middle of the Atlantic
+		var r: Rect2 = Data.bboxes[Data.index_of["TUR"]].merge(Data.bboxes[Data.index_of["DEU"]]).merge(Data.bboxes[Data.index_of["EGY"]])
+		map.focus_rect(r.grow(60.0), 1.0, 0.0, 0.0, 0.0, 0.7)
 
 
 func _reset_refs() -> void:
@@ -161,6 +196,13 @@ func _build_ui() -> void:
 	_reset_refs()
 	_panel = null
 	_dock = null
+	_bottom_sheet = null
+	_news_strip = null
+	_hover_card = null
+	_search = null
+	_search_box = null
+	_war_front = {}
+	_war_refs = {}
 	_war_banner = null
 	_war_card = null
 	_toast = null
@@ -200,13 +242,28 @@ func _build_start() -> void:
 	v.add_child(UI.label("Bir ülke seç", 34 if not phone else 26, UI.T1, UI.font_disp))
 	var info := UI.label("Haritada bir ülkeye dokun. Toprak al, büyü, dünyayı kendi rengine boya.", 14, UI.T2)
 	info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	info.custom_minimum_size = Vector2(minf(W - 60.0, 440.0), 0)
+	info.custom_minimum_size = Vector2(minf(W - 96.0, 440.0), 0)
 	v.add_child(info)
 	if FileAccess.file_exists(SAVE_PATH):
 		var cont := UI.button("Devam et", "play", UI.GOLD, true, 16, 44)
 		cont.pressed.connect(_continue_game)
 		v.add_child(cont)
-	_place(card, Vector2(24, 24 if not phone else 56))
+	_search = LineEdit.new()
+	_search.placeholder_text = "Ülke ara"
+	_search.text = _search_text
+	_search.custom_minimum_size = Vector2(minf(W - 96.0, 440.0), 42)
+	_search.add_theme_font_override("font", UI.font_reg)
+	_search.add_theme_font_size_override("font_size", 15)
+	_search.add_theme_stylebox_override("normal", UI.panel_style(UI.BG2, 12, UI.LINE, 10))
+	_search.add_theme_stylebox_override("focus", UI.panel_style(UI.BG2, 12, Color(0.96, 0.73, 0.26, 0.6), 10))
+	_search.text_changed.connect(_on_search)
+	v.add_child(_search)
+	_search_box = UI.vbox(4)
+	v.add_child(_search_box)
+	_fill_search()
+	var ver := UI.label("Sürüm %s" % VERSION, 11, UI.T3)
+	v.add_child(ver)
+	_place(card, Vector2(24 if not phone else 14, 24 if not phone else 56))
 
 	if sel >= 0:
 		var c: Dictionary = Data.countries[sel]
@@ -217,9 +274,10 @@ func _build_start() -> void:
 		head.add_child(UI.flag_rect(sel, 46))
 		var hv := UI.vbox(0)
 		hv.add_child(UI.label(Data.name_of(sel), 24, UI.T1, UI.font_disp))
-		hv.add_child(UI.label("%s  ·  %s kişi" % [c.capital, Fmt.num(float(c.population))], 13, UI.T2))
+		hv.add_child(UI.label("%s  ·  %s kişi" % [Data.capital_label(sel), Fmt.num(float(c.population))], 13, UI.T2))
 		head.add_child(hv)
 		pv.add_child(head)
+		pv.add_child(_size_tag(sel))
 		var stats := UI.hbox(22)
 		stats.add_child(_stat_small("Ordu", Fmt.troops(float(c.troops)) + " asker", UI.BLUE))
 		stats.add_child(_stat_small("Günlük gelir", Fmt.money(float(c.gdp) * Game.TAX / 365.0, sel), UI.GOLD))
@@ -247,6 +305,50 @@ func _build_start() -> void:
 		pc.position = Vector2((W - pc.size.x) / 2.0, H - pc.size.y - 24.0)
 
 
+## How hard a start this country gives, from the size of its economy.
+func _size_tag(t: int) -> Control:
+	var r: int = Data.gdp_rank[t]
+	if r < 20:
+		return UI.chip("Büyük ülke · kolay başlangıç", UI.GREEN)
+	if r < 70:
+		return UI.chip("Orta büyüklükte · dengeli başlangıç", UI.GOLD)
+	return UI.chip("Küçük ülke · zor başlangıç", UI.RED)
+
+
+func _on_search(text: String) -> void:
+	_search_text = text
+	_fill_search()
+
+
+func _fill_search() -> void:
+	if _search_box == null:
+		return
+	UI.clear(_search_box)
+	var q := Fmt.lower(_search_text.strip_edges())
+	if q.length() < 2:
+		return
+	var hits: Array = []
+	for i in Data.count():
+		var a := Fmt.lower(Data.name_of(i))
+		var b := Fmt.lower(Data.full_name(i))
+		if a.begins_with(q) or b.begins_with(q):
+			hits.push_front(i)
+		elif a.contains(q) or b.contains(q):
+			hits.append(i)
+	for i in hits.slice(0, 5):
+		var bt := UI.button(Data.full_name(i), "", UI.T1, false, 14, 38)
+		bt.icon = Data.flag(i)
+		bt.expand_icon = true
+		bt.add_theme_constant_override("icon_max_width", 28)
+		bt.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		bt.pressed.connect(func():
+			_search_text = ""
+			_select(i))
+		_search_box.add_child(bt)
+	if hits.is_empty():
+		_search_box.add_child(UI.label("Bulunamadı", 12, UI.T3))
+
+
 func _stat_small(k: String, v: String, col: Color) -> Control:
 	var b := UI.vbox(2)
 	b.add_child(UI.caps(k, 10))
@@ -256,6 +358,9 @@ func _stat_small(k: String, v: String, col: Color) -> Control:
 
 func _start_game(t: int) -> void:
 	Game.new_game(t, 0, _diff)
+	_feed.clear()
+	_modal_queue.clear()
+	_modal_speed = 0
 	playing = true
 	sel = -1
 	map.select(-1)
@@ -275,6 +380,9 @@ func _continue_game() -> void:
 		return
 	playing = true
 	sel = -1
+	_modal_queue.clear()
+	_modal_speed = 0
+	Game.set_speed(int(d.get("speed", 1)))
 	map.refresh()
 	map.focus_rect(Data.bboxes[Game.player].grow(200.0), 1.0, 0.0, 0.8)
 	_build_ui()
@@ -285,7 +393,14 @@ func _save() -> void:
 		return
 	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
 	if f:
-		f.store_string(JSON.stringify(Game.save_dict()))
+		var spd := Game.speed
+		if _modal_speed > 0:
+			spd = _modal_speed
+		elif _panel and Game.speed == 0:
+			spd = _speed_before
+		var d := Game.save_dict()
+		d["speed"] = spd
+		f.store_string(JSON.stringify(d))
 
 
 # ---------------------------------------------------------------- top bar
@@ -336,8 +451,8 @@ func _build_topbar() -> void:
 	var sh := UI.hbox(4)
 	sp.add_child(sh)
 	_speed_btns.clear()
-	var labels := ["", "1×", "2×", "4×"]
-	var range_ids := [0, 1, 2, 3] if not phone else [0, 2]
+	var labels := ["", "1×", "2×", "4×", "8×"]
+	var range_ids := [0, 1, 2, 3, 4] if not phone else [0, 2]
 	for i in range_ids:
 		var b := UI.button(labels[i], "pause" if i == 0 else "", UI.T2, false, 14, 38)
 		b.custom_minimum_size = Vector2(40, 38)
@@ -371,7 +486,7 @@ func _vsep() -> Control:
 
 
 func _cycle_speed() -> void:
-	_set_speed(1 + (Game.speed % 3))
+	_set_speed(1 + (Game.speed % 4))
 
 
 func _set_speed(s: int) -> void:
@@ -385,7 +500,7 @@ func _refresh_speed() -> void:
 		var b: Button = pair[1]
 		var on := Game.speed == i if not (phone and i != 0) else Game.speed > 0
 		if phone and i != 0:
-			b.text = ["", "1×", "2×", "4×"][maxi(Game.speed, 1)]
+			b.text = ["", "1×", "2×", "4×", "8×"][maxi(Game.speed, 1)]
 		UI.style_button(b, UI.GOLD if on else UI.T2, on and i != 0)
 		if i == 0:
 			b.icon = UI.icon_tex("play" if Game.speed == 0 else "pause")
@@ -396,7 +511,7 @@ func _refresh_hud() -> void:
 	if not playing or _tb_money == null:
 		return
 	var p := Game.player
-	_tb_day.text = "Gün %d  ·  %d. yıl" % [Game.day, Game.day / 365 + 1]
+	_tb_day.text = Fmt.date(Game.day)
 	_tb_money.text = Fmt.money(Game.treasury[p], p)
 	var flow := Game.daily_flow(p)
 	var net: float = flow.net
@@ -576,11 +691,40 @@ func _render_feed() -> void:
 
 
 func _on_news(text: String, col: Color, sub: String) -> void:
-	# keep the feed about the player and big moves only
-	_feed.append([text, col, sub])
-	if _feed.size() > 30:
+	_feed.append([text, col, sub, Game.day])
+	if _feed.size() > 80:
 		_feed.pop_front()
 	_render_feed()
+	if phone and playing:
+		_show_news_strip(text, col)
+
+
+## Phone: the latest news as one line under the top bar.
+func _show_news_strip(text: String, col: Color) -> void:
+	if is_instance_valid(_news_strip):
+		_news_strip.queue_free()
+	var p := UI.panel(8, Color(0.07, 0.1, 0.15, 0.9), 12)
+	var h := UI.hbox(8)
+	p.add_child(h)
+	var dot := ColorRect.new()
+	dot.color = col
+	dot.custom_minimum_size = Vector2(7, 7)
+	dot.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	h.add_child(dot)
+	var l := UI.label(text, 12, UI.T1, UI.font_mid)
+	l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	l.custom_minimum_size = Vector2(W - 70.0, 0)
+	l.clip_text = true
+	h.add_child(l)
+	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hud.add_child(p)
+	p.reset_size()
+	p.position = Vector2(14, 112.0 + (52.0 if is_instance_valid(_war_banner) else 0.0))
+	_news_strip = p
+	var tw := p.create_tween()
+	tw.tween_interval(3.5)
+	tw.tween_property(p, "modulate:a", 0.0, 0.6)
+	tw.tween_callback(p.queue_free)
 
 
 # ---------------------------------------------------------------- phone bottom sheet
@@ -618,6 +762,7 @@ func _build_phone_bottom() -> void:
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(hint)
 	_fit_sheet(sheet)
+	_bottom_sheet = sheet
 	_refresh_budget_labels()
 
 
@@ -685,7 +830,7 @@ func _do_attack(t: int) -> void:
 	if f.is_empty():
 		return
 	_close_panel()
-	_set_speed(maxi(_speed_before, 1))
+	Sfx.play("war")
 	map.refresh()
 
 
@@ -726,6 +871,9 @@ func _select(t: int) -> void:
 	map.select(t)
 	if not playing:
 		_build_ui()
+		if t >= 0:
+			var r: Rect2 = Data.bboxes[t]
+			map.focus_rect(r.grow(maxf(r.size.x, r.size.y) * 1.2 + 40.0), 1.0, 0.0, 0.5, 120.0 if phone else 110.0, 0.5 if phone else 0.62)
 		return
 	if t < 0:
 		_close_panel()
@@ -809,7 +957,7 @@ func _desktop_panel(t: int) -> Control:
 	head.add_child(UI.flag_rect(t, 58))
 	var hv := UI.vbox(2)
 	hv.add_child(UI.label(Data.full_name(t) if Data.full_name(t).length() <= 18 else Data.name_of(t), 28, UI.T1, UI.font_disp))
-	hv.add_child(UI.label("%s  ·  %s kişi" % [c.capital, Fmt.num(float(c.population))], 13, UI.T2))
+	hv.add_child(UI.label("%s  ·  %s kişi" % [Data.capital_label(t), Fmt.num(float(c.population))], 13, UI.T2))
 	head.add_child(hv)
 	head.add_child(UI.spacer())
 	var x := UI.button("", "x", UI.T2, false, 14, 36)
@@ -1005,8 +1153,13 @@ func _player_front() -> Dictionary:
 	return {}
 
 
-func _refresh_war() -> void:
+func _refresh_war(rebuild := true) -> void:
 	if not playing:
+		return
+	var f := _player_front()
+	if not rebuild and not f.is_empty() and is_same(f, _war_front) and is_instance_valid(_war_card):
+		_update_war_card(f)
+		_refresh_war_banner_only()
 		return
 	if _war_banner:
 		_war_banner.queue_free()
@@ -1014,7 +1167,8 @@ func _refresh_war() -> void:
 	if _war_card:
 		_war_card.queue_free()
 		_war_card = null
-	var f := _player_front()
+	_war_refs.clear()
+	_war_front = f
 	if f.is_empty():
 		_render_feed()
 		return
@@ -1023,22 +1177,24 @@ func _refresh_war() -> void:
 		return
 	var p := Game.player
 	var attacking: bool = f.attacker == p
-	var card: PanelContainer = _sheet() if phone else UI.panel(16)
+	var card: PanelContainer = UI.panel(12 if phone else 16)
 	var v := UI.vbox(8)
 	card.add_child(v)
 	var row := UI.hbox()
 	row.add_child(UI.caps("Ele geçirilen toprak" if attacking else "Kaybettiğin toprak", 11))
 	row.add_child(UI.spacer())
-	var pct := clampf(f.progress, 0.0, 1.0)
-	row.add_child(UI.label(Fmt.pct(pct), 24, UI.GOLD if attacking else UI.RED, UI.font_disp))
+	var pct_l := UI.label("", 24 if not phone else 20, UI.GOLD if attacking else UI.RED, UI.font_disp)
+	row.add_child(pct_l)
 	v.add_child(row)
-	v.add_child(UI.split_bar(pct, 1.0 - pct, UI.GOLD if attacking else UI.RED, Color("#3A1512") if attacking else Color(0.96, 0.73, 0.26, 0.35), 12))
-	var st := UI.hbox(22)
-	st.add_child(_stat_small("Senin kaybın", Fmt.troops(f.lost_att if attacking else f.lost_def), UI.T1))
-	st.add_child(_stat_small("Onların kaybı", Fmt.troops(f.lost_def if attacking else f.lost_att), Color("#FF8A7E")))
-	var est := Game.estimate(f.attacker, f.target, f.troops)
-	var left: float = (1.0 - f.progress) * est.days
-	st.add_child(_stat_small("Kalan süre", ("~%d gün" % int(ceil(left))) if est.days < 400 else "Belirsiz", UI.T1))
+	var bar := UI.split_bar(0.5, 0.5, UI.GOLD if attacking else UI.RED, Color("#3A1512") if attacking else Color(0.96, 0.73, 0.26, 0.35), 12 if not phone else 10)
+	v.add_child(bar)
+	var st := UI.hbox(22 if not phone else 14)
+	var mine := _stat_small("Senin kaybın", "", UI.T1)
+	var theirs := _stat_small("Onların kaybı", "", Color("#FF8A7E"))
+	var left := _stat_small("Kalan süre", "", UI.T1)
+	st.add_child(mine)
+	st.add_child(theirs)
+	st.add_child(left)
 	if not phone:
 		st.add_child(UI.spacer())
 		_war_buttons(st, f, attacking)
@@ -1048,8 +1204,14 @@ func _refresh_war() -> void:
 		var bh := UI.hbox(10)
 		_war_buttons(bh, f, attacking)
 		v.add_child(bh)
+	_war_refs = {"pct": pct_l, "bar": bar, "mine": mine.get_child(1), "theirs": theirs.get_child(1), "left": left.get_child(1), "attacking": attacking}
+	_update_war_card(f)
 	if phone:
-		_fit_sheet(card)
+		card.custom_minimum_size = Vector2(W - 28.0, 0)
+		hud.add_child(card)
+		card.reset_size()
+		var bottom := _bottom_sheet.position.y if is_instance_valid(_bottom_sheet) else H
+		card.position = Vector2(14, bottom - card.size.y - 10.0)
 	else:
 		card.custom_minimum_size = Vector2(640, 0)
 		hud.add_child(card)
@@ -1057,6 +1219,23 @@ func _refresh_war() -> void:
 		card.position = Vector2((W - card.size.x) / 2.0, H - card.size.y - 98.0)
 	_war_card = card
 	_render_feed()
+
+
+## Changes only the numbers of the war card, so its buttons stay where they are.
+func _update_war_card(f: Dictionary) -> void:
+	if _war_refs.is_empty():
+		return
+	var attacking: bool = _war_refs.attacking
+	var pct := clampf(f.progress, 0.0, 1.0)
+	(_war_refs.pct as Label).text = Fmt.pct(pct)
+	var bar: HBoxContainer = _war_refs.bar
+	bar.get_child(0).size_flags_stretch_ratio = maxf(pct, 0.02)
+	bar.get_child(1).size_flags_stretch_ratio = maxf(1.0 - pct, 0.02)
+	(_war_refs.mine as Label).text = Fmt.troops(f.lost_att if attacking else f.lost_def)
+	(_war_refs.theirs as Label).text = Fmt.troops(f.lost_def if attacking else f.lost_att)
+	var est := Game.estimate(f.attacker, f.target, f.troops)
+	var left_d: float = (1.0 - f.progress) * est.days
+	(_war_refs.left as Label).text = ("~%d gün" % int(ceil(left_d))) if est.days < 400 else "Belirsiz"
 
 
 func _war_buttons(box: HBoxContainer, f: Dictionary, attacking: bool) -> void:
@@ -1073,7 +1252,8 @@ func _war_buttons(box: HBoxContainer, f: Dictionary, attacking: bool) -> void:
 				_toast_show("%s asker %s savunuyor" % [Fmt.troops(got), Fmt.acc(Data.name_of(int(f.target)))], UI.BLUE)
 		else:
 			_toast_show("Boşta askerin yok.", UI.T2, "Asker topla ya da başka bir cepheyi bitir")
-		_refresh_war())
+		_update_war_card(f)
+		_refresh_hud())
 	box.add_child(tb)
 	var other: int = f.defender if attacking else f.attacker
 	var pb := UI.button("Barış teklif et" if not phone else "Barış", "dove", UI.GREEN, false, 14, 44)
@@ -1086,10 +1266,14 @@ func _refresh_war_banner_only() -> void:
 	var f := _player_front()
 	if f.is_empty():
 		return
-	if _war_banner:
-		_war_banner.queue_free()
 	var p := Game.player
 	var other: int = f.defender if f.attacker == p else f.attacker
+	var days_text := "·  %d. gün" % (Game.day - int(f.day) + 1)
+	if is_instance_valid(_war_banner) and _war_banner.get_meta("front_day", -1) == int(f.day) and _war_banner.get_meta("other", -1) == other:
+		(_war_banner.get_meta("days") as Label).text = days_text
+		return
+	if _war_banner:
+		_war_banner.queue_free()
 	var s := UI.panel(10 if phone else 12, Color(0.22, 0.06, 0.05, 0.94), 16, Color(1, 0.42, 0.37, 0.45))
 	var h := UI.hbox(10)
 	s.add_child(h)
@@ -1100,7 +1284,11 @@ func _refresh_war_banner_only() -> void:
 	h.add_child(UI.icon("sword", 18, Color("#FF8A7E")))
 	h.add_child(UI.flag_rect(other, 26 if phone else 32))
 	h.add_child(UI.label(Data.name_of(other), 19 if not phone else 15, UI.T1, UI.font_disp))
-	h.add_child(UI.label("·  %d. gün" % (Game.day - int(f.day) + 1), 13, UI.T2))
+	var dl := UI.label(days_text, 13, UI.T2)
+	h.add_child(dl)
+	s.set_meta("days", dl)
+	s.set_meta("front_day", int(f.day))
+	s.set_meta("other", other)
 	hud.add_child(s)
 	s.reset_size()
 	if phone:
@@ -1128,6 +1316,7 @@ func _on_player_attacked(f: Dictionary) -> void:
 	_speed_before = maxi(Game.speed, 1)
 	Game.set_speed(0)
 	_toast_show("%s sana saldırdı! Hedef: %s" % [Data.name_of(f.attacker), Data.name_of(f.target)], UI.RED)
+	Sfx.play("war")
 	_focus_war(f.target)
 	_refresh_war()
 	_refresh_speed()
@@ -1135,10 +1324,13 @@ func _on_player_attacked(f: Dictionary) -> void:
 
 func _on_captured(t: int, from_nation: int, to_nation: int) -> void:
 	map.refresh()
+	var cap := Data.capital_name(t)
 	if to_nation == Game.player:
-		_toast_show("%s ele geçirildi!" % Data.name_of(t), UI.GOLD, "Gelir artacak, halk bir süre huzursuz")
+		_toast_show("%s düştü, %s senin!" % [cap, Data.name_of(t)] if cap != "" else "%s ele geçirildi!" % Data.name_of(t), UI.GOLD, "Gelir artacak, halk bir süre huzursuz")
+		Sfx.play("capture")
 	elif from_nation == Game.player:
-		_toast_show("%s, %s aldı" % [Data.name_of(to_nation), Fmt.acc(Data.name_of(t))], UI.RED)
+		_toast_show("%s, %s aldı" % [Data.name_of(to_nation), Fmt.acc(Data.name_of(t))], UI.RED, ("%s düştü" % cap) if cap != "" else "")
+		Sfx.play("alert")
 	_refresh_war()
 	_refresh_hud()
 
@@ -1146,7 +1338,7 @@ func _on_captured(t: int, from_nation: int, to_nation: int) -> void:
 func _on_day(d: int) -> void:
 	_refresh_hud()
 	if _war_card or not _player_front().is_empty():
-		_refresh_war()
+		_refresh_war(false)
 	if d % 15 == 0:
 		_save()
 
@@ -1208,6 +1400,8 @@ func _modal_custom(title: String, content: Control, buttons: Array) -> void:
 	v.add_child(tl)
 	v.add_child(content)
 	var h := UI.hbox(10)
+	if not buttons.is_empty():
+		shade.set_meta("cancel", buttons[buttons.size() - 1][4])
 	for spec in buttons:
 		var bt := UI.button(spec[0], spec[1], spec[2], spec[3], 15, 46)
 		bt.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -1276,6 +1470,7 @@ func _ask_peace(d: int) -> void:
 	var send := func():
 		if Game.offer_peace(p, d):
 			_toast_show("%s barışı kabul etti." % Data.name_of(d), UI.GREEN)
+			Sfx.play("peace")
 		else:
 			_toast_show("%s barışı reddetti." % Data.name_of(d), UI.RED, "Savaşı kazanabileceğini düşünüyor")
 		map.refresh()
@@ -1298,6 +1493,7 @@ func _on_peace_offer(n: int, terms: Dictionary) -> void:
 	_pause_modal()
 	var accept := func():
 		Game.make_peace(Game.player, n)
+		Sfx.play("peace")
 		map.refresh()
 		_refresh_war()
 		_refresh_hud()
@@ -1354,6 +1550,7 @@ func _on_game_over(won: bool) -> void:
 		_modal_queue.append(_on_game_over.bind(won))
 		return
 	_pause_modal()
+	Sfx.play("capture" if won else "lose")
 	if won:
 		var share := Game.world_share(Game.player)
 		var title := "Dünya ekonomisinin yarısı senin" if share >= Game.WIN_SHARE else "Dünya senin"
@@ -1371,9 +1568,117 @@ func _on_game_over(won: bool) -> void:
 func _open_menu() -> void:
 	_pause_modal()
 	var share := Game.world_share(Game.player)
-	var body := "Zorluk: %s. Hedef: dünya ekonomisinin yarısı (şimdi %s).\nOyun her 15 günde bir ve kapatırken kendiliğinden kaydedilir." % [Game.diff().name, Fmt.pct(share)]
-	_modal_card("Menü", body,
-		[["Devam", "play", UI.GOLD, true, _resume_modal], ["Yeni oyun", "flag", UI.T2, false, _new_game]])
+	var v := UI.vbox(10)
+	var body := UI.label("Zorluk: %s. Hedef: dünya ekonomisinin yarısı, şimdi %s. Oyun her 15 günde bir ve kapatırken kendiliğinden kaydedilir." % [Game.diff().name, Fmt.pct(share)], 14, UI.T2)
+	body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	body.custom_minimum_size = Vector2(minf(W - 80.0, 400.0), 0)
+	v.add_child(body)
+	var h := UI.hbox(8)
+	var sb := UI.button("Ses açık" if Sfx.sound_on else "Ses kapalı", "", UI.T1 if Sfx.sound_on else UI.T3, false, 14, 40)
+	sb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	sb.pressed.connect(func():
+		Sfx.set_sound(not Sfx.sound_on)
+		_open_menu())
+	h.add_child(sb)
+	var mb := UI.button("Müzik açık" if Sfx.music_on else "Müzik kapalı", "", UI.T1 if Sfx.music_on else UI.T3, false, 14, 40)
+	mb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	mb.pressed.connect(func():
+		Sfx.set_music(not Sfx.music_on)
+		_open_menu())
+	h.add_child(mb)
+	var hb := UI.button("Geçmiş", "calendar", UI.T1, false, 14, 40)
+	hb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	hb.pressed.connect(_open_history)
+	h.add_child(hb)
+	v.add_child(h)
+	if not phone:
+		v.add_child(UI.label("Kısayollar: Boşluk duraklatır, 1–4 hız, R asker toplar, G geliştirir, Esc kapatır.", 12, UI.T3))
+	v.add_child(UI.label("NOVA Harita %s" % VERSION, 11, UI.T3))
+	_modal_custom("Menü", v,
+		[["Devam", "play", UI.GOLD, true, _resume_modal], ["Yeni oyun", "flag", UI.T2, false, _confirm_new_game]])
+
+
+func _confirm_new_game() -> void:
+	_modal_card("Yeni oyun başlasın mı?", "Bu oyun kaydedilir ve başlangıç ekranındaki \"Devam et\" ile ona dönebilirsin. Yeni bir ülkeyle başlarsan bu kaydın yerine yenisi yazılır.",
+		[["Yeni oyun", "flag", UI.GOLD, true, _new_game], ["Vazgeç", "x", UI.T2, false, _open_menu]])
+
+
+func _open_history() -> void:
+	var sc := ScrollContainer.new()
+	sc.custom_minimum_size = Vector2(minf(W - 80.0, 420.0), minf(H * 0.55, 420.0))
+	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	var list := UI.vbox(8)
+	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	sc.add_child(list)
+	for k in range(_feed.size() - 1, -1, -1):
+		var item: Array = _feed[k]
+		var row := UI.hbox(10)
+		var dot := ColorRect.new()
+		dot.color = item[1]
+		dot.custom_minimum_size = Vector2(8, 8)
+		dot.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		row.add_child(dot)
+		var tv := UI.vbox(0)
+		tv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var tl := UI.label(item[0], 13, UI.T1, UI.font_mid)
+		tl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		tv.add_child(tl)
+		tv.add_child(UI.label("%s  ·  %s" % [Fmt.date(int(item[3]) if item.size() > 3 else 0), item[2]], 11, UI.T3))
+		row.add_child(tv)
+		list.add_child(row)
+	if _feed.is_empty():
+		list.add_child(UI.label("Henüz bir şey olmadı.", 13, UI.T3))
+	_modal_custom("Geçmiş", sc, [["Geri", "x", UI.T2, false, _open_menu]])
+
+
+func _go_back() -> void:
+	if _modal:
+		var cb: Callable = _modal.get_meta("cancel", Callable())
+		_close_modal()
+		if cb.is_valid():
+			cb.call()
+		return
+	if is_instance_valid(_search) and _search.has_focus():
+		_search.release_focus()
+		return
+	if sel >= 0:
+		_select(-1)
+		return
+	if playing:
+		_open_menu()
+		return
+	var quit := func():
+		_save()
+		get_tree().quit()
+	var stay := func():
+		pass
+	_modal_card("Oyundan çıkılsın mı?", "İstediğin zaman geri dönebilirsin.", [["Çık", "x", UI.RED, true, quit], ["Vazgeç", "play", UI.T2, false, stay]])
+
+
+func _unhandled_input(ev: InputEvent) -> void:
+	var kev := ev as InputEventKey
+	if kev == null or not kev.pressed or kev.echo:
+		return
+	var k: int = kev.keycode
+	if k == KEY_ESCAPE:
+		_go_back()
+	elif not playing or _modal:
+		return
+	elif k == KEY_SPACE:
+		if Game.speed == 0:
+			_set_speed(maxi(_last_speed, 1))
+		else:
+			_last_speed = Game.speed
+			_set_speed(0)
+	elif k >= KEY_1 and k <= KEY_4:
+		_set_speed(k - KEY_1 + 1)
+	elif k == KEY_R:
+		_recruit()
+	elif k == KEY_G:
+		_open_upgrades()
+	else:
+		return
+	get_viewport().set_input_as_handled()
 
 
 # ---------------------------------------------------------------- upgrades, own land
@@ -1520,6 +1825,68 @@ func _new_game() -> void:
 	map.refresh()
 	map.reset_view()
 	_build_ui()
+	_start_view()
+
+
+# ---------------------------------------------------------------- hover card (desktop)
+
+func _on_hover(t: int) -> void:
+	_hover_t = t
+	if is_instance_valid(_hover_card):
+		_hover_card.queue_free()
+	_hover_card = null
+	if phone or t < 0 or _modal or not playing:
+		return
+	var p := Game.player
+	var d := Game.own[t]
+	var c := UI.panel(10, Color(0.07, 0.1, 0.15, 0.96), 12)
+	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var v := UI.vbox(4)
+	c.add_child(v)
+	var h := UI.hbox(8)
+	h.add_child(UI.flag_rect(t, 26))
+	h.add_child(UI.label(Data.name_of(t), 15, UI.T1, UI.font_disp))
+	v.add_child(h)
+	if d != t:
+		v.add_child(UI.label("%s elinde" % Fmt.gen(Data.name_of(d)) if d != p else "Senin toprağın", 12, Game.territory_color(t).lightened(0.3)))
+	if d == p:
+		v.add_child(UI.label("Huzursuzluk %s" % Fmt.pct(Game.unrest[t]), 12, UI.T2))
+	else:
+		v.add_child(UI.label("%s  ·  ordusu %s" % [_status_text(t), Fmt.troops(Game.defenders(t))], 12, UI.T2))
+		if Game.can_attack(p, t) == "":
+			var est := Game.estimate(p, t, Game.free_troops(p) * _share)
+			v.add_child(UI.label("Kazanma şansın %s" % Fmt.pct(est.chance), 12, UI.GREEN if est.chance >= 0.6 else UI.GOLD))
+	for el in v.get_children():
+		el.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hud.add_child(c)
+	c.reset_size()
+	_hover_card = c
+	_place_hover()
+
+
+func _place_hover() -> void:
+	if not is_instance_valid(_hover_card):
+		return
+	var m := hud.get_local_mouse_position()
+	var pos := m + Vector2(18, 18)
+	pos.x = minf(pos.x, W - _hover_card.size.x - 8.0)
+	pos.y = minf(pos.y, H - _hover_card.size.y - 8.0)
+	_hover_card.position = pos
+
+
+func _process(_delta: float) -> void:
+	if not is_instance_valid(_hover_card):
+		return
+	var m := hud.get_local_mouse_position()
+	if m != _last_mouse:
+		_last_mouse = m
+		# the mouse is over a panel when the map no longer sees it move
+		if Engine.get_process_frames() - map.hover_frame > 1:
+			_hover_card.queue_free()
+			_hover_card = null
+			map.hovered = -1
+			return
+		_place_hover()
 
 
 # ---------------------------------------------------------------- screenshots (CI)
@@ -1537,35 +1904,41 @@ func _shot(name: String) -> void:
 	print("shot ", name)
 
 
+func _wait(s: float) -> void:
+	await get_tree().create_timer(s).timeout
+
+
 func _run_shots() -> void:
 	var pre := "telefon-" if phone else "masaustu-"
 	await _frames(10)
+	await _wait(0.3)
+	await _shot(pre + "0a-acilis")
+	_search_text = "gür"
+	_build_ui()
+	await _shot(pre + "0b-arama")
+	_search_text = ""
 	_select(Data.index_of["TUR"])
-	await _shot(pre + "0-baslangic")
+	await _wait(0.8)
+	await _shot(pre + "0c-baslangic")
 	_start_game(Data.index_of["TUR"])
 	Game.defeat_enabled = false
 	Game.rng.seed = 7
 	Game.set_speed(0)
 	for i in 210:
 		Game.tick()
+	Game.treasury[Game.player] *= 3.0
 	map.refresh()
 	_build_ui()
 	map.reset_view()
 	if not phone:
 		map.focus_rect(Rect2(400, 300, 3200, 1400), 1.0, 0.0, 0.0)
 	await _shot(pre + "1-ana-harita")
+	_open_upgrades()
+	await _shot(pre + "1b-gelistir")
+	_close_modal()
+	_modal_speed = 0
 	# pick the weakest reachable neighbour of the player
-	var target := -1
-	var best := INF
-	for t in Data.count():
-		if Game.own[t] == Game.player or Game.can_attack(Game.player, t) != "":
-			continue
-		var ds := Game.defence_strength(t)
-		if Data.is_land_neighbor(Game.source_for(Game.player, t), t):
-			ds *= 0.2
-		if ds < best:
-			best = ds
-			target = t
+	var target := _weakest_target()
 	if target < 0:
 		get_tree().quit()
 		return
@@ -1573,15 +1946,14 @@ func _run_shots() -> void:
 	if not phone:
 		map.focus_rect(Data.bboxes[target].merge(Data.bboxes[Game.player]).grow(40.0), 0.7, 220.0, 0.0)
 	await _shot(pre + "2-ulke-paneli")
+	_share = 0.25
 	_do_attack(target)
 	Game.set_speed(0)
 	var f := Game.front_on(target)
 	var guard := 0
-	print("shots: attack on ", Data.name_of(target), " front=", not f.is_empty(), " fronts=", Game.fronts.size(), " day=", Game.day)
 	while not f.is_empty() and f.progress < 0.55 and guard < 200:
 		Game.tick()
 		guard += 1
-	print("shots: after ", guard, " days progress=", f.get("progress", -1.0), " day=", Game.day)
 	map.refresh()
 	_refresh_war()
 	_focus_war(target, 0.0)
@@ -1593,4 +1965,41 @@ func _run_shots() -> void:
 	map.refresh()
 	_refresh_war()
 	await _shot(pre + "4-sonra")
+	var t2 := _weakest_target()
+	if t2 >= 0:
+		_do_attack(t2)
+		Game.set_speed(0)
+		for i in 8:
+			Game.tick()
+		_ask_peace(Game.own[t2])
+		await _shot(pre + "5-baris")
+		_close_modal()
+		_modal_speed = 0
+	_select(target)
+	await _shot(pre + "6-kendi-bolgen")
+	_select(-1)
+	_open_menu()
+	await _shot(pre + "7-menu")
+	_open_history()
+	await _shot(pre + "8-gecmis")
+	_close_modal()
+	_modal_speed = 0
+	_new_game()
+	await _wait(0.3)
+	await _shot(pre + "9-yeni-oyun")
 	get_tree().quit()
+
+
+func _weakest_target() -> int:
+	var target := -1
+	var best := INF
+	for t in Data.count():
+		if Game.own[t] == Game.player or Game.can_attack(Game.player, t) != "":
+			continue
+		var ds := Game.defence_strength(t)
+		if Data.is_land_neighbor(Game.source_for(Game.player, t), t):
+			ds *= 0.2
+		if ds < best:
+			best = ds
+			target = t
+	return target

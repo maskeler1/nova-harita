@@ -9,12 +9,14 @@ config/description="Harita üzerinde ülke büyütme oyunu"
 run/main_scene="res://scenes/main.tscn"
 config/features=PackedStringArray("4.5", "GL Compatibility")
 config/icon="res://icon.png"
-config/version="0.2.0"
+config/version="0.3.0"
+config/quit_on_go_back=false
 
 [autoload]
 
 Data="*res://scripts/data.gd"
 Game="*res://scripts/game.gd"
+Sfx="*res://scripts/sfx.gd"
 
 [display]
 

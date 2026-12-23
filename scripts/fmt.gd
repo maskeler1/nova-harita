@@ -53,6 +53,21 @@ static func troops(n: float) -> String:
 	return num(n, 1)
 
 
+const MONTHS := ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"]
+
+
+## Game day 0 is 1 January 2027.
+static func date(day: int) -> String:
+	var base := Time.get_unix_time_from_datetime_dict({"year": 2027, "month": 1, "day": 1, "hour": 12})
+	var d := Time.get_datetime_dict_from_unix_time(base + day * 86400)
+	return "%d %s %d" % [d.day, MONTHS[int(d.month) - 1], d.year]
+
+
+## Lower case with Turkish I and İ.
+static func lower(s: String) -> String:
+	return s.replace("I", "ı").replace("İ", "i").to_lower()
+
+
 static func pct(x: float) -> String:
 	return "%" + str(int(round(x * 100.0)))
 
