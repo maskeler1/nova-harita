@@ -130,6 +130,11 @@ func _ready() -> void:
 	Game.treasury[tur] = 1e12
 	Game.unrest[geo] = 0.9
 	check(Game.calm(tur, geo) and Game.unrest[geo] < 0.5, "calming lowers unrest")
+	Game.unrest[geo] = 0.9
+	Game.auto_calm = true
+	Game._auto_calm()
+	check(Game.unrest[geo] < 0.5, "the switch calms restless land by itself")
+	Game.auto_calm = false
 
 	# a revolt frees land and brings a dead nation back
 	Game.unrest[geo] = 1.0
