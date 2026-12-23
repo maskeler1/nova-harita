@@ -95,10 +95,24 @@ jobs:
         continue-on-error: true
         shell: bash
         run: |
-          apt-get update -qq && apt-get install -y -qq icoutils > /dev/null
-          wrestool -l build/windows/NOVA-Harita.exe | tee logs/exe-resources.txt
-          wrestool -x -t 14 build/windows/NOVA-Harita.exe -o logs/exe-icon.ico
-          icotool -x -w 256 logs/exe-icon.ico -o logs/ || true
+          apt-get update -qq && apt-get install -y -qq python3 python3-pefile > /dev/null
+          python3 - <<'PY' 2>&1 | tee logs/exe-resources.txt
+          import pefile
+          pe = pefile.PE("build/windows/NOVA-Harita.exe")
+          icons = []
+          for t in pe.DIRECTORY_ENTRY_RESOURCE.entries:
+              print("type", t.id, t.name)
+              if t.id == 3:
+                  for e in t.directory.entries:
+                      for l in e.directory.entries:
+                          d = l.data.struct
+                          icons.append(pe.get_data(d.OffsetToData, d.Size))
+          print("icons", len(icons), [len(i) for i in icons])
+          big = max(icons, key=len) if icons else b""
+          if big[:8] == b"\x89PNG\r\n\x1a\n":
+              open("logs/exe-icon.png", "wb").write(big)
+              print("largest icon is a PNG, saved")
+          PY
       - uses: actions/upload-artifact@v4
         if: always()
         with:
