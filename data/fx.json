@@ -1,0 +1,606 @@
+{
+ "sources": {
+  "ecb": "ECB euro reference rates, 2026-12-23",
+  "worldBank": "World Bank PA.NUS.FCRF, most recent year"
+ },
+ "byCountry": {
+  "USA": {
+   "perUsd": 1,
+   "src": "usd"
+  },
+  "CHN": {
+   "perUsd": 6.70303,
+   "src": "ecb 2026-12-23"
+  },
+  "DEU": {
+   "perUsd": 0.936505,
+   "src": "ecb 2026-12-23"
+  },
+  "JPN": {
+   "perUsd": 161.763,
+   "src": "ecb 2026-12-23"
+  },
+  "GBR": {
+   "perUsd": 0.783574,
+   "src": "ecb 2026-12-23"
+  },
+  "IND": {
+   "perUsd": 92.8498,
+   "src": "ecb 2026-12-23"
+  },
+  "FRA": {
+   "perUsd": 0.936505,
+   "src": "ecb 2026-12-23"
+  },
+  "RUS": {
+   "perUsd": 83.6525,
+   "src": "worldbank 2025"
+  },
+  "ITA": {
+   "perUsd": 0.936505,
+   "src": "ecb 2026-12-23"
+  },
+  "CAN": {
+   "perUsd": 1.4381,
+   "src": "ecb 2026-12-23"
+  },
+  "BRA": {
+   "perUsd": 5.65199,
+   "src": "ecb 2026-12-23"
+  },
+  "ESP": {
+   "perUsd": 0.936505,
+   "src": "ecb 2026-12-23"
+  },
+  "KOR": {
+   "perUsd": 1338.7,
+   "src": "ecb 2026-12-23"
+  },
+  "MEX": {
+   "perUsd": 20.0453,
+   "src": "ecb 2026-12-23"
+  },
+  "AUS": {
+   "perUsd": 1.53933,
+   "src": "ecb 2026-12-23"
+  },
+  "TUR": {
+   "perUsd": 51.4632,
+   "src": "ecb 2026-12-23"
+  },
+  "IDN": {
+   "perUsd": 18425.7,
+   "src": "ecb 2026-12-23"
+  },
+  "NLD": {
+   "perUsd": 0.936505,
+   "src": "ecb 2026-12-23"
+  },
+  "SAU": {
+   "perUsd": 3.75,
+   "src": "worldbank 2025"
+  },
+  "CHE": {
+   "perUsd": 0.866173,
+   "src": "ecb 2026-12-23"
+  },
+  "POL": {
+   "perUsd": 4.15106,
+   "src": "ecb 2026-12-23"
+  },
+  "BEL": {
+   "perUsd": 0.936505,
+   "src": "ecb 2026-12-23"
+  },
+  "IRL": {
+   "perUsd": 0.936505,
+   "src": "ecb 2026-12-23"
+  },
+  "ARG": {
+   "perUsd": 1240.85,
+   "src": "worldbank 2025"
+  },
+  "SWE": {
+   "perUsd": 10.5109,
+   "src": "ecb 2026-12-23"
+  },
+  "ISR": {
+   "perUsd": 3.30858,
+   "src": "ecb 2026-12-23"
+  },
+  "AUT": {
+   "perUsd": 0.936505,
+   "src": "ecb 2026-12-23"
+  },
+  "THA": {
+   "perUsd": 34.0401,
+   "src": "ecb 2026-12-23"
+  },
+  "ARE": {
+   "perUsd": 3.6725,
+   "src": "worldbank 2025"
+  },
+  "NOR": {
+   "perUsd": 9.95037,
+   "src": "ecb 2026-12-23"
+  },
+  "PHL": {
+   "perUsd": 64.2358,
+   "src": "ecb 2026-12-23"
+  },
+  "MYS": {
+   "perUsd": 4.16998,
+   "src": "ecb 2026-12-23"
+  },
+  "DNK": {
+   "perUsd": 7.00094,
+   "src": "ecb 2026-12-23"
+  },
+  "COL": {
+   "perUsd": 4053.14,
+   "src": "worldbank 2025"
+  },
+  "BGD": {
+   "perUsd": 121.921,
+   "src": "worldbank 2025"
+  },
+  "ROU": {
+   "perUsd": 5.00927,
+   "src": "ecb 2026-12-23"
+  },
+  "ZAF": {
+   "perUsd": 17.7864,
+   "src": "ecb 2026-12-23"
+  },
+  "PAK": {
+   "perUsd": 281.143,
+   "src": "worldbank 2025"
+  },
+  "CZE": {
+   "perUsd": 22.9163,
+   "src": "ecb 2026-12-23"
+  },
+  "EGY": {
+   "perUsd": 49.2278,
+   "src": "worldbank 2025"
+  },
+  "CHL": {
+   "perUsd": 951.329,
+   "src": "worldbank 2025"
+  },
+  "PRT": {
+   "perUsd": 0.936505,
+   "src": "ecb 2026-12-23"
+  },
+  "PER": {
+   "perUsd": 3.56706,
+   "src": "worldbank 2025"
+  },
+  "FIN": {
+   "perUsd": 0.936505,
+   "src": "ecb 2026-12-23"
+  },
+  "KAZ": {
+   "perUsd": 521.035,
+   "src": "worldbank 2025"
+  },
+  "NGA": {
+   "perUsd": 1518.38,
+   "src": "worldbank 2025"
+  },
+  "DZA": {
+   "perUsd": 131.606,
+   "src": "worldbank 2025"
+  },
+  "GRC": {
+   "perUsd": 0.936505,
+   "src": "ecb 2026-12-23"
+  },
+  "NZL": {
+   "perUsd": 1.86084,
+   "src": "ecb 2026-12-23"
+  },
+  "IRQ": {
+   "perUsd": 1300,
+   "src": "worldbank 2025"
+  },
+  "HUN": {
+   "perUsd": 343.538,
+   "src": "ecb 2026-12-23"
+  },
+  "UKR": {
+   "perUsd": 41.6891,
+   "src": "worldbank 2025"
+  },
+  "MAR": {
+   "perUsd": 9.35028,
+   "src": "worldbank 2025"
+  },
+  "KWT": {
+   "perUsd": 0.306455,
+   "src": "worldbank 2025"
+  },
+  "SVK": {
+   "perUsd": 0.936505,
+   "src": "ecb 2026-12-23"
+  },
+  "UZB": {
+   "perUsd": 12579.4,
+   "src": "worldbank 2025"
+  },
+  "KEN": {
+   "perUsd": 129.303,
+   "src": "worldbank 2025"
+  },
+  "BGR": {
+   "perUsd": 1.73519,
+   "src": "worldbank 2025"
+  },
+  "ECU": {
+   "perUsd": 1,
+   "src": "usd"
+  },
+  "DOM": {
+   "perUsd": 61.9866,
+   "src": "worldbank 2025"
+  },
+  "GTM": {
+   "perUsd": 7.68012,
+   "src": "worldbank 2025"
+  },
+  "AGO": {
+   "perUsd": 911.993,
+   "src": "worldbank 2025"
+  },
+  "GHA": {
+   "perUsd": 12.5568,
+   "src": "worldbank 2025"
+  },
+  "OMN": {
+   "perUsd": 0.3845,
+   "src": "worldbank 2025"
+  },
+  "LKA": {
+   "perUsd": 300.852,
+   "src": "worldbank 2025"
+  },
+  "HRV": {
+   "perUsd": 0.936505,
+   "src": "ecb 2026-12-23"
+  },
+  "CRI": {
+   "perUsd": 503.497,
+   "src": "worldbank 2025"
+  },
+  "SRB": {
+   "perUsd": 103.975,
+   "src": "worldbank 2025"
+  },
+  "CIV": {
+   "perUsd": 581.928,
+   "src": "worldbank 2025"
+  },
+  "LTU": {
+   "perUsd": 0.936505,
+   "src": "ecb 2026-12-23"
+  },
+  "BLR": {
+   "perUsd": 3.06917,
+   "src": "worldbank 2025"
+  },
+  "COD": {
+   "perUsd": 2693.24,
+   "src": "worldbank 2025"
+  },
+  "PAN": {
+   "perUsd": 1,
+   "src": "worldbank 2025"
+  },
+  "URY": {
+   "perUsd": 41.191,
+   "src": "worldbank 2025"
+  },
+  "SVN": {
+   "perUsd": 0.936505,
+   "src": "ecb 2026-12-23"
+  },
+  "AZE": {
+   "perUsd": 1.7,
+   "src": "worldbank 2025"
+  },
+  "BOL": {
+   "perUsd": 6.91,
+   "src": "worldbank 2025"
+  },
+  "UGA": {
+   "perUsd": 3602.99,
+   "src": "worldbank 2025"
+  },
+  "JOR": {
+   "perUsd": 0.71,
+   "src": "worldbank 2025"
+  },
+  "CMR": {
+   "perUsd": 581.928,
+   "src": "worldbank 2025"
+  },
+  "TUN": {
+   "perUsd": 2.99737,
+   "src": "worldbank 2025"
+  },
+  "KHM": {
+   "perUsd": 4013.43,
+   "src": "worldbank 2025"
+  },
+  "ZWE": {
+   "perUsd": 26.5962,
+   "src": "worldbank 2025"
+  },
+  "PRY": {
+   "perUsd": 7545.45,
+   "src": "worldbank 2025"
+  },
+  "LVA": {
+   "perUsd": 0.936505,
+   "src": "ecb 2026-12-23"
+  },
+  "LBY": {
+   "perUsd": 5.30257,
+   "src": "worldbank 2025"
+  },
+  "EST": {
+   "perUsd": 0.936505,
+   "src": "ecb 2026-12-23"
+  },
+  "NPL": {
+   "perUsd": 139.115,
+   "src": "worldbank 2025"
+  },
+  "CYP": {
+   "perUsd": 0.936505,
+   "src": "ecb 2026-12-23"
+  },
+  "HND": {
+   "perUsd": 25.9527,
+   "src": "worldbank 2025"
+  },
+  "ISL": {
+   "perUsd": 127.177,
+   "src": "ecb 2026-12-23"
+  },
+  "GEO": {
+   "perUsd": 2.74264,
+   "src": "worldbank 2025"
+  },
+  "SEN": {
+   "perUsd": 581.928,
+   "src": "worldbank 2025"
+  },
+  "SLV": {
+   "perUsd": 1,
+   "src": "usd"
+  },
+  "BIH": {
+   "perUsd": 1.73582,
+   "src": "worldbank 2025"
+  },
+  "PNG": {
+   "perUsd": 4.12272,
+   "src": "worldbank 2025"
+  },
+  "HTI": {
+   "perUsd": 130.626,
+   "src": "worldbank 2025"
+  },
+  "ALB": {
+   "perUsd": 86.8033,
+   "src": "worldbank 2025"
+  },
+  "MLI": {
+   "perUsd": 581.928,
+   "src": "worldbank 2025"
+  },
+  "ARM": {
+   "perUsd": 387.01,
+   "src": "worldbank 2025"
+  },
+  "ZMB": {
+   "perUsd": 25.2757,
+   "src": "worldbank 2025"
+  },
+  "BFA": {
+   "perUsd": 581.928,
+   "src": "worldbank 2025"
+  },
+  "GUY": {
+   "perUsd": 208.5,
+   "src": "worldbank 2025"
+  },
+  "LBN": {
+   "perUsd": 89500,
+   "src": "worldbank 2025"
+  },
+  "MNG": {
+   "perUsd": 3545.14,
+   "src": "worldbank 2025"
+  },
+  "BEN": {
+   "perUsd": 581.928,
+   "src": "worldbank 2025"
+  },
+  "JAM": {
+   "perUsd": 159.096,
+   "src": "worldbank 2025"
+  },
+  "KGZ": {
+   "perUsd": 87.3598,
+   "src": "worldbank 2025"
+  },
+  "NIC": {
+   "perUsd": 36.6243,
+   "src": "worldbank 2025"
+  },
+  "NER": {
+   "perUsd": 581.928,
+   "src": "worldbank 2025"
+  },
+  "TCD": {
+   "perUsd": 581.928,
+   "src": "worldbank 2025"
+  },
+  "GAB": {
+   "perUsd": 581.928,
+   "src": "worldbank 2025"
+  },
+  "MDA": {
+   "perUsd": 17.3778,
+   "src": "worldbank 2025"
+  },
+  "BWA": {
+   "perUsd": 13.5024,
+   "src": "worldbank 2025"
+  },
+  "MDG": {
+   "perUsd": 4529.75,
+   "src": "worldbank 2025"
+  },
+  "MKD": {
+   "perUsd": 54.655,
+   "src": "worldbank 2025"
+  },
+  "LAO": {
+   "perUsd": 20444.1,
+   "src": "worldbank 2025"
+  },
+  "TJK": {
+   "perUsd": 10.0177,
+   "src": "worldbank 2025"
+  },
+  "RWA": {
+   "perUsd": 1428.48,
+   "src": "worldbank 2025"
+  },
+  "COG": {
+   "perUsd": 581.928,
+   "src": "worldbank 2025"
+  },
+  "BHS": {
+   "perUsd": 1,
+   "src": "worldbank 2025"
+  },
+  "NAM": {
+   "perUsd": 17.8887,
+   "src": "worldbank 2025"
+  },
+  "BRN": {
+   "perUsd": 1.3076,
+   "src": "worldbank 2025"
+  },
+  "GNQ": {
+   "perUsd": 581.928,
+   "src": "worldbank 2025"
+  },
+  "TGO": {
+   "perUsd": 581.928,
+   "src": "worldbank 2025"
+  },
+  "MNE": {
+   "perUsd": 0.936505,
+   "src": "ecb 2026-12-23"
+  },
+  "NCL": {
+   "perUsd": 105.864,
+   "src": "worldbank 2025"
+  },
+  "FJI": {
+   "perUsd": 2.29903,
+   "src": "worldbank 2025"
+  },
+  "SWZ": {
+   "perUsd": 17.8889,
+   "src": "worldbank 2025"
+  },
+  "DJI": {
+   "perUsd": 177.721,
+   "src": "worldbank 2025"
+  },
+  "SUR": {
+   "perUsd": 37.2602,
+   "src": "worldbank 2025"
+  },
+  "BTN": {
+   "perUsd": 87.1584,
+   "src": "worldbank 2025"
+  },
+  "BDI": {
+   "perUsd": 2943.14,
+   "src": "worldbank 2025"
+  },
+  "BLZ": {
+   "perUsd": 2,
+   "src": "worldbank 2025"
+  },
+  "CAF": {
+   "perUsd": 581.928,
+   "src": "worldbank 2025"
+  },
+  "GMB": {
+   "perUsd": 71.2875,
+   "src": "worldbank 2025"
+  },
+  "LSO": {
+   "perUsd": 17.8887,
+   "src": "worldbank 2025"
+  },
+  "GNB": {
+   "perUsd": 581.928,
+   "src": "worldbank 2025"
+  },
+  "ERI": {
+   "perUsd": 15.075,
+   "src": "worldbank 2025"
+  },
+  "TLS": {
+   "perUsd": 1,
+   "src": "usd"
+  },
+  "SLB": {
+   "perUsd": 8.32684,
+   "src": "worldbank 2025"
+  },
+  "ATF": {
+   "perUsd": 0.936505,
+   "src": "ecb 2026-12-23"
+  },
+  "GUF": {
+   "perUsd": 0.936505,
+   "src": "ecb 2026-12-23"
+  }
+ },
+ "missing": [
+  "VNM:VND",
+  "IRN:IRR",
+  "PRK:KPW",
+  "ETH:ETB",
+  "CUB:CUC",
+  "VEN:VES",
+  "TZA:TZS",
+  "MMR:MMK",
+  "SDN:SDG",
+  "TKM:TMT",
+  "GIN:GNF",
+  "SYR:SYP",
+  "MOZ:MZN",
+  "YEM:YER",
+  "AFG:AFN",
+  "MWI:MWK",
+  "SOM:SOS",
+  "SSD:SSP",
+  "MRT:MRU",
+  "SLE:SLL",
+  "LBR:LRD",
+  "FLK:FKP",
+  "TWN:TWD",
+  "ESH:DZD"
+ ]
+}
