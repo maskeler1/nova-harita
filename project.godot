@@ -1,0 +1,38 @@
+; Engine configuration file.
+
+config_version=5
+
+[application]
+
+config/name="NOVA Harita"
+config/description="Harita üzerinde ülke büyütme oyunu"
+run/main_scene="res://scenes/main.tscn"
+config/features=PackedStringArray("4.5", "GL Compatibility")
+config/icon="res://icon.png"
+config/version="0.1.0"
+
+[autoload]
+
+Data="*res://scripts/data.gd"
+Game="*res://scripts/game.gd"
+
+[display]
+
+window/size/viewport_width=1440
+window/size/viewport_height=810
+window/size/window_width_override=1600
+window/size/window_height_override=900
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+window/handheld/orientation=6
+
+[gui]
+
+common/snap_controls_to_pixels=true
+
+[rendering]
+
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+textures/vram_compression/import_etc2_astc=true
+environment/defaults/default_clear_color=Color(0.035, 0.07, 0.11, 1)

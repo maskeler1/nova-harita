@@ -1,0 +1,181 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+env:
+  GODOT_VERSION: 4.5.1
+
+permissions:
+  contents: write
+
+jobs:
+  test:
+    name: Tests
+    runs-on: ubuntu-latest
+    container: barichello/godot-ci:4.5.1
+    steps:
+      - uses: actions/checkout@v4
+      - name: Import project
+        run: godot --headless --path . --import || godot --headless --path . --editor --quit || true
+      - name: Run tests
+        shell: bash
+        run: |
+          mkdir -p logs
+          set -o pipefail
+          timeout 240 godot --headless --path . res://tests/test_runner.tscn 2>&1 | tee logs/test.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: log-test
+          path: logs/
+
+  shots:
+    name: Screenshots
+    runs-on: ubuntu-latest
+    container: barichello/godot-ci:4.5.1
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install a virtual screen
+        run: |
+          apt-get update -qq
+          apt-get install -y -qq --no-install-recommends xvfb xauth libxcursor1 libxinerama1 libxrandr2 libxi6 libgl1 libgl1-mesa-dri libglx-mesa0 libfontconfig1 libxkbcommon0 > /dev/null
+      - name: Import project
+        run: godot --headless --path . --import || godot --headless --path . --editor --quit || true
+      - name: Desktop screenshots
+        shell: bash
+        run: |
+          mkdir -p logs shots
+          timeout 600 xvfb-run -a -s "-screen 0 1920x1080x24" godot --path . --rendering-driver opengl3 --resolution 1920x1080 --position 0,0 -- --shots=$PWD/shots/masaustu 2>&1 | tee logs/shots-desktop.txt
+      - name: Phone screenshots
+        shell: bash
+        run: |
+          timeout 600 xvfb-run -a -s "-screen 0 1080x2340x24" godot --path . --rendering-driver opengl3 --resolution 1080x2340 --position 0,0 -- --shots=$PWD/shots/telefon 2>&1 | tee logs/shots-phone.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ekran-goruntuleri
+          path: shots/
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: log-shots
+          path: logs/
+
+  windows:
+    name: Windows
+    runs-on: ubuntu-latest
+    needs: test
+    container: barichello/godot-ci:4.5.1
+    steps:
+      - uses: actions/checkout@v4
+      - name: Templates
+        run: |
+          mkdir -v -p ~/.local/share/godot/export_templates/
+          mv /root/.local/share/godot/export_templates/${GODOT_VERSION}.stable ~/.local/share/godot/export_templates/${GODOT_VERSION}.stable
+      - name: Import project
+        run: godot --headless --path . --import || godot --headless --path . --editor --quit || true
+      - name: Export
+        shell: bash
+        run: |
+          mkdir -v -p build/windows logs
+          godot --headless --path . --export-release "Windows Desktop" build/windows/NOVA-Harita.exe 2>&1 | tee logs/windows.txt
+          ls -la build/windows | tee -a logs/windows.txt
+          test -f build/windows/NOVA-Harita.exe
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: log-windows
+          path: logs/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: NOVA-Harita-Windows
+          path: build/windows/
+
+  android:
+    name: Android
+    runs-on: ubuntu-latest
+    needs: test
+    container: barichello/godot-ci:4.5.1
+    env:
+      GODOT_ANDROID_KEYSTORE_DEBUG_PATH: /root/debug.keystore
+      GODOT_ANDROID_KEYSTORE_DEBUG_USER: androiddebugkey
+      GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD: android
+    steps:
+      - uses: actions/checkout@v4
+      - name: Templates and Android settings
+        run: |
+          mkdir -v -p ~/.local/share/godot/export_templates/
+          mkdir -v -p ~/.config/
+          cp -r /root/.config/godot ~/.config/godot || true
+          mv /root/.local/share/godot/export_templates/${GODOT_VERSION}.stable ~/.local/share/godot/export_templates/${GODOT_VERSION}.stable
+      - name: Import project
+        run: godot --headless --path . --import || godot --headless --path . --editor --quit || true
+      - name: Export
+        shell: bash
+        run: |
+          mkdir -v -p build/android logs
+          godot --headless --path . --export-debug "Android" build/android/NOVA-Harita.apk 2>&1 | tee logs/android.txt
+          ls -la build/android | tee -a logs/android.txt
+          test -f build/android/NOVA-Harita.apk
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: log-android
+          path: logs/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: NOVA-Harita-Android
+          path: build/android/
+
+  # Puts screenshots and logs of this run on the "ci-ciktilari" branch so they can be read with git.
+  publish-ci:
+    name: Publish screenshots and logs
+    runs-on: ubuntu-latest
+    needs: [test, shots, windows, android]
+    if: always()
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: out
+          pattern: "{ekran-goruntuleri,log-*}"
+      - name: Push to ci-ciktilari
+        run: |
+          cd out
+          echo "run ${{ github.run_id }} on ${{ github.head_ref || github.ref_name }} at $(date -u)" > RUN.txt
+          echo "test=${{ needs.test.result }} shots=${{ needs.shots.result }} windows=${{ needs.windows.result }} android=${{ needs.android.result }}" >> RUN.txt
+          git init -q -b ci-ciktilari
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "CI outputs ${{ github.run_id }}"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" ci-ciktilari
+
+  # On main: publish the builds as the "son-surum" release so they can be downloaded directly.
+  release:
+    name: Release builds
+    runs-on: ubuntu-latest
+    needs: [windows, android]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: rel
+          pattern: NOVA-Harita-*
+      - name: Zip the Windows build
+        run: |
+          cd rel/NOVA-Harita-Windows && zip -q -r ../NOVA-Harita-Windows.zip . && cd ../..
+          cp rel/NOVA-Harita-Android/NOVA-Harita.apk rel/NOVA-Harita-Android.apk
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: son-surum
+          name: NOVA Harita (son sürüm)
+          prerelease: true
+          make_latest: true
+          body: "Ana daldaki son derleme. Windows için zip dosyasını açıp NOVA-Harita.exe'yi çalıştır. Android için apk dosyasını telefona indirip kur (bilinmeyen kaynaklara izin vermen gerekebilir)."
+          files: |
+            rel/NOVA-Harita-Windows.zip
+            rel/NOVA-Harita-Android.apk
