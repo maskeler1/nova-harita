@@ -28,6 +28,8 @@ const UNREST_DAYS := 150.0
 const MOBILISE := 0.006           # share of home population that can serve
 const MAX_LEVEL := 10
 const MAX_ALLIES := 3
+const MERC_SHARE := 0.25
+const MERC_DAYS := 90
 const WIN_SHARE := 0.5            # share of the world economy that wins the game
 const AI_RATIO := 3.0             # strength an AI wants over another AI before attacking
 
@@ -68,6 +70,8 @@ var treasury: PackedFloat64Array
 var troops: PackedFloat64Array
 var eco: PackedFloat32Array
 var floor_troops: PackedFloat64Array
+## hired soldiers: nation -> [extra cap, last day]
+var mercs := {}
 var pop: PackedFloat64Array       # per territory, people
 var levels: Array = []            # Array of Dictionary kind -> level
 var color: Array = []
@@ -122,7 +126,7 @@ func new_game(player_index: int, seed_value := 0, diff_index := 1) -> void:
 	floor_troops = PackedFloat64Array(); floor_troops.resize(n)
 	pop = PackedFloat64Array(); pop.resize(n)
 	levels.clear(); color.clear(); allies.clear(); truce.clear(); at_war.clear(); fronts.clear()
-	garrison.clear(); hostile.clear(); goals_done.clear(); _ultimatum_day.clear()
+	garrison.clear(); hostile.clear(); goals_done.clear(); _ultimatum_day.clear(); mercs.clear()
 	_next_event = 45
 	_last_ally_try.clear(); _offer_cooldown.clear(); _ally_offer_day.clear()
 	for i in n:
@@ -246,7 +250,51 @@ func manpower_cap(n: int) -> float:
 			has_home = true
 	if has_home:
 		s = maxf(s, floor_troops[n])
-	return s * (1.0 + 0.12 * level(n, "ordu"))
+	return s * (1.0 + 0.12 * level(n, "ordu")) + merc_extra(n)
+
+
+## Extra army room bought with mercenaries, while their contract runs.
+func merc_extra(n: int) -> float:
+	var m: Array = mercs.get(n, [])
+	return float(m[0]) if not m.is_empty() and day <= int(m[1]) else 0.0
+
+
+func merc_days_left(n: int) -> int:
+	var m: Array = mercs.get(n, [])
+	return maxi(int(m[1]) - day, 0) if not m.is_empty() else 0
+
+
+func merc_amount(n: int) -> float:
+	return (manpower_cap(n) - merc_extra(n)) * MERC_SHARE
+
+
+func merc_cost(n: int) -> float:
+	return merc_amount(n) * soldier_cost(n) * 3.0
+
+
+## Hire soldiers over the army limit for MERC_DAYS days. They cost three
+## times a normal soldier and leave when the contract ends.
+func hire_mercs(n: int) -> float:
+	if merc_extra(n) > 0.0:
+		return 0.0
+	var amount := merc_amount(n)
+	var cost := merc_cost(n)
+	if amount <= 0.0 or treasury[n] < cost:
+		return 0.0
+	treasury[n] -= cost
+	troops[n] += amount
+	mercs[n] = [amount, day + MERC_DAYS]
+	return amount
+
+
+func _end_mercs(n: int) -> void:
+	var m: Array = mercs[n]
+	mercs.erase(n)
+	var room := manpower_cap(n)
+	var leave := minf(float(m[0]), maxf(troops[n] - room, 0.0))
+	troops[n] -= leave
+	if n == player:
+		news.emit("Paralı askerlerin sözleşmesi bitti", Color("#8FA0B5"), "%s asker evine döndü" % Fmt.troops(leave) if leave >= 1.0 else "")
 
 
 func _people_for_army(t: int) -> float:
@@ -274,6 +322,7 @@ func _all_caps() -> PackedFloat64Array:
 		if own[k] == k:
 			caps[k] = maxf(caps[k], floor_troops[k])
 		caps[k] *= 1.0 + 0.12 * level(k, "ordu")
+		caps[k] += merc_extra(k)
 	return caps
 
 
@@ -678,21 +727,24 @@ func can_ally(n: int, other: int) -> String:
 func propose_alliance(n: int, other: int) -> bool:
 	if can_ally(n, other) != "":
 		return false
+	var p := alliance_chance(n, other)
 	_last_ally_try[key(n, other)] = day
-	if hostile.has(other) and n == player:
-		return false
+	if rng.randf() < p:
+		form_alliance(n, other)
+		return true
+	return false
+
+
+## How likely `other` is to say yes to an alliance with `n`.
+func alliance_chance(n: int, other: int) -> float:
+	if (hostile.has(other) and n == player) or ally_count(other) >= MAX_ALLIES:
+		return 0.0
 	var ratio := troops[n] / maxf(troops[other], 1.0)
 	var common_enemy := false
 	for e in wars_of(n):
 		if is_at_war(other, e):
 			common_enemy = true
-	var p := 0.2 + (0.35 if common_enemy else 0.0) + clampf(ratio - 0.5, 0.0, 1.0) * 0.3
-	if ally_count(other) >= MAX_ALLIES:
-		p = 0.0
-	if rng.randf() < p:
-		form_alliance(n, other)
-		return true
-	return false
+	return 0.2 + (0.35 if common_enemy else 0.0) + clampf(ratio - 0.5, 0.0, 1.0) * 0.3
 
 
 func form_alliance(a: int, b: int) -> void:
@@ -792,6 +844,9 @@ func tick() -> void:
 		elif k == player and broke and treasury[k] > troops[k] * upkeep(k) * 3.0:
 			broke = false
 			player_broke.emit(false)
+	for k in mercs.keys():
+		if day > int(mercs[k][1]):
+			_end_mercs(k)
 	_tick_fronts()
 	_tick_revolts()
 	_tick_wars()
@@ -1087,6 +1142,8 @@ func _ai_spend(k: int, war: bool) -> void:
 		buy_upgrade(k, kind)
 	elif treasury[k] > upgrade_cost(k, "ordu") * 2.5:
 		buy_upgrade(k, "ordu")
+	if war and merc_extra(k) <= 0.0 and treasury[k] > merc_cost(k) * 4.0 and rng.randf() < 0.25:
+		hire_mercs(k)
 
 
 func _ai_ally(k: int) -> void:
@@ -1100,6 +1157,7 @@ func _ai_ally(k: int) -> void:
 			threat = e
 			threat_power = troops[e] * quality(e)
 	if threat < 0:
+		_offer_player_alliance(k)
 		return
 	for j in alive.size():
 		if j == k or j == threat or not alive[j] or is_ally(k, j) or is_at_war(k, j):
@@ -1113,6 +1171,19 @@ func _ai_ally(k: int) -> void:
 			return
 		if ally_count(j) < 2 and not is_ally(j, threat) and rng.randf() < 0.5:
 			form_alliance(k, j)
+			return
+
+
+## A nation fighting the same enemy as the player asks them to join up.
+func _offer_player_alliance(k: int) -> void:
+	if player < 0 or not alive[player] or hostile.has(k) or is_ally(k, player) or is_at_war(k, player):
+		return
+	if ally_count(player) >= MAX_ALLIES or day - int(_ally_offer_day.get(k, -999)) <= 120:
+		return
+	for e in wars_of(k):
+		if is_at_war(e, player):
+			_ally_offer_day[k] = day
+			alliance_offer.emit(k)
 			return
 
 
@@ -1261,7 +1332,7 @@ func _player_event() -> void:
 			ev.a_text = "Kasadan %s çıkar." % Fmt.money(inc * 15.0, player)
 			ev.b_text = "Ekonomin %3 küçülür, aldığın yerler huzursuzlanır."
 		"gonullu":
-			ev.a_text = "Orduna %s asker katılır." % Fmt.troops(manpower_cap(player) * 0.08)
+			ev.a_text = "Orduna %s asker katılır, 120 gün asker sınırının üstünde kalabilirler." % Fmt.troops(manpower_cap(player) * 0.08)
 			ev.b_text = "Ekonomin %3 büyür."
 		"kriz":
 			ev.a_text = "Kasadan %s çıkar." % Fmt.money(minf(treasury[player] * 0.25, inc * 30.0), player)
@@ -1289,7 +1360,14 @@ func answer_event(id: String, first: bool) -> void:
 						unrest[t] = minf(unrest[t] + 0.25, 1.0)
 		"gonullu":
 			if first:
-				troops[p] += manpower_cap(p) * 0.08
+				# they serve over the army limit for a while, like mercenaries
+				var amt := manpower_cap(p) * 0.08
+				troops[p] += amt
+				if merc_extra(p) > 0.0:
+					mercs[p][0] = float(mercs[p][0]) + amt
+					mercs[p][1] = maxi(int(mercs[p][1]), day + 120)
+				else:
+					mercs[p] = [amt, day + 120]
 			else:
 				_scale_home(p, 1.03)
 		"kriz":
@@ -1380,6 +1458,7 @@ func save_dict() -> Dictionary:
 		"allies": al, "truce": truce, "at_war": at_war, "fronts": fs,
 		"garrison": gs, "hostile": hostile.keys(),
 		"goals": goals_done, "year": year_stats, "next_event": _next_event,
+		"mercs": mercs,
 	}
 
 
@@ -1399,6 +1478,10 @@ func load_dict(s: Dictionary) -> bool:
 	eco = PackedFloat32Array(s.eco)
 	if s.has("floor"):
 		floor_troops = PackedFloat64Array(s.floor)
+	mercs = {}
+	var ms: Dictionary = s.get("mercs", {})
+	for k in ms:
+		mercs[int(k)] = [float(ms[k][0]), int(ms[k][1])]
 	if s.has("levels"):
 		for i in levels.size():
 			var l: Dictionary = s.levels[i]
