@@ -19,6 +19,7 @@ var hovered := -1
 var _overlay: Node2D
 var _borders: Node2D
 var _label_layer: Node2D
+var _top: Node2D                  # troop badges, drawn above the names
 var _font_small: FontVariation
 var _font_big: FontVariation
 var _dragging := false
@@ -96,6 +97,10 @@ func _ready() -> void:
 		_label_layer.add_child(l)
 		labels.append(l)
 		_place_label(l, Data.countries[i].label)
+
+	_top = Node2D.new()
+	_top.draw.connect(_draw_top)
+	add_child(_top)
 
 	cam = Camera2D.new()
 	add_child(cam)
@@ -357,6 +362,13 @@ func _draw_overlay() -> void:
 		if f.defender == Game.player:
 			col = Color("#FF6B5E")
 		_draw_arrow(a, b, col, z)
+	_top.queue_redraw()
+
+
+func _draw_top() -> void:
+	if not Game.started or cam == null:
+		return
+	var z := maxf(cam.zoom.x, 0.0001)
 	for f in Game.fronts:
 		if f.attacker == Game.player or f.defender == Game.player or z > 1.2:
 			_draw_badges(f, z)
@@ -417,7 +429,7 @@ func _draw_badges(f: Dictionary, z: float) -> void:
 
 
 func _badge(pos: Vector2, text: String, col: Color, z: float) -> void:
-	_overlay.draw_set_transform(pos, 0.0, Vector2.ONE / z)
+	_top.draw_set_transform(pos, 0.0, Vector2.ONE / z)
 	var size := _city_font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 12)
 	var r := Rect2(Vector2(-size.x / 2.0 - 7.0, -11.0), Vector2(size.x + 14.0, 20.0))
 	var sb := StyleBoxFlat.new()
@@ -425,10 +437,10 @@ func _badge(pos: Vector2, text: String, col: Color, z: float) -> void:
 	sb.border_color = col
 	sb.set_border_width_all(2)
 	sb.set_corner_radius_all(10)
-	_overlay.draw_style_box(sb, r)
+	_top.draw_style_box(sb, r)
 	var dark := col.get_luminance() > 0.6
-	_overlay.draw_string(_city_font, Vector2(-size.x / 2.0, 4.0), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, col.lightened(0.2) if not dark else col)
-	_overlay.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	_top.draw_string(_city_font, Vector2(-size.x / 2.0, 4.0), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, col.lightened(0.2) if not dark else col)
+	_top.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
 func _draw_star(c: Vector2, r: float, col: Color) -> void:
