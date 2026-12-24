@@ -223,6 +223,18 @@ func refresh() -> void:
 	_update_label_visibility()
 
 
+## A short bright flash on land that just changed hands.
+func flash(t: int) -> void:
+	if t < 0 or t >= meshes.size():
+		return
+	var m: Node2D = meshes[t]
+	var to := Game.territory_color(t)
+	m.modulate = to.lightened(0.75)
+	var tw := m.create_tween()
+	tw.tween_property(m, "modulate", to.lightened(0.25), 0.18)
+	tw.tween_property(m, "modulate", to, 0.55).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+
+
 func update_fronts() -> void:
 	for f in Game.fronts:
 		var mat: ShaderMaterial = meshes[f.target].material
