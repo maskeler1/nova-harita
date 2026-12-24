@@ -714,13 +714,18 @@ func _build_dock() -> void:
 		var row := UI.hbox(12)
 		row.set_anchors_preset(Control.PRESET_FULL_RECT)
 		row.offset_left = 12
+		row.offset_right = -10
 		row.alignment = BoxContainer.ALIGNMENT_BEGIN
 		var ic := UI.icon(sp[1], 22, sp[2])
 		row.add_child(ic)
 		var tv := UI.vbox(0)
 		tv.alignment = BoxContainer.ALIGNMENT_CENTER
+		tv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		tv.add_child(UI.label(sp[0], 16, UI.T1, UI.font_disp))
 		var sub := UI.label("", 11, UI.T2)
+		# a long country name ends in "…" instead of running past the button
+		sub.clip_text = true
+		sub.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		tv.add_child(sub)
 		row.add_child(tv)
 		b.add_child(row)
@@ -915,11 +920,13 @@ func _refresh_suggestion() -> void:
 	_suggest_day = Game.day
 	_suggest = Game.suggest_target(Game.player)
 	var text := ""
+	var short := ""
 	if _suggest >= 0:
 		var est := Game.estimate(Game.player, _suggest, Game.free_troops(Game.player) * Game.ATTACK_SHARE)
 		text = "%s · şans %s" % [Data.name_of(_suggest), Fmt.pct(est.chance)]
+		short = "%s %s" % [Data.name_of(_suggest), Fmt.pct(est.chance)]
 	if is_instance_valid(_attack_sub):
-		_attack_sub.text = ("Öneri: " + text) if text != "" else "Bir ülke seç"
+		_attack_sub.text = ("Öneri: " + short) if short != "" else "Bir ülke seç"
 	if is_instance_valid(_hint_btn):
 		_hint_btn.text = ("Öneri: %s · dokun, göstereyim" % text) if text != "" else "Bir ülkeye dokun: saldır ya da ittifak kur."
 
