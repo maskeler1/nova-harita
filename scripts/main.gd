@@ -49,6 +49,7 @@ var _dock: Control
 var _war_banner: Control
 var _front_sel: Dictionary = {}
 var _suggest := -1
+var _attack_paused := {}
 var _suggest_day := -999
 var _attack_sub: Label
 var _hint_btn: Button
@@ -379,6 +380,7 @@ func _stat_small(k: String, v: String, col: Color) -> Control:
 
 func _start_game(t: int) -> void:
 	Game.new_game(t, 0, _diff)
+	_attack_paused.clear()
 	_slot = _slot_for(t, _diff)
 	_feed.clear()
 	_modal_queue.clear()
@@ -402,6 +404,7 @@ func _continue_game(path: String) -> void:
 		_toast_show("Kayıt açılamadı.", UI.RED)
 		return
 	_slot = _slot_for(Game.player, Game.difficulty)
+	_attack_paused.clear()
 	playing = true
 	sel = -1
 	_modal_queue.clear()
@@ -1522,13 +1525,19 @@ func _on_front_started(f: Dictionary) -> void:
 
 
 func _on_player_attacked(f: Dictionary) -> void:
-	_speed_before = maxi(Game.speed, 1)
-	Game.set_speed(0)
-	_toast_show("%s sana saldırdı! Hedef: %s" % [Data.name_of(f.attacker), Data.name_of(f.target)], UI.RED)
+	var a: int = f.attacker
+	var home: bool = int(f.target) == Game.player
+	# stop the clock for a new enemy or an attack on the homeland, not for every front
+	var fresh: bool = Game.day - int(_attack_paused.get(a, -9999)) > 180
+	_toast_show("%s sana saldırdı! Hedef: %s" % [Data.name_of(a), Data.name_of(f.target)], UI.RED)
 	Sfx.play("war")
-	_focus_war(f.target)
 	_refresh_war()
-	_refresh_speed()
+	if fresh or home:
+		_attack_paused[a] = Game.day
+		_speed_before = maxi(Game.speed, 1)
+		Game.set_speed(0)
+		_focus_war(f.target)
+		_refresh_speed()
 
 
 func _on_captured(t: int, from_nation: int, to_nation: int) -> void:
