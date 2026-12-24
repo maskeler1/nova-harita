@@ -502,6 +502,26 @@ func estimate(n: int, t: int, amount: float, help := -1.0) -> Dictionary:
 	return {"chance": chance, "days": days, "loss": minf(loss, amount)}
 
 
+## The land a careful player would attack next: a likely win worth having.
+func suggest_target(n: int) -> int:
+	var best := -1
+	var best_s := 0.0
+	var amount := free_troops(n) * ATTACK_SHARE
+	if amount <= 0.0:
+		return -1
+	for t in own.size():
+		if own[t] == n or not alive[own[t]] or can_attack(n, t) != "":
+			continue
+		var e := estimate(n, t, amount)
+		if float(e.chance) < 0.5:
+			continue
+		var s: float = float(e.chance) * sqrt(gdp[t]) / maxf(float(e.days), 5.0)
+		if s > best_s:
+			best_s = s
+			best = t
+	return best
+
+
 ## On Kolay the player's attacks hit harder.
 func _player_push(n: int) -> float:
 	return float(diff().atk) if n == player else 1.0
