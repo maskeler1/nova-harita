@@ -1421,12 +1421,15 @@ func _update_war_card(f: Dictionary) -> void:
 	bar.get_child(1).size_flags_stretch_ratio = maxf(1.0 - pct, 0.02)
 	(_war_refs.mine as Label).text = Fmt.troops(f.lost_att if attacking else f.lost_def)
 	(_war_refs.theirs as Label).text = Fmt.troops(f.lost_def if attacking else f.lost_att)
-	var est := Game.estimate(f.attacker, f.target, f.troops, Game.help_strength(f))
+	var est := Game.estimate(f.attacker, f.target, f.troops, Game.help_strength(f), f.progress, float(f.start_troops) * 0.15)
 	var left_d: float = (1.0 - f.progress) * est.days
 	var left_text := "~%d gün" % int(ceil(left_d))
 	if float(est.push) <= 0.45:
 		# the attack is losing ground
 		left_text = "Geriliyorsun" if attacking else "Geriliyorlar"
+	elif not bool(est.ok):
+		# it moves, but the army will be worn out before the end
+		left_text = "Asker yetmeyecek" if attacking else "Dayanırsın"
 	elif left_d >= 400.0:
 		left_text = "Çok uzun"
 	(_war_refs.left as Label).text = left_text
