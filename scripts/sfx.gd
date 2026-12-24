@@ -137,14 +137,18 @@ func _make(kind: String) -> AudioStreamWAV:
 	return _wav(buf, RATE)
 
 
-## 32 seconds of slow chords (Am F C G), made on a worker thread.
+## 64 seconds of slow chords in two progressions, with a soft arpeggio on top,
+## made on a worker thread.
 func _make_music() -> void:
 	var rate := 11025
-	var secs := 32.0
+	var chords := [
+		[220.0, 261.63, 329.63], [174.61, 220.0, 261.63], [130.81, 196.0, 261.63], [196.0, 246.94, 293.66],
+		[174.61, 220.0, 261.63], [196.0, 246.94, 293.66], [164.81, 196.0, 246.94], [220.0, 261.63, 329.63],
+	]
+	var bar := 8.0
+	var secs := bar * chords.size()
 	var buf := PackedFloat32Array()
 	buf.resize(int(secs * rate))
-	var chords := [[220.0, 261.63, 329.63], [174.61, 220.0, 261.63], [130.81, 196.0, 261.63], [196.0, 246.94, 293.66]]
-	var bar := secs / chords.size()
 	for c in chords.size():
 		var start := int(c * bar * rate)
 		var n := int(bar * rate)
@@ -154,7 +158,18 @@ func _make_music() -> void:
 			var s := 0.0
 			for f in chords[c]:
 				s += sin(TAU * f * t) + 0.3 * sin(TAU * f * 0.5 * t)
-			buf[start + k] = s * env * 0.12
+			buf[start + k] = s * env * 0.11
+		# a quiet plucked arpeggio, one note a second, an octave up
+		var tones: Array = chords[c]
+		for step in 8:
+			var f2: float = tones[[0, 1, 2, 1, 0, 2, 1, 2][step]] * 2.0
+			var i0 := start + int(step * rate)
+			var len_n := int(0.9 * rate)
+			for k in len_n:
+				if i0 + k >= buf.size():
+					break
+				var t2 := float(k) / rate
+				buf[i0 + k] += 0.05 * minf(t2 / 0.01, 1.0) * exp(-4.0 * t2) * sin(TAU * f2 * t2)
 	var w := _wav(buf, rate, true)
 	call_deferred("_music_ready", w)
 
