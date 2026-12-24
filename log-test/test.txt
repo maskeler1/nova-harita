@@ -1,0 +1,95 @@
+libfontconfig.so.1: cannot open shared object file: No such file or directory
+Godot Engine v4.5.1.stable.official.f62fdbde1 - https://godotengine.org
+
+NOVA Harita tests
+  ok   res://scripts/main.gd compiles
+  ok   res://scripts/map_view.gd compiles
+  ok   res://scripts/sfx.gd compiles
+  ok   res://scripts/ui.gd compiles
+  ok   167 countries (got 167)
+  ok   every country can reach a neighbour []
+  ok   every country has a shape []
+  ok   Türkiye borders Gürcistan
+  ok   click on Türkiye's label finds Türkiye
+  ok   Türkiye uses ₺
+  ok   1,42 Tn (1,42 Tn)
+  ok   9,8 Mr (9,8 Mr)
+  ok   412 B (412 B)
+  ok   3 Mn (3 Mn)
+  ok   day 0 is 1 Ocak 2027 (1 Ocak 2027)
+  ok   day 59 is 1 Mart 2027 (1 Mart 2027)
+  ok   Turkish lower case (ığdır izmir)
+  ok   Türkiye's capital is Ankara
+  ok   Gürcistan's capital is Tiflis
+  ok   USA has the biggest economy
+  ok   Türkiye starts with the biggest army (2,2 Mn vs 2 Mn)
+  ok   Türkiye's soldiers are cheaper
+  365 days took 313 ms, 38 captures, 2 fronts open
+  ok   after a year Türkiye still has room for the biggest army (10,8 Mn vs 10,2 Mn)
+  Türkiye after a year: 8,8 Mn soldiers, biggest other 10,2 Mn
+  ok   no NaN or negative money/troops after a year
+  ok   AI countries take land during the first year
+  ok   the world is not wiped out in a year (134 alive)
+  ok   AI does not swallow the map in a year (38 captures)
+  ok   a year simulates fast enough
+  ok   no army is far above its manpower cap []
+  ok   China's army stays bounded (10,2 Mn)
+  ok   estimate says Türkiye should beat Gürcistan (%97)
+  ok   Türkiye can attack Gürcistan
+  ok   front opened
+  ok   Gürcistan taken in 13 days
+  ok   new land is restless
+  ok   cannot attack own land
+  ok   recruiting adds troops
+  ok   no recruiting above the cap
+  ok   mercenaries go over the army limit
+  ok   mercenaries raise the limit while they serve
+  ok   one mercenary contract at a time
+  ok   mercenaries leave when the contract ends
+  ok   can buy an army upgrade
+  ok   army upgrade makes troops better
+  ok   next level costs more
+  ok   no upgrade without money
+  ok   calming lowers unrest
+  ok   the switch calms restless land by itself
+  ok   Gürcistan rises up and is free again
+  ok   a truce follows the revolt
+  ok   at war with Ermenistan
+  ok   terms give Ermenistan to Türkiye
+  ok   peace ends the war
+  ok   Türkiye keeps the land it held at peace
+  ok   no attack during truce
+  ok   a badly beaten side gives up land the winner is part way into (-0.65)
+  ok   Iran attacks Iraq
+  ok   a second front on the same land is refused
+  ok   sending troops to defend raises the defence
+  ok   no attack on an ally
+  ok   no attack right after breaking an alliance
+  ok   save loads
+  ok   save keeps day and borders
+  ok   save keeps upgrades
+  ok   an ally next door offers soldiers
+  ok   allied help raises the chance (%2 → %97)
+  ok   help joins the front
+  ok   soldiers sent to help are not free at home
+  ok   help survives save and load
+  ok   a quiet war ends without a question
+  ok   a target is suggested at the start (İsrail)
+  ok   a long march into Russia is not called likely (%19, push 0.7)
+  ok   the same push on a small island is likely (%83)
+  ok   a bigger attack also finds a target (İsrail)
+  ok   Kolay makes the player's attack stronger (push 0.4 → 0.49)
+  ok   Kolay makes alliances easier (%20 → %52)
+  ok   first land completes the first goal
+  ok   next goals are listed
+  ok   a tiny neighbour may give in to a demand (%38)
+  ok   a demand hands land over without war (8 tries)
+  ok   a strong neighbour is hard to scare
+  ok   working the new mine grows the economy
+  ok   selling the mine fills the treasury
+  ok   a trade deal means no attack on that partner for a year
+  ok   events vary and never repeat back to back (7 kinds)
+  ok   a year summary comes after 365 days
+  ok   world share is noted every month (12)
+  ok   on Zor a weak Gürcistan is attacked within two years (1)
+all tests passed
