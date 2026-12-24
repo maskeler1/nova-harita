@@ -502,7 +502,7 @@ func estimate(n: int, t: int, amount: float, help := -1.0) -> Dictionary:
 	var days := 999.0 if spd <= 0.0 else 1.0 / spd
 	var chance := clampf((r - 0.45) / 0.3, 0.02, 0.97)
 	var loss := amount * 0.024 * (def / maxf(att + def, 1.0)) * minf(days, 200.0)
-	return {"chance": chance, "days": days, "loss": minf(loss, amount)}
+	return {"chance": chance, "days": days, "loss": minf(loss, amount), "push": r}
 
 
 ## The land a careful player would attack next: a likely win worth having.
