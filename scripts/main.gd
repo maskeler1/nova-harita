@@ -48,6 +48,8 @@ var _panel: Control
 var _dock: Control
 var _war_banner: Control
 var _front_sel: Dictionary = {}
+var _tb_bar: Control
+var _tb_speed: Control
 var _war_card: Control
 var _war_front: Dictionary = {}
 var _war_refs: Dictionary = {}
@@ -521,6 +523,7 @@ func _build_topbar() -> void:
 	_place(bar, Vector2(14 if phone else 20, 48 if phone else 16))
 	if phone:
 		bar.size.x = W - 28.0 - 58.0
+	_tb_bar = bar
 
 	var sp := UI.panel(6)
 	var sh := UI.hbox(4)
@@ -550,6 +553,7 @@ func _build_topbar() -> void:
 		sp.visible = true
 	else:
 		sp.position = Vector2(W - sp.size.x - 20.0, 16)
+	_tb_speed = sp
 
 
 func _vsep() -> Control:
@@ -1444,8 +1448,26 @@ func _refresh_war_banner_only() -> void:
 		s.position = Vector2(14, 112)
 		s.size.x = W - 28.0
 	else:
-		s.position = Vector2((W - s.size.x) / 2.0 - (200.0 if _panel else 0.0), 16)
+		s.position = _banner_spot(s.size)
 	_war_banner = s
+
+
+## Desktop: between the top bar and the speed buttons (or the open panel),
+## and under the top bar when there is no room beside it.
+func _banner_spot(sz: Vector2) -> Vector2:
+	var left := 20.0
+	var top_bottom := 90.0
+	if is_instance_valid(_tb_bar):
+		left = _tb_bar.position.x + _tb_bar.size.x + 16.0
+		top_bottom = _tb_bar.position.y + _tb_bar.size.y
+	var right := W - 20.0
+	if is_instance_valid(_panel) and not phone:
+		right = W - 400.0 - 16.0
+	elif is_instance_valid(_tb_speed):
+		right = _tb_speed.position.x - 16.0
+	if right - left >= sz.x:
+		return Vector2(clampf((left + right - sz.x) / 2.0, left, right - sz.x), 16.0)
+	return Vector2(20.0, top_bottom + 10.0)
 
 
 ## Shows the fought-over land above the war card.
@@ -1513,6 +1535,8 @@ func _toast_show(text: String, col: Color, sub := "") -> void:
 	hud.add_child(p)
 	p.reset_size()
 	var top_y := 90.0
+	if not phone and is_instance_valid(_war_banner):
+		top_y = maxf(top_y, _war_banner.position.y + _war_banner.size.y + 8.0)
 	if phone:
 		# below the top bar, the war banner and the news strip
 		top_y = 112.0 + (52.0 if is_instance_valid(_war_banner) else 0.0) + (50.0 if is_instance_valid(_news_strip) else 0.0)
