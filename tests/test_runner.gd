@@ -235,6 +235,8 @@ func _ready() -> void:
 	Game.new_game(Data.index_of["TUR"], 3, 1)
 	var sug := Game.suggest_target(Game.player)
 	check(sug >= 0 and Game.can_attack(Game.player, sug) == "", "a target is suggested at the start (%s)" % (Data.name_of(sug) if sug >= 0 else "-"))
+	var sug_big := Game.suggest_target(Game.player, 0.75)
+	check(sug_big >= 0, "a bigger attack also finds a target (%s)" % (Data.name_of(sug_big) if sug_big >= 0 else "-"))
 
 	# on Kolay the player's attacks are stronger than on Normal
 	Game.new_game(geo_h, 7, 1)

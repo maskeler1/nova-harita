@@ -49,6 +49,7 @@ var _dock: Control
 var _war_banner: Control
 var _front_sel: Dictionary = {}
 var _suggest := -1
+var _suggest_share := 0.5
 var _attack_paused := {}
 var _suggest_day := -999
 var _attack_sub: Label
@@ -856,6 +857,7 @@ func _build_phone_bottom() -> void:
 	hint.flat = true
 	hint.pressed.connect(func():
 		if _suggest >= 0:
+			_share = _suggest_share
 			_select(_suggest))
 	v.add_child(hint)
 	_hint_btn = hint
@@ -909,6 +911,7 @@ func _recruit() -> void:
 func _dock_attack() -> void:
 	if sel < 0:
 		if _suggest >= 0:
+			_share = _suggest_share
 			_select(_suggest)
 			return
 		_toast_show("Önce haritadan bir ülke seç.", UI.T2)
@@ -921,17 +924,30 @@ func _refresh_suggestion() -> void:
 	if Game.day - _suggest_day < 5 and _suggest >= 0 and Game.can_attack(Game.player, _suggest) == "":
 		return
 	_suggest_day = Game.day
-	_suggest = Game.suggest_target(Game.player)
+	_suggest_share = 0.5
+	_suggest = Game.suggest_target(Game.player, 0.5)
+	if _suggest < 0 and Game.free_troops(Game.player) > 0.0:
+		# nothing easy with half the army: maybe with three quarters
+		_suggest = Game.suggest_target(Game.player, 0.75)
+		if _suggest >= 0:
+			_suggest_share = 0.75
 	var text := ""
 	var short := ""
 	if _suggest >= 0:
-		var est := Game.estimate(Game.player, _suggest, Game.free_troops(Game.player) * Game.ATTACK_SHARE)
-		text = "%s · şans %s" % [Data.name_of(_suggest), Fmt.pct(est.chance)]
+		var est := Game.estimate(Game.player, _suggest, Game.free_troops(Game.player) * _suggest_share)
+		var big := " %75 askerle" if _suggest_share > 0.6 else ""
+		text = "%s ·%s şans %s" % [Data.name_of(_suggest), big, Fmt.pct(est.chance)]
 		short = "%s şansla %s" % [Fmt.pct(est.chance), Data.name_of(_suggest)]
+	var idle := Game.player >= 0 and Game.wars_of(Game.player).is_empty() and _suggest < 0
 	if is_instance_valid(_attack_sub):
-		_attack_sub.text = short if short != "" else "Bir ülke seç"
+		_attack_sub.text = short if short != "" else ("Kolay hedef yok" if idle else "Bir ülke seç")
 	if is_instance_valid(_hint_btn):
-		_hint_btn.text = ("Öneri: %s · dokun, göstereyim" % text) if text != "" else "Bir ülkeye dokun: saldır ya da ittifak kur."
+		if text != "":
+			_hint_btn.text = "Öneri: %s · dokun, göstereyim" % text
+		elif idle:
+			_hint_btn.text = "Kolay hedef yok: orduya daha çok pay ver ya da müttefik bul."
+		else:
+			_hint_btn.text = "Bir ülkeye dokun: saldır ya da ittifak kur."
 
 
 func _dock_diplo() -> void:
