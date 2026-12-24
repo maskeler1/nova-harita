@@ -253,11 +253,11 @@ func _ready() -> void:
 	# on Kolay the player's attacks are stronger than on Normal
 	Game.new_game(geo_h, 7, 1)
 	Game.troops[geo_h] = 60000.0
-	var normal_c: float = Game.estimate(geo_h, arm_h, 45000.0, 0.0).chance
+	var normal_c: float = Game.estimate(geo_h, arm_h, 45000.0, 0.0).push
 	Game.new_game(geo_h, 7, 0)
 	Game.troops[geo_h] = 60000.0
-	var easy_c: float = Game.estimate(geo_h, arm_h, 45000.0, 0.0).chance
-	check(easy_c > normal_c, "Kolay makes the player's attack stronger (%s → %s)" % [Fmt.pct(normal_c), Fmt.pct(easy_c)])
+	var easy_c: float = Game.estimate(geo_h, arm_h, 45000.0, 0.0).push
+	check(easy_c > normal_c, "Kolay makes the player's attack stronger (push %s → %s)" % [str(snappedf(normal_c, 0.01)), str(snappedf(easy_c, 0.01))])
 	var aze_h: int = Data.index_of["AZE"]
 	var easy_al: float = Game.alliance_chance(geo_h, aze_h)
 	Game.new_game(geo_h, 7, 1)
