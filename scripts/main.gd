@@ -1841,8 +1841,9 @@ func _share_chart(w: float) -> Control:
 	var top := 0.0
 	for x in hist:
 		top = maxf(top, x)
-	top = maxf(top, 0.01)
 	v.add_child(UI.caps("Dünya ekonomisindeki payın · en yüksek %s" % Fmt.pct(top), 10))
+	# some room above the line, and small shares stay small
+	top = maxf(top * 1.25, 0.05)
 	var c := Control.new()
 	c.custom_minimum_size = Vector2(w, 90)
 	c.draw.connect(func():
