@@ -506,10 +506,10 @@ func estimate(n: int, t: int, amount: float, help := -1.0) -> Dictionary:
 
 
 ## The land a careful player would attack next: a likely win worth having.
-func suggest_target(n: int) -> int:
+func suggest_target(n: int, share := ATTACK_SHARE) -> int:
 	var best := -1
 	var best_s := 0.0
-	var amount := free_troops(n) * ATTACK_SHARE
+	var amount := free_troops(n) * share
 	if amount <= 0.0:
 		return -1
 	for t in own.size():
