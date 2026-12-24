@@ -939,15 +939,32 @@ func _refresh_suggestion() -> void:
 		text = "%s ·%s şans %s" % [Data.name_of(_suggest), big, Fmt.pct(est.chance)]
 		short = "%s şansla %s" % [Fmt.pct(est.chance), Data.name_of(_suggest)]
 	var idle := Game.player >= 0 and Game.wars_of(Game.player).is_empty() and _suggest < 0
+	var boxed := idle and _all_reachable_friendly()
 	if is_instance_valid(_attack_sub):
-		_attack_sub.text = short if short != "" else ("Kolay hedef yok" if idle else "Bir ülke seç")
+		_attack_sub.text = short if short != "" else ("Komşuların hep dost" if boxed else ("Kolay hedef yok" if idle else "Bir ülke seç"))
 	if is_instance_valid(_hint_btn):
 		if text != "":
 			_hint_btn.text = "Öneri: %s · dokun, göstereyim" % text
+		elif boxed:
+			_hint_btn.text = "Komşuların hep dost: büyümek için bir ittifakı bitirebilirsin."
 		elif idle:
 			_hint_btn.text = "Kolay hedef yok: orduya daha çok pay ver ya da müttefik bul."
 		else:
 			_hint_btn.text = "Bir ülkeye dokun: saldır ya da ittifak kur."
+
+
+## True when every land the player can reach belongs to an ally or a truce partner.
+func _all_reachable_friendly() -> bool:
+	var p := Game.player
+	var any := false
+	for t in Data.count():
+		var d := Game.own[t]
+		if d == p or not Game.alive[d] or Game.source_for(p, t) == -1:
+			continue
+		any = true
+		if not Game.is_ally(p, d) and not Game.in_truce(p, d):
+			return false
+	return any
 
 
 func _dock_diplo() -> void:
@@ -1897,7 +1914,7 @@ func _open_howto() -> void:
 		"• Saldırı bir cephe açar. Çizgi yüzde 100'e varınca o yer senin. Takviye ile güç ekler, Barış ile savaşı bitirirsin.",
 		"• Bütçe çubuğu parayı böler: ekonomi kasayı, ordu askerleri büyütür. Asker sınırı nüfusuna bağlıdır.",
 		"• Geliştir'de ordu, ekonomi ve kale seviyeleri, paralı asker ve huzuru kendiliğinden sağlama anahtarı var.",
-		"• Müttefiklerin saldırılarına asker yollar ve sana saldırılınca yardıma gelir.",
+		"• Müttefiklerin saldırılarına asker yollar ve sana saldırılınca yardıma gelir. Bir müttefike dokunup İttifakı bitir ile ayrılabilirsin.",
 		"• Yeni aldığın yerler huzursuzdur; sakinleştirmezsen ayaklanıp kopabilir.",
 		"• Çok zayıf bir komşudan Savaşmadan iste ile toprak isteyebilirsin.",
 		"• Dünya ekonomisinin yarısına ulaşınca kazanırsın.",
