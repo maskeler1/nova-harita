@@ -733,6 +733,7 @@ func _build_dock() -> void:
 		elif sp[3] == "_dock_attack":
 			sub.text = "Bir ülke seç"
 			_attack_sub = sub
+			_suggest_day = -999
 		else:
 			sub.text = "Ülke seç, teklif et"
 	hud.add_child(p)
