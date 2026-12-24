@@ -1545,11 +1545,15 @@ func _on_captured(t: int, from_nation: int, to_nation: int) -> void:
 	var cap := Data.capital_name(t)
 	if to_nation == Game.player:
 		map.flash(t)
-		_toast_show("%s düştü, %s senin!" % [cap, Data.name_of(t)] if cap != "" else "%s ele geçirildi!" % Data.name_of(t), UI.GOLD, "Gelir artacak, halk bir süre huzursuz")
+		if Game.by_treaty:
+			_toast_show("%s barışla senin oldu" % Data.name_of(t), UI.GOLD, "Gelir artacak, halk bir süre huzursuz")
+		else:
+			_toast_show("%s düştü, %s senin!" % [cap, Data.name_of(t)] if cap != "" else "%s ele geçirildi!" % Data.name_of(t), UI.GOLD, "Gelir artacak, halk bir süre huzursuz")
 		Sfx.play("capture")
 	elif from_nation == Game.player:
 		map.flash(t)
-		_toast_show("%s, %s aldı" % [Data.name_of(to_nation), Fmt.acc(Data.name_of(t))], UI.RED, ("%s düştü" % cap) if cap != "" else "")
+		var why := "Barış anlaşmasıyla verildi" if Game.by_treaty else (("%s düştü" % cap) if cap != "" else "")
+		_toast_show("%s, %s aldı" % [Data.name_of(to_nation), Fmt.acc(Data.name_of(t))], UI.RED, why)
 		Sfx.play("alert")
 	_refresh_war()
 	_refresh_hud()
