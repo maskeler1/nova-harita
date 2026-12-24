@@ -192,6 +192,7 @@ func refresh() -> void:
 			l.visible = true
 		_borders.queue_redraw()
 		_overlay.queue_redraw()
+		_top.queue_redraw()
 		_update_label_visibility()
 		return
 	for i in meshes.size():

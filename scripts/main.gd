@@ -1,7 +1,10 @@
 extends Node
 ## Main scene: the map plus every screen on top of it.
 
-const SAVE_PATH := "user://save.json"
+const SAVE_PATH := "user://save.json"          # 0.6 and older: one save only
+const SAVE_DIR := "user://kayitlar"
+const MAX_SAVES := 5
+var _slot := ""                                  # file of the game being played
 const MapView := preload("res://scripts/map_view.gd")
 var VERSION: String = ProjectSettings.get_setting("application/config/version", "")
 
@@ -254,9 +257,11 @@ func _build_start() -> void:
 	info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	info.custom_minimum_size = Vector2(minf(W - 96.0, 440.0), 0)
 	v.add_child(info)
-	if FileAccess.file_exists(SAVE_PATH):
-		var cont := UI.button("Devam et", "play", UI.GOLD, true, 16, 44)
-		cont.pressed.connect(_continue_game)
+	var saves := _list_saves()
+	for k in mini(saves.size(), 3):
+		var sv: Dictionary = saves[k]
+		var cont := UI.button("Devam et · %s" % sv.text, "play", UI.GOLD, k == 0, 14 if phone else 15, 44)
+		cont.pressed.connect(_continue_game.bind(String(sv.path)))
 		v.add_child(cont)
 	_search = LineEdit.new()
 	_search.placeholder_text = "Ülke ara"
@@ -368,6 +373,7 @@ func _stat_small(k: String, v: String, col: Color) -> Control:
 
 func _start_game(t: int) -> void:
 	Game.new_game(t, 0, _diff)
+	_slot = _slot_for(t, _diff)
 	_feed.clear()
 	_modal_queue.clear()
 	_modal_speed = 0
@@ -381,14 +387,15 @@ func _start_game(t: int) -> void:
 	_hint("basla")
 
 
-func _continue_game() -> void:
-	var f := FileAccess.open(SAVE_PATH, FileAccess.READ)
+func _continue_game(path: String) -> void:
+	var f := FileAccess.open(path, FileAccess.READ)
 	if f == null:
 		return
 	var d = JSON.parse_string(f.get_as_text())
 	if typeof(d) != TYPE_DICTIONARY or not Game.load_dict(d):
 		_toast_show("Kayıt açılamadı.", UI.RED)
 		return
+	_slot = _slot_for(Game.player, Game.difficulty)
 	playing = true
 	sel = -1
 	_modal_queue.clear()
@@ -399,10 +406,67 @@ func _continue_game() -> void:
 	_build_ui()
 
 
+## One save for each country and difficulty, so a new game never wipes another.
+func _slot_for(t: int, diff: int) -> String:
+	return SAVE_DIR.path_join("%s-%d.json" % [Data.countries[t].id, diff])
+
+
+## Saved games, newest first: {path, text, time}. Moves an old single save over.
+func _list_saves() -> Array:
+	DirAccess.make_dir_recursive_absolute(SAVE_DIR)
+	if FileAccess.file_exists(SAVE_PATH):
+		var old := FileAccess.open(SAVE_PATH, FileAccess.READ)
+		var od = JSON.parse_string(old.get_as_text()) if old else null
+		old = null
+		if typeof(od) == TYPE_DICTIONARY and od.has("player"):
+			DirAccess.rename_absolute(SAVE_PATH, _slot_for(int(od.player), int(od.get("difficulty", 1))))
+		else:
+			DirAccess.remove_absolute(SAVE_PATH)
+	var out: Array = []
+	var dir := DirAccess.open(SAVE_DIR)
+	if dir == null:
+		return out
+	for fn in dir.get_files():
+		if not fn.ends_with(".json"):
+			continue
+		var path := SAVE_DIR.path_join(fn)
+		var parts := fn.get_basename().split("-")
+		if parts.size() != 2 or not Data.index_of.has(parts[0]):
+			continue
+		var t: int = Data.index_of[parts[0]]
+		var dn := int(parts[1])
+		var day := -1
+		var f := FileAccess.open(path, FileAccess.READ)
+		if f:
+			# the day is near the start of the file; no need to parse it all
+			var head := f.get_buffer(mini(f.get_length(), 4096)).get_string_from_utf8()
+			var at := head.find("\"day\":")
+			if at >= 0:
+				var digits := ""
+				for ch in head.substr(at + 6, 12):
+					if ch < "0" or ch > "9":
+						break
+					digits += ch
+				if digits != "":
+					day = int(digits)
+		var text := "%s, %s" % [Data.name_of(t), Game.DIFFS[clampi(dn, 0, Game.DIFFS.size() - 1)].name]
+		if day >= 0:
+			text += ", " + Fmt.date(day)
+		out.append({"path": path, "text": text, "time": FileAccess.get_modified_time(path)})
+	out.sort_custom(func(a, b): return int(a.time) > int(b.time))
+	# keep only the newest few
+	for k in range(MAX_SAVES, out.size()):
+		DirAccess.remove_absolute(String(out[k].path))
+	return out.slice(0, MAX_SAVES)
+
+
 func _save() -> void:
 	if not playing or not Game.started or not Game.alive[Game.player]:
 		return
-	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
+	if _slot == "":
+		_slot = _slot_for(Game.player, Game.difficulty)
+	DirAccess.make_dir_recursive_absolute(SAVE_DIR)
+	var f := FileAccess.open(_slot, FileAccess.WRITE)
 	if f:
 		var spd := Game.speed
 		if _modal_speed > 0:
@@ -1646,8 +1710,8 @@ func _on_game_over(won: bool) -> void:
 		return
 	Game.set_speed(0)
 	_modal_speed = 0
-	if FileAccess.file_exists(SAVE_PATH):
-		DirAccess.remove_absolute(ProjectSettings.globalize_path(SAVE_PATH))
+	if _slot != "" and FileAccess.file_exists(_slot):
+		DirAccess.remove_absolute(_slot)
 	var body2 := "%d gün dayandın. Başka bir ülkeyle ya da daha kolay bir zorlukla yeniden dene." % Game.day
 	_modal_card("Ülken haritadan silindi", body2, [["Yeni oyun", "flag", UI.GOLD, true, _new_game]])
 
@@ -1710,7 +1774,7 @@ func _open_about() -> void:
 
 
 func _confirm_new_game() -> void:
-	_modal_card("Yeni oyun başlasın mı?", "Bu oyun kaydedilir ve başlangıç ekranındaki \"Devam et\" ile ona dönebilirsin. Yeni bir ülkeyle başlarsan bu kaydın yerine yenisi yazılır.",
+	_modal_card("Yeni oyun başlasın mı?", "Bu oyun kaydedilir ve başlangıç ekranındaki \"Devam et\" ile ona dönebilirsin. Son beş oyunun ayrı ayrı saklanır; aynı ülke ve zorlukla yeniden başlarsan o kaydın yerine yenisi yazılır.",
 		[["Yeni oyun", "flag", UI.GOLD, true, _new_game], ["Vazgeç", "x", UI.T2, false, _open_menu]])
 
 
