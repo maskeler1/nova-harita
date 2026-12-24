@@ -271,6 +271,24 @@ func _ready() -> void:
 	var tr0 := Game.treasury[tur]
 	Game.answer_event("maden", true)
 	check(Game.treasury[tur] > tr0, "selling the mine fills the treasury")
+	var aze3: int = Data.index_of["AZE"]
+	Game._event_partner = aze3
+	Game.answer_event("ticaret", true)
+	check(Game.in_truce(tur, aze3), "a trade deal means no attack on that partner for a year")
+	var seen := {}
+	var got_ev := [""]
+	var cb := func(ev): got_ev[0] = ev.id
+	Game.player_event.connect(cb)
+	var repeats := 0
+	var last := ""
+	for i in 30:
+		Game._player_event()
+		if got_ev[0] == last:
+			repeats += 1
+		last = got_ev[0]
+		seen[got_ev[0]] = true
+	Game.player_event.disconnect(cb)
+	check(repeats == 0 and seen.size() >= 6, "events vary and never repeat back to back (%d kinds)" % seen.size())
 	var years := [0]
 	Game.year_over.connect(func(_y, _s): years[0] += 1)
 	for d in 370:
