@@ -244,6 +244,11 @@ func _ready() -> void:
 	Game.troops[geo_h] = 60000.0
 	var easy_c: float = Game.estimate(geo_h, arm_h, 45000.0, 0.0).chance
 	check(easy_c > normal_c, "Kolay makes the player's attack stronger (%s → %s)" % [Fmt.pct(normal_c), Fmt.pct(easy_c)])
+	var aze_h: int = Data.index_of["AZE"]
+	var easy_al: float = Game.alliance_chance(geo_h, aze_h)
+	Game.new_game(geo_h, 7, 1)
+	var normal_al: float = Game.alliance_chance(geo_h, aze_h)
+	check(easy_al > normal_al, "Kolay makes alliances easier (%s → %s)" % [Fmt.pct(normal_al), Fmt.pct(easy_al)])
 
 	# goals, land demands, player events
 	Game.new_game(tur, 21, 1)
