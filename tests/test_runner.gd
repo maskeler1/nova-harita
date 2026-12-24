@@ -221,6 +221,16 @@ func _ready() -> void:
 	for i in 40:
 		Game.tick()
 
+	# a war with no fighting for 90 days and nothing to settle just ends
+	Game.new_game(Data.index_of["TUR"], 4, 1)
+	var quiet_e: int = Data.index_of["GRC"]
+	Game.day = 200
+	Game.at_war[Game.key(Game.player, quiet_e)] = 50
+	var asked := [0]
+	Game.peace_offer.connect(func(_n, _t): asked[0] += 1)
+	Game._tick_wars()
+	check(not Game.is_at_war(Game.player, quiet_e) and asked[0] == 0, "a quiet war ends without a question")
+
 	# a suggested target is one the player can attack with a good chance
 	Game.new_game(Data.index_of["TUR"], 3, 1)
 	var sug := Game.suggest_target(Game.player)
