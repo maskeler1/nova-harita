@@ -1407,8 +1407,13 @@ func _update_war_card(f: Dictionary) -> void:
 	(_war_refs.theirs as Label).text = Fmt.troops(f.lost_def if attacking else f.lost_att)
 	var est := Game.estimate(f.attacker, f.target, f.troops, Game.help_strength(f))
 	var left_d: float = (1.0 - f.progress) * est.days
-	var stalled := "Geriliyorsun" if attacking else "Geriliyorlar"
-	(_war_refs.left as Label).text = ("~%d gün" % int(ceil(left_d))) if est.days < 400 else stalled
+	var left_text := "~%d gün" % int(ceil(left_d))
+	if float(est.push) <= 0.45:
+		# the attack is losing ground
+		left_text = "Geriliyorsun" if attacking else "Geriliyorlar"
+	elif left_d >= 400.0:
+		left_text = "Çok uzun"
+	(_war_refs.left as Label).text = left_text
 
 
 func _war_buttons(box: HBoxContainer, f: Dictionary, attacking: bool) -> void:
