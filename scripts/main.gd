@@ -48,6 +48,10 @@ var _panel: Control
 var _dock: Control
 var _war_banner: Control
 var _front_sel: Dictionary = {}
+var _suggest := -1
+var _suggest_day := -999
+var _attack_sub: Label
+var _hint_btn: Button
 var _tb_bar: Control
 var _tb_speed: Control
 var _war_card: Control
@@ -590,6 +594,7 @@ func _refresh_hud() -> void:
 	if not playing or _tb_money == null:
 		return
 	var p := Game.player
+	_refresh_suggestion()
 	_tb_day.text = Fmt.date(Game.day)
 	_tb_money.text = Fmt.money(Game.treasury[p], p)
 	var flow := Game.daily_flow(p)
@@ -727,6 +732,7 @@ func _build_dock() -> void:
 			_upgrade_sub = sub
 		elif sp[3] == "_dock_attack":
 			sub.text = "Bir ülke seç"
+			_attack_sub = sub
 		else:
 			sub.text = "Ülke seç, teklif et"
 	hud.add_child(p)
@@ -837,9 +843,14 @@ func _build_phone_bottom() -> void:
 	mb.pressed.connect(_open_menu)
 	h.add_child(mb)
 	v.add_child(h)
-	var hint := UI.label("Bir ülkeye dokun: saldır ya da ittifak kur.", 12, UI.T3)
-	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	var hint := UI.button("Bir ülkeye dokun: saldır ya da ittifak kur.", "", UI.T3, false, 12, 30)
+	hint.flat = true
+	hint.pressed.connect(func():
+		if _suggest >= 0:
+			_select(_suggest))
 	v.add_child(hint)
+	_hint_btn = hint
+	_suggest_day = -999
 	_fit_sheet(sheet)
 	_bottom_sheet = sheet
 	_refresh_budget_labels()
@@ -888,9 +899,28 @@ func _recruit() -> void:
 
 func _dock_attack() -> void:
 	if sel < 0:
+		if _suggest >= 0:
+			_select(_suggest)
+			return
 		_toast_show("Önce haritadan bir ülke seç.", UI.T2)
 		return
 	_do_attack(sel)
+
+
+## Every few days, name the easiest worthwhile target on the dock or the phone hint.
+func _refresh_suggestion() -> void:
+	if Game.day - _suggest_day < 5 and _suggest >= 0 and Game.can_attack(Game.player, _suggest) == "":
+		return
+	_suggest_day = Game.day
+	_suggest = Game.suggest_target(Game.player)
+	var text := ""
+	if _suggest >= 0:
+		var est := Game.estimate(Game.player, _suggest, Game.free_troops(Game.player) * Game.ATTACK_SHARE)
+		text = "%s · şans %s" % [Data.name_of(_suggest), Fmt.pct(est.chance)]
+	if is_instance_valid(_attack_sub):
+		_attack_sub.text = ("Öneri: " + text) if text != "" else "Bir ülke seç"
+	if is_instance_valid(_hint_btn):
+		_hint_btn.text = ("Öneri: %s · dokun, göstereyim" % text) if text != "" else "Bir ülkeye dokun: saldır ya da ittifak kur."
 
 
 func _dock_diplo() -> void:
