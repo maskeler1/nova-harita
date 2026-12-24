@@ -1832,6 +1832,9 @@ func _open_menu() -> void:
 	v.add_child(h)
 	if not phone:
 		v.add_child(UI.label("Kısayollar: Boşluk duraklatır, 1–4 hız, R asker toplar, G geliştirir, Esc kapatır.", 12, UI.T3))
+	var howto := UI.button("Nasıl oynanır", "", UI.T1, false, 13, 36)
+	howto.pressed.connect(_open_howto)
+	v.add_child(howto)
 	var about := UI.button("Hakkında ve lisanslar", "", UI.T2, false, 13, 36)
 	about.pressed.connect(_open_about)
 	v.add_child(about)
@@ -1858,6 +1861,23 @@ func _open_about() -> void:
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	l.custom_minimum_size = Vector2(minf(W - 80.0, 440.0), 0)
 	_modal_custom("Hakkında", l, [["Geri", "x", UI.T2, false, _open_menu]])
+
+
+func _open_howto() -> void:
+	var lines := [
+		"• Haritada bir ülkeye dokun. Panel kazanma şansını gösterir; şans yüksekse Saldır'a bas.",
+		"• Saldırı bir cephe açar. Çizgi yüzde 100'e varınca o yer senin. Takviye ile güç ekler, Barış ile savaşı bitirirsin.",
+		"• Bütçe çubuğu parayı böler: ekonomi kasayı, ordu askerleri büyütür. Asker sınırı nüfusuna bağlıdır.",
+		"• Geliştir'de ordu, ekonomi ve kale seviyeleri, paralı asker ve huzuru kendiliğinden sağlama anahtarı var.",
+		"• Müttefiklerin saldırılarına asker yollar ve sana saldırılınca yardıma gelir.",
+		"• Yeni aldığın yerler huzursuzdur; sakinleştirmezsen ayaklanıp kopabilir.",
+		"• Çok zayıf bir komşudan Savaşmadan iste ile toprak isteyebilirsin.",
+		"• Dünya ekonomisinin yarısına ulaşınca kazanırsın.",
+	]
+	var l := UI.label("\n".join(PackedStringArray(lines)), 13, UI.T2)
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.custom_minimum_size = Vector2(minf(W - 80.0, 440.0), 0)
+	_modal_custom("Nasıl oynanır", l, [["Geri", "x", UI.T2, false, _open_menu]])
 
 
 func _confirm_new_game() -> void:
