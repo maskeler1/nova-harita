@@ -935,8 +935,9 @@ func tick() -> void:
 		treasury[k] += day_inc - recruits * soldier_cost(k)
 		treasury[k] -= troops[k] * upkeep(k)
 		if troops[k] > cap * 1.02:
-			# more soldiers than the country can keep: some go home
-			troops[k] -= (troops[k] - cap) * 0.04
+			# more soldiers than the country can keep: some go home, and fast
+			# when the homeland itself is lost
+			troops[k] -= (troops[k] - cap) * (0.04 if own[k] == k else 0.2)
 		if treasury[k] < 0.0:
 			# cannot pay the army: some soldiers go home
 			troops[k] *= 0.995
