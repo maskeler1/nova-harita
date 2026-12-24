@@ -307,7 +307,18 @@ func _update_label_visibility() -> void:
 	for i in labels.size():
 		var l: Label = labels[i]
 		var want_vis := not hidden_homes.has(i) and not (Game.started and Game.own[i] != i)
-		l.visible = want_vis and _fit_label(l, 10.0, 17.0)
+		if i == selected and want_vis:
+			# the selected country always shows its name, readable however far out the map is
+			_fit_label(l, 0.0, 17.0)
+			var px: float = l.label_settings.font_size * 0.25 * cam.zoom.x
+			if px < 12.0:
+				var sc := 0.25 * 12.0 / maxf(px, 0.01)
+				l.scale = Vector2(sc, sc)
+				if _anchors.has(l):
+					l.position = _anchors[l] - l.size * sc / 2.0
+			l.visible = true
+		else:
+			l.visible = want_vis and _fit_label(l, 10.0, 17.0)
 
 
 # ---------------------------------------------------------------- drawing
@@ -572,6 +583,7 @@ func focus_rect(r: Rect2, screen_frac := 1.0, offset_x := 0.0, duration := 0.6, 
 func select(t: int) -> void:
 	selected = t
 	_overlay.queue_redraw()
+	_update_label_visibility()
 
 
 # ---------------------------------------------------------------- input
