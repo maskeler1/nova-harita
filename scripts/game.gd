@@ -26,6 +26,9 @@ const TRUCE_DAYS := 180
 const BREAK_DAYS := 60            # no attack on a former ally for this long
 const UNREST_DAYS := 150.0
 const MOBILISE := 0.006           # share of home population that can serve
+const STRONG_ID := "TUR"          # this country always has the biggest army
+const STRONG_LEAD := 1.1          # ... this much bigger than the next one
+const STRONG_COST := 0.4          # and its soldiers cost this share to raise and keep
 const MAX_LEVEL := 10
 const MAX_ALLIES := 3
 const MERC_SHARE := 0.25
@@ -158,6 +161,10 @@ func new_game(player_index: int, seed_value := 0, diff_index := 1) -> void:
 		levels.append({"ordu": 0, "ekonomi": 0, "kale": 0})
 		color.append(PALETTE[absi(hash(c.id)) % PALETTE.size()])
 		allies.append({})
+	var s_i := strong_nation()
+	if s_i >= 0:
+		troops[s_i] = start_troops(s_i)
+		floor_troops[s_i] = troops[s_i] * 1.25
 	player = player_index
 	difficulty = clampi(diff_index, 0, DIFFS.size() - 1)
 	color[player] = PLAYER_COLOR
@@ -242,11 +249,40 @@ func gdppc(n: int) -> float:
 
 
 func soldier_cost(n: int) -> float:
-	return 6000.0 + 0.35 * gdppc(n)
+	return (6000.0 + 0.35 * gdppc(n)) * (STRONG_COST if n == strong_nation() else 1.0)
+
+
+## The country that always keeps the biggest army, or -1.
+func strong_nation() -> int:
+	return int(Data.index_of.get(STRONG_ID, -1))
+
+
+## Soldiers a country starts with; the strong one starts ahead of everyone.
+func start_troops(n: int) -> float:
+	var base := maxf(float(Data.countries[n].troops), 1500.0)
+	if n != strong_nation():
+		return base
+	var top := 0.0
+	for i in Data.count():
+		if i != n:
+			top = maxf(top, float(Data.countries[i].troops))
+	return maxf(base, top * STRONG_LEAD)
+
+
+## Keep the strong country's army room ahead of the biggest army in the world.
+func _keep_strong_lead() -> void:
+	var s_i := strong_nation()
+	if s_i < 0 or not alive[s_i]:
+		return
+	var top := 0.0
+	for k in own.size():
+		if k != s_i and alive[k]:
+			top = maxf(top, troops[k])
+	floor_troops[s_i] = maxf(floor_troops[s_i], top * STRONG_LEAD)
 
 
 func upkeep(n: int) -> float:
-	return soldier_cost(n) / 400.0
+	return soldier_cost(n) / 400.0 * (0.5 if n == strong_nation() else 1.0)
 
 
 func quality(n: int) -> float:
@@ -954,6 +990,8 @@ func tick() -> void:
 			unrest[t] = maxf(unrest[t] - 1.0 / (UNREST_DAYS * slow), 0.0)
 		gdp[t] *= 1.0 + (eco[o] - 0.3) * 0.0005 + 0.00004 * level(o, "ekonomi")
 	var bonus: float = diff().bonus
+	if day % 10 == 0:
+		_keep_strong_lead()
 	var caps := _all_caps()
 	for k in n:
 		if not alive[k]:
