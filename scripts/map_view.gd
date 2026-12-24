@@ -371,7 +371,7 @@ func _draw_overlay() -> void:
 				if k % 2 == 0:
 					_overlay.draw_line(r[k], r[k + 1], Color(1, 1, 1, 0.95), 2.2 / z, true)
 		var cp: Array = Data.countries[selected].label
-		_draw_star(Vector2(cp[0], cp[1]) + Vector2(0, -10.0 / z), 7.0 / z, Color.WHITE)
+		_draw_star(Vector2(cp[0], cp[1]) + Vector2(0, -22.0 / z), 7.0 / z, Color.WHITE)
 	if not Game.started:
 		return
 	_draw_cities(z)

@@ -1442,11 +1442,39 @@ const PLAYER_EVENTS := [
 	{"id": "kriz", "title": "Bankalarda kriz var",
 		"body": "Bankalar zor durumda. Kurtarırsan kasadan büyük para çıkar, kurtarmazsan ekonomin bir süre küçülür.",
 		"a": "Bankaları kurtar", "b": "Kendi başlarına kalsınlar"},
+	{"id": "deprem", "title": "Büyük bir deprem oldu",
+		"body": "Bir şehrin ağır hasar gördü. Hemen yeniden kurarsan kasadan para çıkar; beklersen ekonomin küçülür.",
+		"a": "Yeniden kur", "b": "Bekle"},
+	{"id": "turnuva", "title": "Büyük bir turnuva için teklif geldi",
+		"body": "Ülken büyük bir spor turnuvasına ev sahipliği yapabilir. Pahalıdır ama aldığın yerlerin halkı da kutlar.",
+		"a": "Ev sahibi ol", "b": "Teşekkürler, hayır"},
+	{"id": "ticaret", "title": "Ticaret anlaşması teklifi",
+		"body": "Bir komşun ticaret anlaşması öneriyor. İmzalarsan ekonomin büyür ama bir yıl ona saldıramazsın.",
+		"a": "İmzala", "b": "Reddet"},
 ]
+var _recent_events: Array = []
+var _event_partner := -1
 
 
 func _player_event() -> void:
-	var ev: Dictionary = PLAYER_EVENTS[rng.randi_range(0, PLAYER_EVENTS.size() - 1)].duplicate()
+	# a neighbour at peace that could sign a trade deal
+	_event_partner = -1
+	var partners: Array = []
+	for k in alive.size():
+		if k != player and alive[k] and borders(player, k) and not is_at_war(player, k) and not hostile.has(k):
+			partners.append(k)
+	if not partners.is_empty():
+		_event_partner = partners[rng.randi_range(0, partners.size() - 1)]
+	# no event twice in a short row
+	var pool: Array = []
+	for e in PLAYER_EVENTS:
+		if _recent_events.has(e.id) or (e.id == "ticaret" and _event_partner < 0):
+			continue
+		pool.append(e)
+	var ev: Dictionary = pool[rng.randi_range(0, pool.size() - 1)].duplicate()
+	_recent_events.append(ev.id)
+	if _recent_events.size() > 3:
+		_recent_events.pop_front()
 	var inc := income(player)
 	match ev.id:
 		"maden":
@@ -1461,6 +1489,16 @@ func _player_event() -> void:
 		"kriz":
 			ev.a_text = "Kasadan %s çıkar." % Fmt.money(minf(treasury[player] * 0.25, inc * 30.0), player)
 			ev.b_text = "Ekonomin %6 küçülür."
+		"deprem":
+			ev.a_text = "Kasadan %s çıkar." % Fmt.money(inc * 20.0, player)
+			ev.b_text = "Ekonomin %5 küçülür."
+		"turnuva":
+			ev.a_text = "Kasadan %s çıkar, aldığın yerlerde huzursuzluk azalır." % Fmt.money(inc * 25.0, player)
+			ev.b_text = "Hiçbir şey değişmez."
+		"ticaret":
+			ev.title = "%s ticaret anlaşması öneriyor" % Data.name_of(_event_partner)
+			ev.a_text = "Ekonomin %%4 büyür, bir yıl %s ülkesine saldıramazsın." % Data.name_of(_event_partner)
+			ev.b_text = "Hiçbir şey değişmez."
 	player_event.emit(ev)
 
 
@@ -1499,6 +1537,21 @@ func answer_event(id: String, first: bool) -> void:
 				treasury[p] = maxf(treasury[p] - minf(treasury[p] * 0.25, inc * 30.0), 0.0)
 			else:
 				_scale_home(p, 0.94)
+		"deprem":
+			if first:
+				treasury[p] = maxf(treasury[p] - inc * 20.0, 0.0)
+			else:
+				_scale_home(p, 0.95)
+		"turnuva":
+			if first:
+				treasury[p] = maxf(treasury[p] - inc * 25.0, 0.0)
+				for t in territories_of(p):
+					if t != p:
+						unrest[t] = maxf(unrest[t] - 0.3, 0.0)
+		"ticaret":
+			if first and _event_partner >= 0 and alive[_event_partner]:
+				_scale_home(p, 1.04)
+				truce[key(p, _event_partner)] = day + 365
 
 
 func _scale_home(n: int, f: float) -> void:
