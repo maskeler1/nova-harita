@@ -1827,7 +1827,46 @@ func _open_history() -> void:
 		list.add_child(row)
 	if _feed.is_empty():
 		list.add_child(UI.label("Henüz bir şey olmadı.", 13, UI.T3))
-	_modal_custom("Geçmiş", sc, [["Geri", "x", UI.T2, false, _open_menu]])
+	var box := UI.vbox(10)
+	if Game.share_hist.size() >= 2:
+		box.add_child(_share_chart(sc.custom_minimum_size.x))
+	box.add_child(sc)
+	_modal_custom("Geçmiş", box, [["Geri", "x", UI.T2, false, _open_menu]])
+
+
+## Line of the player's world share over the game, one point a month.
+func _share_chart(w: float) -> Control:
+	var v := UI.vbox(4)
+	var hist := Game.share_hist
+	var top := 0.0
+	for x in hist:
+		top = maxf(top, x)
+	top = maxf(top, 0.01)
+	v.add_child(UI.caps("Dünya ekonomisindeki payın · en yüksek %s" % Fmt.pct(top), 10))
+	var c := Control.new()
+	c.custom_minimum_size = Vector2(w, 90)
+	c.draw.connect(func():
+		var sz := c.size
+		c.draw_rect(Rect2(Vector2.ZERO, sz), Color(1, 1, 1, 0.03))
+		var pts := PackedVector2Array()
+		var n := hist.size()
+		for k in n:
+			var px := sz.x * float(k) / float(maxi(n - 1, 1))
+			var py := sz.y - 4.0 - (sz.y - 10.0) * hist[k] / top
+			pts.append(Vector2(px, py))
+		var fill := pts.duplicate()
+		fill.append(Vector2(sz.x, sz.y))
+		fill.append(Vector2(0, sz.y))
+		c.draw_colored_polygon(fill, Color(UI.GOLD.r, UI.GOLD.g, UI.GOLD.b, 0.12))
+		c.draw_polyline(pts, UI.GOLD, 2.0, true)
+		c.draw_circle(pts[n - 1], 4.0, UI.GOLD))
+	v.add_child(c)
+	var yrs := UI.hbox(0)
+	yrs.add_child(UI.label(Fmt.date(0), 11, UI.T3))
+	yrs.add_child(UI.spacer())
+	yrs.add_child(UI.label(Fmt.date(Game.day), 11, UI.T3))
+	v.add_child(yrs)
+	return v
 
 
 func _go_back() -> void:

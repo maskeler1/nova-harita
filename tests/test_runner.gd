@@ -261,6 +261,7 @@ func _ready() -> void:
 	for d in 370:
 		Game.tick()
 	check(years[0] == 1, "a year summary comes after 365 days")
+	check(Game.share_hist.size() >= 12, "world share is noted every month (%d)" % Game.share_hist.size())
 
 	# difficulty: on Zor the AI attacks a weak player sooner or later
 	var hit := [0]

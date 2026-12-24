@@ -77,6 +77,8 @@ var floor_troops: PackedFloat64Array
 ## hired soldiers: nation -> [extra cap, last day]
 var mercs := {}
 var _last_player_offer := -999
+## the player's share of the world economy, every 30 days
+var share_hist := PackedFloat32Array()
 ## the player's restless land is calmed by itself when money allows
 var auto_calm := false
 var pop: PackedFloat64Array       # per territory, people
@@ -136,6 +138,7 @@ func new_game(player_index: int, seed_value := 0, diff_index := 1) -> void:
 	garrison.clear(); hostile.clear(); goals_done.clear(); _ultimatum_day.clear(); mercs.clear()
 	auto_calm = false
 	_last_player_offer = -999
+	share_hist = PackedFloat32Array()
 	_next_event = 45
 	_last_ally_try.clear(); _offer_cooldown.clear(); _ally_offer_day.clear()
 	for i in n:
@@ -929,6 +932,8 @@ func tick() -> void:
 			_end_mercs(k)
 	if auto_calm and day % 3 == 0:
 		_auto_calm()
+	if day % 30 == 0 and player >= 0:
+		share_hist.append(world_share(player))
 	_tick_fronts()
 	_tick_revolts()
 	_tick_wars()
@@ -1551,7 +1556,7 @@ func save_dict() -> Dictionary:
 		"allies": al, "truce": truce, "at_war": at_war, "fronts": fs,
 		"garrison": gs, "hostile": hostile.keys(),
 		"goals": goals_done, "year": year_stats, "next_event": _next_event,
-		"mercs": mercs, "auto_calm": auto_calm,
+		"mercs": mercs, "auto_calm": auto_calm, "share_hist": Array(share_hist),
 	}
 
 
@@ -1572,6 +1577,7 @@ func load_dict(s: Dictionary) -> bool:
 	if s.has("floor"):
 		floor_troops = PackedFloat64Array(s.floor)
 	auto_calm = bool(s.get("auto_calm", false))
+	share_hist = PackedFloat32Array(s.get("share_hist", []))
 	mercs = {}
 	var ms: Dictionary = s.get("mercs", {})
 	for k in ms:
