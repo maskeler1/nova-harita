@@ -78,6 +78,8 @@ var floor_troops: PackedFloat64Array
 ## hired soldiers: nation -> [extra cap, last day]
 var mercs := {}
 var _last_player_offer := -999
+## true while land changes hands by a peace treaty, not by battle
+var by_treaty := false
 ## the player's share of the world economy, every 30 days
 var share_hist := PackedFloat32Array()
 ## the player's restless land is calmed by itself when money allows
@@ -792,7 +794,9 @@ func make_peace(a: int, b: int) -> void:
 		unrest[t] = 0.7
 		garrison.erase(t)
 		gained.append(Data.name_of(t))
+		by_treaty = true
 		captured.emit(t, from, to)
+		by_treaty = false
 		_check_gone(from)
 	if terms.payer >= 0:
 		var amt := minf(terms.amount, treasury[terms.payer])
