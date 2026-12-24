@@ -490,19 +490,46 @@ func defence_strength(t: int) -> float:
 
 
 ## Estimate of an attack on t by n with `amount` troops: {chance, days, loss}.
-func estimate(n: int, t: int, amount: float, help := -1.0) -> Dictionary:
+func estimate(n: int, t: int, amount: float, help := -1.0, progress := 0.0, floor_troops := -1.0) -> Dictionary:
 	if help < 0.0:
 		help = float(help_plan(n, t).strength) if n == player else 0.0
-	var own_att := amount * quality(n) * _player_push(n)
+	var q := quality(n) * _player_push(n)
+	var own_att := amount * q
 	# allies back an attack, they do not fight it alone
-	var att := own_att + minf(help, own_att * HELP_MAX)
+	var helped := minf(help, own_att * HELP_MAX)
+	var att := own_att + helped
 	var def := defence_strength(t) * (float(diff().pdef) if n == player else 1.0)
 	var r := att / maxf(att + def, 1.0)
 	var spd := _speed(r, t)
 	var days := 999.0 if spd <= 0.0 else 1.0 / spd
 	var chance := clampf((r - 0.45) / 0.3, 0.02, 0.97)
 	var loss := amount * 0.024 * (def / maxf(att + def, 1.0)) * minf(days, 200.0)
-	return {"chance": chance, "days": days, "loss": minf(loss, amount), "push": r}
+	# play the front out day by day: a long march into a huge country can
+	# wear the army down before it gets there, whatever the first push says
+	var left := amount
+	var h := helped
+	var prog := progress
+	var floor_t := floor_troops if floor_troops >= 0.0 else amount * 0.15
+	var ok := false
+	if r > 0.45:
+		for _d in 900:
+			var a_s := left * q + h
+			var rr := a_s / maxf(a_s + def, 1.0)
+			prog += _speed(rr, t)
+			if prog >= 1.0:
+				ok = true
+				break
+			var lf := 0.024 * (1.0 - rr)
+			left -= left * lf
+			h -= h * lf
+			if prog <= -0.15 or left < floor_t:
+				break
+	if ok:
+		var spare := clampf((left - floor_t) / maxf(amount * 0.35, 1.0), 0.0, 1.0)
+		chance = minf(chance, lerpf(0.5, 0.97, spare))
+	else:
+		chance = clampf(minf(chance, 0.45 * clampf(prog, 0.0, 1.0)), 0.02, 0.97)
+	return {"chance": chance, "days": days, "loss": minf(loss, amount), "push": r, "ok": ok}
 
 
 ## The land a careful player would attack next: a likely win worth having.

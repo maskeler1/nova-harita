@@ -235,17 +235,29 @@ func _ready() -> void:
 	Game.new_game(Data.index_of["TUR"], 3, 1)
 	var sug := Game.suggest_target(Game.player)
 	check(sug >= 0 and Game.can_attack(Game.player, sug) == "", "a target is suggested at the start (%s)" % (Data.name_of(sug) if sug >= 0 else "-"))
+	# a long march into a huge country wears the army down: the chance says so
+	Game.new_game(tur, 31, 1)
+	var rus_h: int = Data.index_of["RUS"]
+	var cyp_h: int = Data.index_of["CYP"]
+	var q_h: float = Game.quality(tur)
+	var amt_rus: float = Game.defence_strength(rus_h) * 0.7 / 0.3 / q_h
+	var e_rus: Dictionary = Game.estimate(tur, rus_h, amt_rus, 0.0)
+	check(not bool(e_rus.ok) and float(e_rus.chance) < 0.5, "a long march into Russia is not called likely (%s, push %s)" % [Fmt.pct(e_rus.chance), str(snappedf(e_rus.push, 0.01))])
+	var amt_cyp: float = Game.defence_strength(cyp_h) * 0.7 / 0.3 / q_h
+	var e_cyp: Dictionary = Game.estimate(tur, cyp_h, amt_cyp, 0.0)
+	check(bool(e_cyp.ok) and float(e_cyp.chance) > 0.7, "the same push on a small island is likely (%s)" % Fmt.pct(e_cyp.chance))
+	Game.new_game(Data.index_of["TUR"], 3, 1)
 	var sug_big := Game.suggest_target(Game.player, 0.75)
 	check(sug_big >= 0, "a bigger attack also finds a target (%s)" % (Data.name_of(sug_big) if sug_big >= 0 else "-"))
 
 	# on Kolay the player's attacks are stronger than on Normal
 	Game.new_game(geo_h, 7, 1)
 	Game.troops[geo_h] = 60000.0
-	var normal_c: float = Game.estimate(geo_h, arm_h, 45000.0, 0.0).chance
+	var normal_c: float = Game.estimate(geo_h, arm_h, 45000.0, 0.0).push
 	Game.new_game(geo_h, 7, 0)
 	Game.troops[geo_h] = 60000.0
-	var easy_c: float = Game.estimate(geo_h, arm_h, 45000.0, 0.0).chance
-	check(easy_c > normal_c, "Kolay makes the player's attack stronger (%s → %s)" % [Fmt.pct(normal_c), Fmt.pct(easy_c)])
+	var easy_c: float = Game.estimate(geo_h, arm_h, 45000.0, 0.0).push
+	check(easy_c > normal_c, "Kolay makes the player's attack stronger (push %s → %s)" % [str(snappedf(normal_c, 0.01)), str(snappedf(easy_c, 0.01))])
 	var aze_h: int = Data.index_of["AZE"]
 	var easy_al: float = Game.alliance_chance(geo_h, aze_h)
 	Game.new_game(geo_h, 7, 1)
