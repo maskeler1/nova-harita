@@ -301,8 +301,10 @@ func _build_start() -> void:
 		head.add_child(hv)
 		pv.add_child(head)
 		pv.add_child(_size_tag(sel))
+		if sel == Game.strong_nation():
+			pv.add_child(UI.chip("Dünyanın en büyük ordusu · asker çok daha ucuz", UI.BLUE))
 		var stats := UI.hbox(22)
-		stats.add_child(_stat_small("Ordu", Fmt.troops(float(c.troops)) + " asker", UI.BLUE))
+		stats.add_child(_stat_small("Ordu", Fmt.troops(Game.start_troops(sel)) + " asker", UI.BLUE))
 		stats.add_child(_stat_small("Günlük gelir", Fmt.money(float(c.gdp) * Game.TAX / 365.0, sel), UI.GOLD))
 		stats.add_child(_stat_small("Para", "%s (%s)" % [c.currency.code, Data.currency_symbol(sel)], UI.GREEN))
 		pv.add_child(stats)

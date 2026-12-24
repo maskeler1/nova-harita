@@ -48,6 +48,16 @@ func _ready() -> void:
 	check(Data.capital_name(geo) == "Tiflis", "Gürcistan's capital is Tiflis")
 	check(Data.gdp_rank[Data.index_of["USA"]] == 0, "USA has the biggest economy")
 
+	# Türkiye always keeps the biggest army
+	Game.new_game(Data.index_of["GEO"], 77, 1)
+	var str_i: int = Game.strong_nation()
+	var top_start := 0.0
+	for k in Data.count():
+		if k != str_i:
+			top_start = maxf(top_start, Game.troops[k])
+	check(str_i == tur and Game.troops[tur] > top_start, "Türkiye starts with the biggest army (%s vs %s)" % [Fmt.troops(Game.troops[tur]), Fmt.troops(top_start)])
+	check(Game.soldier_cost(tur) < Game.soldier_cost(Data.index_of["GRC"]), "Türkiye's soldiers are cheaper")
+
 	# a year of AI play
 	Game.new_game(tur, 12345)
 	Game.defeat_enabled = false
@@ -58,6 +68,12 @@ func _ready() -> void:
 		Game.tick()
 	var ms := Time.get_ticks_msec() - t0
 	print("  365 days took %d ms, %d captures, %d fronts open" % [ms, caps[0], Game.fronts.size()])
+	var top_year := 0.0
+	for k in Data.count():
+		if k != tur and Game.alive[k]:
+			top_year = maxf(top_year, Game.troops[k])
+	check(Game.manpower_cap(tur) >= top_year, "after a year Türkiye still has room for the biggest army (%s vs %s)" % [Fmt.troops(Game.manpower_cap(tur)), Fmt.troops(top_year)])
+	print("  Türkiye after a year: %s soldiers, biggest other %s" % [Fmt.troops(Game.troops[tur]), Fmt.troops(top_year)])
 	var bad := false
 	for k in Data.count():
 		if is_nan(Game.treasury[k]) or is_nan(Game.troops[k]) or Game.treasury[k] < 0.0 or Game.troops[k] < 0.0:
