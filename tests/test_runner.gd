@@ -221,6 +221,15 @@ func _ready() -> void:
 	for i in 40:
 		Game.tick()
 
+	# on Kolay the player's attacks are stronger than on Normal
+	Game.new_game(geo_h, 7, 1)
+	Game.troops[geo_h] = 60000.0
+	var normal_c := Game.estimate(geo_h, arm_h, 45000.0, 0.0).chance
+	Game.new_game(geo_h, 7, 0)
+	Game.troops[geo_h] = 60000.0
+	var easy_c := Game.estimate(geo_h, arm_h, 45000.0, 0.0).chance
+	check(easy_c > normal_c, "Kolay makes the player's attack stronger (%s → %s)" % [Fmt.pct(normal_c), Fmt.pct(easy_c)])
+
 	# goals, land demands, player events
 	Game.new_game(tur, 21, 1)
 	Game.defeat_enabled = false

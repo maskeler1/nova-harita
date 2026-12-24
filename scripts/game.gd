@@ -40,9 +40,9 @@ const AI_RATIO := 3.0             # strength an AI wants over another AI before 
 const UPGRADES := ["ordu", "ekonomi", "kale"]
 
 const DIFFS := [
-	{"name": "Kolay", "ratio": 4.5, "weight": 0.5, "roll": 0.0, "bonus": 0.9, "grace": 180, "coalition": 0, "revolt": 0.6, "mob": 2.0, "open": 3},
-	{"name": "Normal", "ratio": 2.4, "weight": 1.4, "roll": 0.05, "bonus": 1.0, "grace": 120, "coalition": 8, "revolt": 1.0, "mob": 1.2, "open": 2},
-	{"name": "Zor", "ratio": 1.7, "weight": 2.2, "roll": 0.1, "bonus": 1.15, "grace": 75, "coalition": 5, "revolt": 1.3, "mob": 1.0, "open": 1},
+	{"name": "Kolay", "ratio": 4.5, "weight": 0.5, "roll": 0.0, "bonus": 0.9, "grace": 180, "coalition": 0, "revolt": 0.6, "mob": 2.0, "open": 3, "atk": 1.2, "pdef": 0.85},
+	{"name": "Normal", "ratio": 2.4, "weight": 1.4, "roll": 0.05, "bonus": 1.0, "grace": 120, "coalition": 8, "revolt": 1.0, "mob": 1.2, "open": 2, "atk": 1.0, "pdef": 1.0},
+	{"name": "Zor", "ratio": 1.7, "weight": 2.2, "roll": 0.1, "bonus": 1.15, "grace": 75, "coalition": 5, "revolt": 1.3, "mob": 1.0, "open": 1, "atk": 1.0, "pdef": 1.0},
 ]
 
 const PALETTE := [
@@ -487,16 +487,21 @@ func defence_strength(t: int) -> float:
 func estimate(n: int, t: int, amount: float, help := -1.0) -> Dictionary:
 	if help < 0.0:
 		help = float(help_plan(n, t).strength) if n == player else 0.0
-	var own_att := amount * quality(n)
+	var own_att := amount * quality(n) * _player_push(n)
 	# allies back an attack, they do not fight it alone
 	var att := own_att + minf(help, own_att * HELP_MAX)
-	var def := defence_strength(t)
+	var def := defence_strength(t) * (float(diff().pdef) if n == player else 1.0)
 	var r := att / maxf(att + def, 1.0)
 	var spd := _speed(r, t)
 	var days := 999.0 if spd <= 0.0 else 1.0 / spd
 	var chance := clampf((r - 0.45) / 0.3, 0.02, 0.97)
 	var loss := amount * 0.024 * (def / maxf(att + def, 1.0)) * minf(days, 200.0)
 	return {"chance": chance, "days": days, "loss": minf(loss, amount)}
+
+
+## On Kolay the player's attacks hit harder.
+func _player_push(n: int) -> float:
+	return float(diff().atk) if n == player else 1.0
 
 
 func _speed(r: float, t: int) -> float:
@@ -952,10 +957,10 @@ func _tick_fronts() -> void:
 			_end_front(f, false, true)
 			continue
 		at_war[key(a, d)] = day
-		var own_att: float = f.troops * quality(a)
+		var own_att: float = f.troops * quality(a) * _player_push(a)
 		var att: float = own_att + minf(help_strength(f), own_att * HELP_MAX)
 		var defs := defenders(t)
-		var def := defence_strength(t)
+		var def := defence_strength(t) * (float(diff().pdef) if a == player else 1.0)
 		var r := att / maxf(att + def, 1.0)
 		f.progress += _speed(r, t)
 		var la: float = f.troops * 0.012 * 2.0 * (def / maxf(att + def, 1.0))
