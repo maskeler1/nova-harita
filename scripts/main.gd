@@ -1929,7 +1929,10 @@ func _open_history() -> void:
 ## Line of the player's world share over the game, one point a month.
 func _share_chart(w: float) -> Control:
 	var v := UI.vbox(4)
-	var hist := Game.share_hist
+	# the monthly notes, and today as the last point
+	var hist := Game.share_hist.duplicate()
+	if Game.player >= 0:
+		hist.append(Game.world_share(Game.player))
 	var top := 0.0
 	for x in hist:
 		top = maxf(top, x)
