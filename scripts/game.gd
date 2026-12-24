@@ -41,9 +41,9 @@ const AI_RATIO := 3.0             # strength an AI wants over another AI before 
 const UPGRADES := ["ordu", "ekonomi", "kale"]
 
 const DIFFS := [
-	{"name": "Kolay", "ratio": 4.5, "weight": 0.5, "roll": 0.0, "bonus": 0.9, "grace": 180, "coalition": 0, "revolt": 0.6, "mob": 2.0, "open": 3, "atk": 1.2, "pdef": 0.85},
-	{"name": "Normal", "ratio": 2.4, "weight": 1.4, "roll": 0.05, "bonus": 1.0, "grace": 120, "coalition": 8, "revolt": 1.0, "mob": 1.2, "open": 2, "atk": 1.0, "pdef": 1.0},
-	{"name": "Zor", "ratio": 1.7, "weight": 2.2, "roll": 0.1, "bonus": 1.15, "grace": 75, "coalition": 5, "revolt": 1.3, "mob": 1.0, "open": 1, "atk": 1.0, "pdef": 1.0},
+	{"name": "Kolay", "ratio": 4.5, "weight": 0.5, "roll": 0.0, "bonus": 0.9, "grace": 180, "coalition": 0, "revolt": 0.6, "mob": 2.0, "open": 3, "atk": 1.2, "pdef": 0.85, "ally": 0.2},
+	{"name": "Normal", "ratio": 2.4, "weight": 1.4, "roll": 0.05, "bonus": 1.0, "grace": 120, "coalition": 8, "revolt": 1.0, "mob": 1.2, "open": 2, "atk": 1.0, "pdef": 1.0, "ally": 0.0},
+	{"name": "Zor", "ratio": 1.7, "weight": 2.2, "roll": 0.1, "bonus": 1.15, "grace": 75, "coalition": 5, "revolt": 1.3, "mob": 1.0, "open": 1, "atk": 1.0, "pdef": 1.0, "ally": -0.05},
 ]
 
 const PALETTE := [
@@ -852,7 +852,10 @@ func alliance_chance(n: int, other: int) -> float:
 	for e in wars_of(n):
 		if is_at_war(other, e):
 			common_enemy = true
-	return 0.2 + (0.35 if common_enemy else 0.0) + clampf(ratio - 0.5, 0.0, 1.0) * 0.3
+	var base := 0.2 + (0.35 if common_enemy else 0.0) + clampf(ratio - 0.5, 0.0, 1.0) * 0.3
+	if n == player:
+		base += float(diff().get("ally", 0.0))
+	return clampf(base, 0.0, 0.95)
 
 
 func form_alliance(a: int, b: int) -> void:
