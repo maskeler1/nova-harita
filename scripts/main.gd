@@ -924,9 +924,9 @@ func _refresh_suggestion() -> void:
 	if _suggest >= 0:
 		var est := Game.estimate(Game.player, _suggest, Game.free_troops(Game.player) * Game.ATTACK_SHARE)
 		text = "%s · şans %s" % [Data.name_of(_suggest), Fmt.pct(est.chance)]
-		short = "%s %s" % [Data.name_of(_suggest), Fmt.pct(est.chance)]
+		short = "%s şansla %s" % [Fmt.pct(est.chance), Data.name_of(_suggest)]
 	if is_instance_valid(_attack_sub):
-		_attack_sub.text = ("Öneri: " + short) if short != "" else "Bir ülke seç"
+		_attack_sub.text = short if short != "" else "Bir ülke seç"
 	if is_instance_valid(_hint_btn):
 		_hint_btn.text = ("Öneri: %s · dokun, göstereyim" % text) if text != "" else "Bir ülkeye dokun: saldır ya da ittifak kur."
 
