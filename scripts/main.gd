@@ -1544,9 +1544,11 @@ func _on_captured(t: int, from_nation: int, to_nation: int) -> void:
 	map.refresh()
 	var cap := Data.capital_name(t)
 	if to_nation == Game.player:
+		map.flash(t)
 		_toast_show("%s düştü, %s senin!" % [cap, Data.name_of(t)] if cap != "" else "%s ele geçirildi!" % Data.name_of(t), UI.GOLD, "Gelir artacak, halk bir süre huzursuz")
 		Sfx.play("capture")
 	elif from_nation == Game.player:
+		map.flash(t)
 		_toast_show("%s, %s aldı" % [Data.name_of(to_nation), Fmt.acc(Data.name_of(t))], UI.RED, ("%s düştü" % cap) if cap != "" else "")
 		Sfx.play("alert")
 	_refresh_war()
