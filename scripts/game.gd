@@ -29,6 +29,7 @@ const MOBILISE := 0.006           # share of home population that can serve
 const MAX_LEVEL := 10
 const MAX_ALLIES := 3
 const MERC_SHARE := 0.25
+const PEACE_ASK_GAP := 40     # days between two peace questions to the player
 const AUTO_CALM_AT := 0.55
 const HELP_NEAR := 0.15
 const HELP_FAR := 0.06
@@ -1148,9 +1149,14 @@ func _tick_wars() -> void:
 		var b := int(p[1])
 		if a == player or b == player:
 			var other := b if a == player else a
-			if day - int(_offer_cooldown.get(other, -999)) > 60:
+			var quiet_terms := peace_terms(other, player)
+			if quiet_terms.land.is_empty() and int(quiet_terms.payer) < 0:
+				# nothing to settle: a forgotten war just ends, without a question
+				make_peace(other, player)
+			elif day - int(_offer_cooldown.get(other, -999)) > 60 and day - _last_player_offer > PEACE_ASK_GAP:
 				_offer_cooldown[other] = day
-				peace_offer.emit(other, peace_terms(other, player))
+				_last_player_offer = day
+				peace_offer.emit(other, quiet_terms)
 			continue
 		make_peace(a, b)
 
@@ -1178,8 +1184,8 @@ func _ai_think(k: int) -> void:
 	for e in wars_of(k):
 		var s := war_score(k, e)
 		if e == player:
-			# one nation asks at most every 60 days, and nobody asks more than every 25 days
-			if day - int(_offer_cooldown.get(k, -999)) <= 60 or day - _last_player_offer <= 25:
+			# one nation asks at most every 60 days, and nobody asks more often than PEACE_ASK_GAP
+			if day - int(_offer_cooldown.get(k, -999)) <= 60 or day - _last_player_offer <= PEACE_ASK_GAP:
 				continue
 			var terms := peace_terms(k, player)
 			var wins := false
