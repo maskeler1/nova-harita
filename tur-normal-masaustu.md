@@ -1,0 +1,314 @@
+# tur-normal-masaustu
+
+- Aramadan seçtim mi: true (seçili: 15)
+- Gün 0 (1 Ocak 2027): Türkiye ile Normal zorlukta başladım. 2,2 Mn asker, kasa ₺338 Mr.
+- Gün 0 (1 Ocak 2027): Beklemediğim bir pencere: Nasıl oynanır
+- Gün 1 (2 Ocak 2027): İsrail'e ittifak önerdim: kabul etti
+- Gün 2 (3 Ocak 2027): Romanya'ya saldırdım (kazanma şansı %97).
+- Gün 2 (3 Ocak 2027): Beklemediğim bir pencere: Cephe açıldı
+- Gün 2 (3 Ocak 2027): Kıbrıs'a saldırdım (kazanma şansı %97).
+- Gün 10 (11 Ocak 2027): Kıbrıs benim oldu.
+- Gün 10 (11 Ocak 2027): Beklemediğim bir pencere: İlk toprağın
+- Gün 10 (11 Ocak 2027): Bulgaristan'a saldırdım (kazanma şansı %97).
+- Gün 25 (26 Ocak 2027): Romanya benim oldu.
+- Gün 25 (26 Ocak 2027): Bulgaristan benim oldu.
+- Gün 25 (26 Ocak 2027): Geliştir'de huzuru kendiliğinden sağlamayı açtım.
+- Gün 25 (26 Ocak 2027): Macaristan'a saldırdım (kazanma şansı %97).
+- Gün 28 (29 Ocak 2027): Bosna-Hersek'e ittifak önerdim: istemedi
+- Gün 28 (29 Ocak 2027): Slovenya'ya saldırdım (kazanma şansı %97).
+- Gün 36 (6 Şubat 2027): Slovenya benim oldu.
+- Gün 37 (7 Şubat 2027): Avusturya'ya saldırdım (kazanma şansı %97).
+- Gün 38 (8 Şubat 2027): Macaristan benim oldu.
+- Gün 38 (8 Şubat 2027): Macaristan ayaklandı ve benden koptu.
+- Gün 40 (10 Şubat 2027): İtalya'ya saldırdım (kazanma şansı %97).
+- Gün 51 (21 Şubat 2027): Avusturya benim oldu.
+- Gün 52 (22 Şubat 2027): İsviçre'ye saldırdım (kazanma şansı %97).
+- Gün 61 (3 Mart 2027): İsviçre benim oldu.
+- Gün 61 (3 Mart 2027): Çekya'ya saldırdım (kazanma şansı %97).
+- Gün 74 (16 Mart 2027): Çekya benim oldu.
+- Gün 76 (18 Mart 2027): Almanya'ya saldırdım (kazanma şansı %97).
+- Gün 81 (23 Mart 2027): İtalya benim oldu.
+- Gün 82 (24 Mart 2027): Slovakya'ya saldırdım (kazanma şansı %97).
+- Gün 91 (2 Nisan 2027): DURUM: 9 toprak, dünya %6, asker 6,6 Mn / 10,4 Mn, kasa ₺1,26 Tn, net ₺22,4 Mr/gün, savaşlar: ["İtalya", "Almanya", "Polonya"], müttefik 1
+- Gün 92 (3 Nisan 2027): Slovakya benim oldu.
+- Gün 94 (5 Nisan 2027): Fransa'ya saldırdım (kazanma şansı %97).
+- Gün 112 (23 Nisan 2027): Suriye'ye ittifak önerdim: istemedi
+- Gün 114 (25 Nisan 2027): Fransa ile barışı kabul ettim.
+- Gün 114 (25 Nisan 2027): Saldırım Fransa cephesinde bitti, alamadım.
+- Gün 114 (25 Nisan 2027): Fransa benim oldu.
+- Gün 114 (25 Nisan 2027): Hollanda'ya saldırdım (kazanma şansı %97).
+- Gün 121 (2 Mayıs 2027): Almanya benim oldu.
+- Gün 123 (4 Mayıs 2027): Hollanda benim oldu.
+- Gün 123 (4 Mayıs 2027): Belçika'ya saldırdım (kazanma şansı %97).
+- Gün 125 (6 Mayıs 2027): Beklemediğim bir pencere: Büyük bir turnuva için teklif geldi
+- Gün 125 (6 Mayıs 2027): Danimarka'ya saldırdım (kazanma şansı %97).
+- Gün 131 (12 Mayıs 2027): Belçika benim oldu.
+- Gün 131 (12 Mayıs 2027): Birleşik Krallık'a saldırdım (kazanma şansı %97).
+- Gün 135 (16 Mayıs 2027): Danimarka benim oldu.
+- Gün 137 (18 Mayıs 2027): Paralı asker tuttum (2,6 Mn).
+- Gün 137 (18 Mayıs 2027): İspanya'ya saldırdım (kazanma şansı %97).
+- Gün 140 (21 Mayıs 2027): Ermenistan'a ittifak önerdim: istemedi
+- Gün 160 (10 Haziran 2027): Birleşik Krallık benim oldu.
+- Gün 161 (11 Haziran 2027): İrlanda'ya saldırdım (kazanma şansı %97).
+- Gün 164 (14 Haziran 2027): Beklemediğim bir pencere: İşçiler greve çıktı
+- Gün 170 (20 Haziran 2027): İrlanda ile barışı kabul ettim.
+- Gün 170 (20 Haziran 2027): Saldırım İrlanda cephesinde bitti, alamadım.
+- Gün 170 (20 Haziran 2027): İrlanda benim oldu.
+- Gün 170 (20 Haziran 2027): Macaristan'a saldırdım (kazanma şansı %97).
+- Gün 171 (21 Haziran 2027): İspanya benim oldu.
+- Gün 173 (23 Haziran 2027): Portekiz'e saldırdım (kazanma şansı %97).
+- Gün 182 (2 Temmuz 2027): DURUM: 18 toprak, dünya %21, asker 14,1 Mn / 14,2 Mn, kasa ₺3,85 Tn, net ₺129 Mr/gün, savaşlar: ["Polonya", "İspanya", "Macaristan", "Portekiz"], müttefik 1
+- Gün 183 (3 Temmuz 2027): Macaristan benim oldu.
+- Gün 185 (5 Temmuz 2027): Polonya'ya saldırdım (kazanma şansı %97).
+- Gün 186 (6 Temmuz 2027): Portekiz benim oldu.
+- Gün 188 (8 Temmuz 2027): Yunanistan'a saldırdım (kazanma şansı %97).
+- Gün 192 (12 Temmuz 2027): Beklemediğim bir pencere: Fas ticaret anlaşması öneriyor
+- Gün 204 (24 Temmuz 2027): Yunanistan benim oldu.
+- Gün 204 (24 Temmuz 2027): Norveç'e saldırdım (kazanma şansı %97).
+- Gün 211 (31 Temmuz 2027): Polonya benim oldu.
+- Gün 213 (2 Ağustos 2027): Hırvatistan'a saldırdım (kazanma şansı %97).
+- Gün 224 (13 Ağustos 2027): Hırvatistan benim oldu.
+- Gün 225 (14 Ağustos 2027): Litvanya'ya saldırdım (kazanma şansı %97).
+- Gün 227 (16 Ağustos 2027): Norveç benim oldu.
+- Gün 228 (17 Ağustos 2027): İsveç'e saldırdım (kazanma şansı %97).
+- Gün 236 (25 Ağustos 2027): Litvanya benim oldu.
+- Gün 237 (26 Ağustos 2027): Sırbistan'a saldırdım (kazanma şansı %97).
+- Gün 240 (29 Ağustos 2027): Paralı asker tuttum (3,2 Mn).
+- Gün 249 (7 Eylül 2027): Sırbistan benim oldu.
+- Gün 249 (7 Eylül 2027): Estonya'ya saldırdım (kazanma şansı %97).
+- Gün 252 (10 Eylül 2027): Moritanya'ya ittifak önerdim: kabul etti
+- Gün 257 (15 Eylül 2027): İsveç benim oldu.
+- Gün 257 (15 Eylül 2027): Rusya ile barışı kabul ettim.
+- Gün 257 (15 Eylül 2027): Saldırım Estonya cephesinde bitti, alamadım.
+- Gün 257 (15 Eylül 2027): Estonya benim oldu.
+- Gün 257 (15 Eylül 2027): Azerbaycan'a saldırdım (kazanma şansı %97).
+- Gün 260 (18 Eylül 2027): Beklemediğim bir pencere: Yeni bir maden bulundu
+- Gün 260 (18 Eylül 2027): Arnavutluk'a saldırdım (kazanma şansı %97).
+- Gün 268 (26 Eylül 2027): Arnavutluk benim oldu.
+- Gün 269 (27 Eylül 2027): Azerbaycan benim oldu.
+- Gün 269 (27 Eylül 2027): Ermenistan'a saldırdım (kazanma şansı %97).
+- Gün 272 (30 Eylül 2027): DURUM: 30 toprak, dünya %25, asker 16,1 Mn / 16,1 Mn, kasa ₺9,86 Tn, net ₺222 Mr/gün, savaşlar: ["Polonya", "Ukrayna", "Sırbistan", "Ermenistan"], müttefik 2
+- Gün 272 (30 Eylül 2027): Letonya'ya saldırdım (kazanma şansı %97).
+- Gün 277 (5 Ekim 2027): Ermenistan benim oldu.
+- Gün 278 (6 Ekim 2027): Lübnan'a saldırdım (kazanma şansı %97).
+- Gün 283 (11 Ekim 2027): Letonya benim oldu.
+- Gün 284 (12 Ekim 2027): Bosna-Hersek'e saldırdım (kazanma şansı %97).
+- Gün 286 (14 Ekim 2027): Lübnan benim oldu.
+- Gün 287 (15 Ekim 2027): Suudi Arabistan'a saldırdım (kazanma şansı %97).
+- Gün 293 (21 Ekim 2027): Bosna-Hersek benim oldu.
+- Gün 293 (21 Ekim 2027): Ürdün'e saldırdım (kazanma şansı %97).
+- Gün 306 (3 Kasım 2027): Ürdün benim oldu.
+- Gün 308 (5 Kasım 2027): İzlanda'ya ittifak önerdim: kabul etti
+- Gün 308 (5 Kasım 2027): K. Makedonya'ya saldırdım (kazanma şansı %97).
+- Gün 316 (13 Kasım 2027): K. Makedonya benim oldu.
+- Gün 317 (14 Kasım 2027): Moldova'ya saldırdım (kazanma şansı %97).
+- Gün 319 (16 Kasım 2027): Ukrayna ile barışı kabul ettim.
+- Gün 319 (16 Kasım 2027): Saldırım Moldova cephesinde bitti, alamadım.
+- Gün 319 (16 Kasım 2027): Belarus'a saldırdım (kazanma şansı %97).
+- Gün 331 (28 Kasım 2027): Paralı asker tuttum (3,9 Mn).
+- Gün 338 (5 Aralık 2027): Belarus benim oldu.
+- Gün 340 (7 Aralık 2027): Irak'a saldırdım (kazanma şansı %97).
+- Gün 341 (8 Aralık 2027): Suudi Arabistan benim oldu.
+- Gün 343 (10 Aralık 2027): BAE'ye saldırdım (kazanma şansı %97).
+- Gün 355 (22 Aralık 2027): BAE benim oldu.
+- Gün 355 (22 Aralık 2027): Kuveyt'e saldırdım (kazanma şansı %97).
+- Gün 361 (28 Aralık 2027): DURUM: 39 toprak, dünya %27, asker 20,8 Mn / 21,2 Mn, kasa ₺11,4 Tn, net ₺173 Mr/gün, savaşlar: ["Suriye", "Irak", "Cezayir", "İran", "Mısır"], müttefik 3
+- Gün 364 (31 Aralık 2027): Kuveyt benim oldu.
+- Gün 364 (31 Aralık 2027): Beklemediğim bir pencere: Gönüllüler orduya yazılmak istiyor
+- Gün 364 (31 Aralık 2027): Umman'a saldırdım (kazanma şansı %97).
+- Gün 365 (1 Ocak 2028): Beklemediğim bir pencere: 2027 yılı bitti
+- Gün 370 (6 Ocak 2028): Irak benim oldu.
+- Gün 371 (7 Ocak 2028): Fas'a saldırdım (kazanma şansı %97).
+- Gün 377 (13 Ocak 2028): Umman ile barışı kabul ettim.
+- Gün 377 (13 Ocak 2028): Saldırım Umman cephesinde bitti, alamadım.
+- Gün 377 (13 Ocak 2028): Umman benim oldu.
+- Gün 377 (13 Ocak 2028): Tunus'a saldırdım (kazanma şansı %97).
+- Gün 389 (25 Ocak 2028): Kuveyt ayaklandı ve benden koptu.
+- Gün 394 (30 Ocak 2028): Tunus benim oldu.
+- Gün 395 (31 Ocak 2028): Pakistan'a saldırdım (kazanma şansı %97).
+- Gün 400 (5 Şubat 2028): Fas benim oldu.
+- Gün 401 (6 Şubat 2028): Kolombiya'ya saldırdım (kazanma şansı %97).
+- Gün 418 (23 Şubat 2028): Pakistan ile barışı kabul ettim.
+- Gün 418 (23 Şubat 2028): Saldırım Pakistan cephesinde bitti, alamadım.
+- Gün 418 (23 Şubat 2028): Pakistan benim oldu.
+- Gün 418 (23 Şubat 2028): Mısır'a saldırdım (kazanma şansı %97).
+- Gün 424 (29 Şubat 2028): Paralı asker tuttum (4,3 Mn).
+- Gün 451 (27 Mart 2028): DURUM: 44 toprak, dünya %28, asker 21,6 Mn / 21,6 Mn, kasa ₺8,07 Tn, net ₺300 Mr/gün, savaşlar: ["İran", "Mısır", "Eritre", "Kolombiya"], müttefik 3
+- Gün 452 (28 Mart 2028): Kolombiya benim oldu.
+- Gün 454 (30 Mart 2028): Panama'ya saldırdım (kazanma şansı %97).
+- Gün 464 (9 Nisan 2028): Mısır ile barışı kabul ettim.
+- Gün 464 (9 Nisan 2028): Saldırım Mısır cephesinde bitti, alamadım.
+- Gün 464 (9 Nisan 2028): Mısır benim oldu.
+- Gün 464 (9 Nisan 2028): Finlandiya'ya saldırdım (kazanma şansı %97).
+- Gün 466 (11 Nisan 2028): Panama benim oldu.
+- Gün 467 (12 Nisan 2028): Kosta Rika'ya saldırdım (kazanma şansı %97).
+- Gün 477 (22 Nisan 2028): Kosta Rika benim oldu.
+- Gün 479 (24 Nisan 2028): El Salvador'a saldırdım (kazanma şansı %97).
+- Gün 487 (2 Mayıs 2028): El Salvador benim oldu.
+- Gün 488 (3 Mayıs 2028): El Salvador ayaklandı ve benden koptu.
+- Gün 488 (3 Mayıs 2028): Brezilya'ya saldırdım (kazanma şansı %97).
+- Gün 490 (5 Mayıs 2028): Finlandiya benim oldu.
+- Gün 491 (6 Mayıs 2028): Gürcistan'a saldırdım (kazanma şansı %97).
+- Gün 499 (14 Mayıs 2028): Hindistan bana saldırdı (Pakistan).
+- Gün 503 (18 Mayıs 2028): Gürcistan benim oldu.
+- Gün 503 (18 Mayıs 2028): Moldova'ya saldırdım (kazanma şansı %97).
+- Gün 506 (21 Mayıs 2028): Brezilya ile barışı kabul ettim.
+- Gün 506 (21 Mayıs 2028): Saldırım Brezilya cephesinde bitti, alamadım.
+- Gün 506 (21 Mayıs 2028): Beklemediğim bir pencere: Büyük bir deprem oldu
+- Gün 506 (21 Mayıs 2028): Ekvador'a saldırdım (kazanma şansı %97).
+- Gün 511 (26 Mayıs 2028): Moldova benim oldu.
+- Gün 512 (27 Mayıs 2028): Kuveyt'e saldırdım (kazanma şansı %97).
+- Gün 515 (30 Mayıs 2028): Paralı asker tuttum (4,3 Mn).
+- Gün 520 (4 Haziran 2028): Kuveyt benim oldu.
+- Gün 521 (5 Haziran 2028): Honduras'a saldırdım (kazanma şansı %97).
+- Gün 527 (11 Haziran 2028): Pakistan savunmasına asker gönderdim.
+- Gün 528 (12 Haziran 2028): Ekvador benim oldu.
+- Gün 530 (14 Haziran 2028): Karadağ'a saldırdım (kazanma şansı %97).
+- Gün 533 (17 Haziran 2028): Beklemediğim bir pencere: Bankalarda kriz var
+- Gün 535 (19 Haziran 2028): Honduras benim oldu.
+- Gün 536 (20 Haziran 2028): Guatemala'ya saldırdım (kazanma şansı %97).
+- Gün 538 (22 Haziran 2028): Karadağ benim oldu.
+- Gün 539 (23 Haziran 2028): Meksika'ya saldırdım (kazanma şansı %78).
+- Gün 542 (26 Haziran 2028): DURUM: 55 toprak, dünya %27, asker 21,6 Mn / 21,6 Mn, kasa ₺33 Tn, net ₺279 Mr/gün, savaşlar: ["Meksika", "Rusya", "Hindistan", "Ukrayna", "Madagaskar", "Guatemala"], müttefik 2
+- Gün 550 (4 Temmuz 2028): Guatemala benim oldu.
+- Gün 551 (5 Temmuz 2028): Peru'ya saldırdım (kazanma şansı %97).
+- Gün 560 (14 Temmuz 2028): Benin'e ittifak önerdim: kabul etti
+- Gün 568 (22 Temmuz 2028): Peru ile barışı kabul ettim.
+- Gün 568 (22 Temmuz 2028): Saldırım Peru cephesinde bitti, alamadım.
+- Gün 568 (22 Temmuz 2028): Peru benim oldu.
+- Gün 568 (22 Temmuz 2028): Şili'ye saldırdım (kazanma şansı %97).
+- Gün 606 (29 Ağustos 2028): Şili benim oldu.
+- Gün 607 (30 Ağustos 2028): Paralı asker tuttum (4,7 Mn).
+- Gün 607 (30 Ağustos 2028): Arjantin'e saldırdım (kazanma şansı %97).
+- Gün 623 (15 Eylül 2028): Meksika ile barışı kabul ettim.
+- Gün 623 (15 Eylül 2028): Saldırım Meksika cephesinde bitti, alamadım.
+- Gün 623 (15 Eylül 2028): Meksika benim oldu.
+- Gün 623 (15 Eylül 2028): El Salvador'a saldırdım (kazanma şansı %97).
+- Gün 631 (23 Eylül 2028): El Salvador benim oldu.
+- Gün 632 (24 Eylül 2028): DURUM: 60 toprak, dünya %30, asker 24,7 Mn / 24,7 Mn, kasa ₺22,9 Tn, net ₺326 Mr/gün, savaşlar: ["Hindistan", "Arjantin"], müttefik 3
+- Gün 632 (24 Eylül 2028): Küba'ya saldırdım (kazanma şansı %97).
+- Gün 646 (8 Ekim 2028): Küba benim oldu.
+- Gün 647 (9 Ekim 2028): Dominik C.'e saldırdım (kazanma şansı %97).
+- Gün 656 (18 Ekim 2028): Arjantin benim oldu.
+- Gün 656 (18 Ekim 2028): Haiti'ye saldırdım (kazanma şansı %97).
+- Gün 658 (20 Ekim 2028): Dominik C. benim oldu.
+- Gün 659 (21 Ekim 2028): Jamaika'ya saldırdım (kazanma şansı %97).
+- Gün 664 (26 Ekim 2028): Haiti benim oldu.
+- Gün 665 (27 Ekim 2028): Bahamalar'a saldırdım (kazanma şansı %97).
+- Gün 667 (29 Ekim 2028): Jamaika benim oldu.
+- Gün 668 (30 Ekim 2028): Cezayir'e saldırdım (kazanma şansı %97).
+- Gün 672 (3 Kasım 2028): ABD ile barışı kabul ettim.
+- Gün 672 (3 Kasım 2028): Saldırım Bahamalar cephesinde bitti, alamadım.
+- Gün 672 (3 Kasım 2028): Bahamalar benim oldu.
+- Gün 672 (3 Kasım 2028): İran'a saldırdım (kazanma şansı %97).
+- Gün 699 (30 Kasım 2028): Paralı asker tuttum (5,1 Mn).
+- Gün 715 (16 Aralık 2028): İran ile barışı kabul ettim.
+- Gün 715 (16 Aralık 2028): Saldırım İran cephesinde bitti, alamadım.
+- Gün 715 (16 Aralık 2028): İran benim oldu.
+- Gün 715 (16 Aralık 2028): Brezilya'ya saldırdım (kazanma şansı %94).
+- Gün 717 (18 Aralık 2028): Cezayir benim oldu.
+- Gün 718 (19 Aralık 2028): Uruguay'a saldırdım (kazanma şansı %97).
+- Gün 721 (22 Aralık 2028): DURUM: 68 toprak, dünya %31, asker 25,8 Mn / 25,9 Mn, kasa ₺31,8 Tn, net ₺339 Mr/gün, savaşlar: ["Cezayir", "Brezilya"], müttefik 3
+- Gün 724 (25 Aralık 2028): Beklemediğim bir pencere: İşçiler greve çıktı
+- Gün 730 (31 Aralık 2028): Beklemediğim bir pencere: 2028 yılı bitti
+- Gün 737 (7 Ocak 2029): Uruguay benim oldu.
+- Gün 739 (9 Ocak 2029): Paraguay'a saldırdım (kazanma şansı %97).
+- Gün 758 (28 Ocak 2029): Brezilya ile barışı kabul ettim.
+- Gün 758 (28 Ocak 2029): Saldırım Brezilya cephesinde bitti, alamadım.
+- Gün 758 (28 Ocak 2029): Saldırım Paraguay cephesinde bitti, alamadım.
+- Gün 758 (28 Ocak 2029): Brezilya benim oldu.
+- Gün 758 (28 Ocak 2029): Paraguay benim oldu.
+- Gün 758 (28 Ocak 2029): Venezuela'ya saldırdım (kazanma şansı %97).
+- Gün 761 (31 Ocak 2029): Bolivya'ya saldırdım (kazanma şansı %97).
+- Gün 791 (2 Mart 2029): Paralı asker tuttum (5,2 Mn).
+- Gün 798 (9 Mart 2029): Venezuela benim oldu.
+- Gün 800 (11 Mart 2029): Ukrayna'ya saldırdım (kazanma şansı %97).
+- Gün 801 (12 Mart 2029): Beklemediğim bir pencere: Büyük bir turnuva için teklif geldi
+- Gün 804 (15 Mart 2029): Bolivya benim oldu.
+- Gün 804 (15 Mart 2029): Nikaragua'ya saldırdım (kazanma şansı %97).
+- Gün 810 (21 Mart 2029): DURUM: 73 toprak, dünya %33, asker 26,1 Mn / 26,1 Mn, kasa ₺20,7 Tn, net ₺389 Mr/gün, savaşlar: ["Venezuela", "Ukrayna", "Rusya", "Meksika"], müttefik 2
+- Gün 811 (22 Mart 2029): Ukrayna toprak ya da para istiyor, reddettim.
+- Gün 819 (30 Mart 2029): Nikaragua benim oldu.
+- Gün 820 (31 Mart 2029): Belize'ye saldırdım (kazanma şansı %97).
+- Gün 828 (8 Nisan 2029): Belize benim oldu.
+- Gün 829 (9 Nisan 2029): Nikaragua ayaklandı ve benden koptu.
+- Gün 829 (9 Nisan 2029): Sudan'a saldırdım (kazanma şansı %97).
+- Gün 837 (17 Nisan 2029): Ukrayna benim oldu.
+- Gün 838 (18 Nisan 2029): Libya'ya saldırdım (kazanma şansı %97).
+- Gün 861 (11 Mayıs 2029): Sudan ile barışı kabul ettim.
+- Gün 861 (11 Mayıs 2029): Saldırım Sudan cephesinde bitti, alamadım.
+- Gün 861 (11 Mayıs 2029): Sudan benim oldu.
+- Gün 861 (11 Mayıs 2029): Etiyopya'ya saldırdım (kazanma şansı %97).
+- Gün 862 (12 Mayıs 2029): Beklemediğim bir pencere: Yeni bir maden bulundu
+- Gün 868 (18 Mayıs 2029): Çad'a ittifak önerdim: kabul etti
+- Gün 882 (1 Haziran 2029): Libya benim oldu.
+- Gün 883 (2 Haziran 2029): Paralı asker tuttum (5,6 Mn).
+- Gün 883 (2 Haziran 2029): Yemen'e saldırdım (kazanma şansı %97).
+- Gün 901 (20 Haziran 2029): DURUM: 77 toprak, dünya %34, asker 27,9 Mn / 27,9 Mn, kasa ₺54,2 Tn, net ₺445 Mr/gün, savaşlar: ["Madagaskar", "Etiyopya", "Yemen"], müttefik 3
+- Gün 909 (28 Haziran 2029): Etiyopya ile barışı kabul ettim.
+- Gün 909 (28 Haziran 2029): Saldırım Etiyopya cephesinde bitti, alamadım.
+- Gün 909 (28 Haziran 2029): Etiyopya benim oldu.
+- Gün 909 (28 Haziran 2029): Kenya'ya saldırdım (kazanma şansı %97).
+- Gün 913 (2 Temmuz 2029): Yemen benim oldu.
+- Gün 915 (4 Temmuz 2029): Suriye'ye saldırdım (kazanma şansı %97).
+- Gün 933 (22 Temmuz 2029): Suriye benim oldu.
+- Gün 933 (22 Temmuz 2029): Afganistan'a saldırdım (kazanma şansı %97).
+- Gün 943 (1 Ağustos 2029): Kenya benim oldu.
+- Gün 945 (3 Ağustos 2029): Uganda'ya saldırdım (kazanma şansı %97).
+- Gün 966 (24 Ağustos 2029): Afganistan benim oldu.
+- Gün 966 (24 Ağustos 2029): Özbekistan'a saldırdım (kazanma şansı %97).
+- Gün 967 (25 Ağustos 2029): Uganda benim oldu.
+- Gün 969 (27 Ağustos 2029): Ruanda'ya saldırdım (kazanma şansı %97).
+- Gün 971 (29 Ağustos 2029): Ruanda toprak ya da para istiyor, reddettim.
+- Gün 974 (1 Eylül 2029): Paralı asker tuttum (5,7 Mn).
+- Gün 977 (4 Eylül 2029): Ruanda benim oldu.
+- Gün 977 (4 Eylül 2029): Nikaragua'ya saldırdım (kazanma şansı %97).
+- Gün 992 (19 Eylül 2029): Nikaragua benim oldu.
+- Gün 992 (19 Eylül 2029): DURUM: 85 toprak, dünya %35, asker 28,6 Mn / 28,6 Mn, kasa ₺91 Tn, net ₺464 Mr/gün, savaşlar: ["Özbekistan"], müttefik 3
+- Gün 992 (19 Eylül 2029): Guyana'ya saldırdım (kazanma şansı %97).
+- Gün 995 (22 Eylül 2029): Özbekistan benim oldu.
+- Gün 995 (22 Eylül 2029): Burundi'ye saldırdım (kazanma şansı %97).
+- Gün 1002 (29 Eylül 2029): Beklemediğim bir pencere: Gönüllüler orduya yazılmak istiyor
+- Gün 1003 (30 Eylül 2029): Burundi benim oldu.
+- Gün 1003 (30 Eylül 2029): Burundi ayaklandı ve benden koptu.
+- Gün 1005 (2 Ekim 2029): Tanzanya'ya saldırdım (kazanma şansı %97).
+- Gün 1011 (8 Ekim 2029): Guyana benim oldu.
+- Gün 1011 (8 Ekim 2029): Kongo DC'a saldırdım (kazanma şansı %97).
+- Gün 1039 (5 Kasım 2029): Hindistan bana saldırdı (Pakistan).
+- Gün 1042 (8 Kasım 2029): Beklemediğim bir pencere: Büyük bir deprem oldu
+- Gün 1047 (13 Kasım 2029): Tanzanya benim oldu.
+- Gün 1048 (14 Kasım 2029): Kazakistan'a saldırdım (kazanma şansı %97).
+- Gün 1051 (17 Kasım 2029): Kongo DC ile barışı kabul ettim.
+- Gün 1051 (17 Kasım 2029): Saldırım Kongo DC cephesinde bitti, alamadım.
+- Gün 1051 (17 Kasım 2029): Kongo DC benim oldu.
+- Gün 1051 (17 Kasım 2029): Malavi'ye saldırdım (kazanma şansı %97).
+- Gün 1065 (1 Aralık 2029): Malavi benim oldu.
+- Gün 1066 (2 Aralık 2029): Paralı asker tuttum (6,2 Mn).
+- Gün 1066 (2 Aralık 2029): Pakistan savunmasına asker gönderdim.
+- Gün 1066 (2 Aralık 2029): Kamerun'a saldırdım (kazanma şansı %97).
+- Gün 1081 (17 Aralık 2029): DURUM: 90 toprak, dünya %35, asker 37,3 Mn / 37,4 Mn, kasa ₺44,2 Tn, net ₺436 Mr/gün, savaşlar: ["Brezilya", "Tanzanya", "Hindistan", "Çin", "Kamerun"], müttefik 3
+- Gün 1095 (31 Aralık 2029): DURUM: 90 toprak, dünya %35, asker 37,4 Mn / 37,6 Mn, kasa ₺50,3 Tn, net ₺443 Mr/gün, savaşlar: ["Brezilya", "Tanzanya", "Hindistan", "Çin", "Kamerun"], müttefik 3
+
+## Sayılar
+{
+  "ally_asks": 8,
+  "ally_offers": 0,
+  "ally_taken": 0,
+  "attacked": 2,
+  "attacks": 98,
+  "attacks_won": 79,
+  "calms": 84,
+  "click_fallbacks": 2,
+  "lost": 0,
+  "mercs": 11,
+  "modals": 35,
+  "peace_offers": 18,
+  "peace_taken": 16,
+  "quiet_max": 43,
+  "recruits": 9,
+  "revolts_lost": 5,
+  "toasts": 0,
+  "took": 94,
+  "upgrades": 11,
+  "won_day": -1
+}

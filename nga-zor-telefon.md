@@ -1,0 +1,335 @@
+# nga-zor-telefon
+
+- Aramadan seçtim mi: true (seçili: 47)
+- Gün 0 (1 Ocak 2027): Nijerya ile Zor zorlukta başladım. 135 B asker, kasa ₦1,67 Tn.
+- Gün 0 (1 Ocak 2027): Beklemediğim bir pencere: Nasıl oynanır
+- Gün 1 (2 Ocak 2027): Çad'a ittifak önerdim: kabul etti
+- Gün 2 (3 Ocak 2027): Ekvator Ginesi'ye saldırdım (kazanma şansı %97).
+- Gün 13 (14 Ocak 2027): Ekvator Ginesi benim oldu.
+- Gün 13 (14 Ocak 2027): Beklemediğim bir pencere: İlk toprağın
+- Gün 13 (14 Ocak 2027): Gana'ya saldırdım (kazanma şansı %89).
+- Gün 16 (17 Ocak 2027): Gabon'a saldırdım (kazanma şansı %97).
+- Gün 28 (29 Ocak 2027): Nijer'e ittifak önerdim: kabul etti
+- Gün 31 (1 Şubat 2027): Gabon ile barışı kabul ettim.
+- Gün 31 (1 Şubat 2027): Saldırım Gabon cephesinde bitti, alamadım.
+- Gün 31 (1 Şubat 2027): Gabon benim oldu.
+- Gün 31 (1 Şubat 2027): Geliştir'de huzuru kendiliğinden sağlamayı açtım.
+- Gün 34 (4 Şubat 2027): Togo'ya saldırdım (kazanma şansı %55).
+- Gün 67 (9 Mart 2027): Togo benim oldu.
+- Gün 67 (9 Mart 2027): Burkina Faso'ya saldırdım (kazanma şansı %97).
+- Gün 79 (21 Mart 2027): Kongo DC bana saldırdı (Gabon).
+- Gün 91 (2 Nisan 2027): DURUM: 4 toprak, dünya %0, asker 495 B / 1,6 Mn, kasa ₦1,79 Tn, net ₦31,1 Mr/gün, savaşlar: ["Gana", "Burkina Faso", "Kongo DC"], müttefik 2
+- Gün 97 (8 Nisan 2027): Saldırım Gana cephesinde bitti, alamadım.
+- Gün 97 (8 Nisan 2027): Gabon savunmasına asker gönderdim.
+- Gün 101 (12 Nisan 2027): Burkina Faso benim oldu.
+- Gün 103 (14 Nisan 2027): Kongo'ya saldırdım (kazanma şansı %93).
+- Gün 112 (23 Nisan 2027): Mali'ye ittifak önerdim: kabul etti
+- Gün 115 (26 Nisan 2027): Benin'e saldırdım (kazanma şansı %66).
+- Gün 119 (30 Nisan 2027): Fildişi Sahili bana saldırdı (Burkina Faso).
+- Gün 145 (26 Mayıs 2027): Kongo benim oldu.
+- Gün 145 (26 Mayıs 2027): Fildişi Sahili'ye saldırdım (kazanma şansı %92).
+- Gün 148 (29 Mayıs 2027): Benin ile barışı kabul ettim.
+- Gün 148 (29 Mayıs 2027): Saldırım Benin cephesinde bitti, alamadım.
+- Gün 148 (29 Mayıs 2027): Benin benim oldu.
+- Gün 148 (29 Mayıs 2027): Orta Afrika'ya saldırdım (kazanma şansı %97).
+- Gün 151 (1 Haziran 2027): Kongo DC bana saldırdı (Kongo).
+- Gün 169 (19 Haziran 2027): Kongo savunmasına asker gönderdim.
+- Gün 172 (22 Haziran 2027): Kongo savunmasına asker gönderdim.
+- Gün 176 (26 Haziran 2027): Kamerun bana saldırdı (Gabon).
+- Gün 181 (1 Temmuz 2027): DURUM: 7 toprak, dünya %0, asker 894 B / 1,8 Mn, kasa ₦2,24 Tn, net ₦31,6 Mr/gün, savaşlar: ["Gana", "Kongo DC", "Fildişi Sahili", "Orta Afrika", "Kamerun"], müttefik 3
+- Gün 185 (5 Temmuz 2027): Orta Afrika benim oldu.
+- Gün 190 (10 Temmuz 2027): Beklemediğim bir pencere: Büyük bir turnuva için teklif geldi
+- Gün 191 (11 Temmuz 2027): Fildişi Sahili ile barışı kabul ettim.
+- Gün 191 (11 Temmuz 2027): Saldırım Fildişi Sahili cephesinde bitti, alamadım.
+- Gün 191 (11 Temmuz 2027): Fildişi Sahili benim oldu.
+- Gün 191 (11 Temmuz 2027): Sierra Leone'ye saldırdım (kazanma şansı %97).
+- Gün 194 (14 Temmuz 2027): Liberya'ya saldırdım (kazanma şansı %97).
+- Gün 199 (19 Temmuz 2027): Angola bana saldırdı (Kongo).
+- Gün 206 (26 Temmuz 2027): Sierra Leone benim oldu.
+- Gün 206 (26 Temmuz 2027): Gine-Bissau'ya saldırdım (kazanma şansı %97).
+- Gün 215 (4 Ağustos 2027): Liberya benim oldu.
+- Gün 215 (4 Ağustos 2027): Gine-Bissau benim oldu.
+- Gün 215 (4 Ağustos 2027): Senegal'a saldırdım (kazanma şansı %97).
+- Gün 217 (6 Ağustos 2027): Beklemediğim bir pencere: Yeni bir maden bulundu
+- Gün 217 (6 Ağustos 2027): Gambiya'ya saldırdım (kazanma şansı %97).
+- Gün 220 (9 Ağustos 2027): Kongo savunmasına asker gönderdim.
+- Gün 223 (12 Ağustos 2027): Kongo savunmasına asker gönderdim.
+- Gün 226 (15 Ağustos 2027): Gambiya benim oldu.
+- Gün 226 (15 Ağustos 2027): Moritanya'ya saldırdım (kazanma şansı %97).
+- Gün 244 (2 Eylül 2027): Senegal benim oldu.
+- Gün 244 (2 Eylül 2027): Gine'ye saldırdım (kazanma şansı %96).
+- Gün 261 (19 Eylül 2027): Gine ile barışı kabul ettim.
+- Gün 261 (19 Eylül 2027): Saldırım Gine cephesinde bitti, alamadım.
+- Gün 261 (19 Eylül 2027): Gine benim oldu.
+- Gün 261 (19 Eylül 2027): Kamerun'a saldırdım (kazanma şansı %93).
+- Gün 270 (28 Eylül 2027): DURUM: 15 toprak, dünya %1, asker 1,3 Mn / 2,1 Mn, kasa ₦4,06 Tn, net ₦50,5 Mr/gün, savaşlar: ["Kongo DC", "Kamerun", "Angola", "Moritanya"], müttefik 3
+- Gün 271 (29 Eylül 2027): Angola bana saldırdı (Kongo).
+- Gün 285 (13 Ekim 2027): Moritanya benim oldu.
+- Gün 285 (13 Ekim 2027): Güney Sudan'a saldırdım (kazanma şansı %97).
+- Gün 300 (28 Ekim 2027): Kongo savunmasına asker gönderdim.
+- Gün 315 (12 Kasım 2027): Güney Sudan ile barışı kabul ettim.
+- Gün 315 (12 Kasım 2027): Saldırım Güney Sudan cephesinde bitti, alamadım.
+- Gün 315 (12 Kasım 2027): Güney Sudan benim oldu.
+- Gün 315 (12 Kasım 2027): Batı Sahra'ya saldırdım (kazanma şansı %97).
+- Gün 320 (17 Kasım 2027): Kamerun benim oldu.
+- Gün 333 (30 Kasım 2027): Etiyopya bana saldırdı (Güney Sudan).
+- Gün 344 (11 Aralık 2027): Batı Sahra benim oldu.
+- Gün 345 (12 Aralık 2027): Etiyopya'ya saldırdım (kazanma şansı %2).
+- Gün 349 (16 Aralık 2027): İspanya bana saldırdı (Moritanya).
+- Gün 357 (24 Aralık 2027): Güney Sudan savunmasına asker gönderdim.
+- Gün 360 (27 Aralık 2027): Cezayir bana saldırdı (Batı Sahra).
+- Gün 360 (27 Aralık 2027): DURUM: 19 toprak, dünya %1, asker 1,8 Mn / 2,2 Mn, kasa ₦3,92 Tn, net ₦51,2 Mr/gün, savaşlar: ["Angola", "Cezayir", "Etiyopya", "İspanya"], müttefik 3
+- Gün 360 (27 Aralık 2027): Güney Sudan savunmasına asker gönderdim.
+- Gün 365 (1 Ocak 2028): Beklemediğim bir pencere: 2027 yılı bitti
+- Gün 367 (3 Ocak 2028): Angola bana saldırdı (Kongo).
+- Gün 371 (7 Ocak 2028): Batı Sahra savunmasına asker gönderdim.
+- Gün 374 (10 Ocak 2028): Moritanya savunmasına asker gönderdim.
+- Gün 374 (10 Ocak 2028): Batı Sahra savunmasına asker gönderdim.
+- Gün 377 (13 Ocak 2028): Moritanya savunmasına asker gönderdim.
+- Gün 377 (13 Ocak 2028): Batı Sahra savunmasına asker gönderdim.
+- Gün 378 (14 Ocak 2028): Gana bana saldırdı (Fildişi Sahili).
+- Gün 380 (16 Ocak 2028): Moritanya savunmasına asker gönderdim.
+- Gün 380 (16 Ocak 2028): Batı Sahra savunmasına asker gönderdim.
+- Gün 380 (16 Ocak 2028): Kongo savunmasına asker gönderdim.
+- Gün 381 (17 Ocak 2028): Sudan bana saldırdı (Orta Afrika).
+- Gün 383 (19 Ocak 2028): Moritanya savunmasına asker gönderdim.
+- Gün 383 (19 Ocak 2028): Batı Sahra savunmasına asker gönderdim.
+- Gün 383 (19 Ocak 2028): Kongo savunmasına asker gönderdim.
+- Gün 386 (22 Ocak 2028): Moritanya savunmasına asker gönderdim.
+- Gün 386 (22 Ocak 2028): Batı Sahra savunmasına asker gönderdim.
+- Gün 386 (22 Ocak 2028): Kongo savunmasına asker gönderdim.
+- Gün 389 (25 Ocak 2028): Moritanya savunmasına asker gönderdim.
+- Gün 389 (25 Ocak 2028): Batı Sahra savunmasına asker gönderdim.
+- Gün 389 (25 Ocak 2028): Kongo savunmasına asker gönderdim.
+- Gün 391 (27 Ocak 2028): Angola toprak ya da para istiyor, reddettim.
+- Gün 391 (27 Ocak 2028): Moritanya savunmasına asker gönderdim.
+- Gün 391 (27 Ocak 2028): Batı Sahra savunmasına asker gönderdim.
+- Gün 391 (27 Ocak 2028): Kongo savunmasına asker gönderdim.
+- Gün 394 (30 Ocak 2028): Moritanya savunmasına asker gönderdim.
+- Gün 394 (30 Ocak 2028): Batı Sahra savunmasına asker gönderdim.
+- Gün 394 (30 Ocak 2028): Kongo savunmasına asker gönderdim.
+- Gün 394 (30 Ocak 2028): Fildişi Sahili savunmasına asker gönderdim.
+- Gün 397 (2 Şubat 2028): Moritanya savunmasına asker gönderdim.
+- Gün 397 (2 Şubat 2028): Kongo savunmasına asker gönderdim.
+- Gün 397 (2 Şubat 2028): Fildişi Sahili savunmasına asker gönderdim.
+- Gün 400 (5 Şubat 2028): Kongo savunmasına asker gönderdim.
+- Gün 400 (5 Şubat 2028): Fildişi Sahili savunmasına asker gönderdim.
+- Gün 400 (5 Şubat 2028): Orta Afrika savunmasına asker gönderdim.
+- Gün 403 (8 Şubat 2028): Kongo savunmasına asker gönderdim.
+- Gün 403 (8 Şubat 2028): Fildişi Sahili savunmasına asker gönderdim.
+- Gün 403 (8 Şubat 2028): Orta Afrika savunmasına asker gönderdim.
+- Gün 406 (11 Şubat 2028): Kongo savunmasına asker gönderdim.
+- Gün 406 (11 Şubat 2028): Fildişi Sahili savunmasına asker gönderdim.
+- Gün 406 (11 Şubat 2028): Orta Afrika savunmasına asker gönderdim.
+- Gün 409 (14 Şubat 2028): Kongo savunmasına asker gönderdim.
+- Gün 409 (14 Şubat 2028): Fildişi Sahili savunmasına asker gönderdim.
+- Gün 409 (14 Şubat 2028): Orta Afrika savunmasına asker gönderdim.
+- Gün 412 (17 Şubat 2028): Kongo savunmasına asker gönderdim.
+- Gün 412 (17 Şubat 2028): Fildişi Sahili savunmasına asker gönderdim.
+- Gün 412 (17 Şubat 2028): Orta Afrika savunmasına asker gönderdim.
+- Gün 415 (20 Şubat 2028): Kongo savunmasına asker gönderdim.
+- Gün 415 (20 Şubat 2028): Fildişi Sahili savunmasına asker gönderdim.
+- Gün 415 (20 Şubat 2028): Orta Afrika savunmasına asker gönderdim.
+- Gün 417 (22 Şubat 2028): Etiyopya benim oldu.
+- Gün 418 (23 Şubat 2028): Kongo savunmasına asker gönderdim.
+- Gün 418 (23 Şubat 2028): Fildişi Sahili savunmasına asker gönderdim.
+- Gün 418 (23 Şubat 2028): Orta Afrika savunmasına asker gönderdim.
+- Gün 421 (26 Şubat 2028): Kongo savunmasına asker gönderdim.
+- Gün 421 (26 Şubat 2028): Fildişi Sahili savunmasına asker gönderdim.
+- Gün 421 (26 Şubat 2028): Orta Afrika savunmasına asker gönderdim.
+- Gün 424 (29 Şubat 2028): Kongo savunmasına asker gönderdim.
+- Gün 424 (29 Şubat 2028): Fildişi Sahili savunmasına asker gönderdim.
+- Gün 424 (29 Şubat 2028): Orta Afrika savunmasına asker gönderdim.
+- Gün 426 (2 Mart 2028): Suudi Arabistan bana saldırdı (Etiyopya).
+- Gün 426 (2 Mart 2028): Gana bana saldırdı (Burkina Faso).
+- Gün 427 (3 Mart 2028): Kongo savunmasına asker gönderdim.
+- Gün 427 (3 Mart 2028): Orta Afrika savunmasına asker gönderdim.
+- Gün 430 (6 Mart 2028): Orta Afrika savunmasına asker gönderdim.
+- Gün 436 (12 Mart 2028): Cibuti'ye saldırdım (kazanma şansı %2).
+- Gün 439 (15 Mart 2028): Eritre'ye saldırdım (kazanma şansı %76).
+- Gün 451 (27 Mart 2028): DURUM: 20 toprak, dünya %1, asker 2,2 Mn / 2,6 Mn, kasa ₦4,91 Tn, net ₦60,4 Mr/gün, savaşlar: ["Angola", "Cezayir", "Etiyopya", "İspanya", "Gana", "Sudan", "Suudi Arabistan"], müttefik 3
+- Gün 465 (10 Nisan 2028): Beklemediğim bir pencere: Gönüllüler orduya yazılmak istiyor
+- Gün 484 (29 Nisan 2028): Saldırım Cibuti cephesinde bitti, alamadım.
+- Gün 486 (1 Mayıs 2028): Cibuti'ye saldırdım (kazanma şansı %97).
+- Gün 493 (8 Mayıs 2028): İspanya bana saldırdı (Moritanya).
+- Gün 496 (11 Mayıs 2028): Cibuti benim oldu.
+- Gün 498 (13 Mayıs 2028): Gana'ya saldırdım (kazanma şansı %78).
+- Gün 503 (18 Mayıs 2028): Beklemediğim bir pencere: İşçiler greve çıktı
+- Gün 521 (5 Haziran 2028): Saldırım Eritre cephesinde bitti, alamadım.
+- Gün 521 (5 Haziran 2028): Yemen'e saldırdım (kazanma şansı %91).
+- Gün 529 (13 Haziran 2028): İspanya bana saldırdı (Batı Sahra).
+- Gün 539 (23 Haziran 2028): Moritanya savunmasına asker gönderdim.
+- Gün 541 (25 Haziran 2028): Gana benim oldu.
+- Gün 542 (26 Haziran 2028): DURUM: 22 toprak, dünya %1, asker 2,6 Mn / 2,7 Mn, kasa ₦6,19 Tn, net ₦60,6 Mr/gün, savaşlar: ["İspanya", "Sudan", "Suudi Arabistan", "Yemen"], müttefik 3
+- Gün 542 (26 Haziran 2028): Eritre'ye saldırdım (kazanma şansı %97).
+- Gün 549 (3 Temmuz 2028): Yemen ile barışı kabul ettim.
+- Gün 549 (3 Temmuz 2028): Saldırım Yemen cephesinde bitti, alamadım.
+- Gün 549 (3 Temmuz 2028): Yemen benim oldu.
+- Gün 549 (3 Temmuz 2028): Umman savaşmadan istedim (şans %38): vermedi
+- Gün 558 (12 Temmuz 2028): Umman'a saldırdım (kazanma şansı %97).
+- Gün 563 (17 Temmuz 2028): Eritre benim oldu.
+- Gün 591 (14 Ağustos 2028): Umman benim oldu.
+- Gün 591 (14 Ağustos 2028): BAE'ye saldırdım (kazanma şansı %97).
+- Gün 596 (19 Ağustos 2028): BAE ile barışı kabul ettim.
+- Gün 596 (19 Ağustos 2028): Saldırım BAE cephesinde bitti, alamadım.
+- Gün 596 (19 Ağustos 2028): BAE benim oldu.
+- Gün 596 (19 Ağustos 2028): Uganda'ya saldırdım (kazanma şansı %77).
+- Gün 601 (24 Ağustos 2028): İspanya bana saldırdı (Moritanya).
+- Gün 606 (29 Ağustos 2028): Suudi Arabistan bana saldırdı (Umman).
+- Gün 619 (11 Eylül 2028): Kongo DC bana saldırdı (Kamerun).
+- Gün 632 (24 Eylül 2028): DURUM: 26 toprak, dünya %1, asker 2,9 Mn / 3 Mn, kasa ₦12,2 Tn, net ₦160 Mr/gün, savaşlar: ["İspanya", "Suudi Arabistan", "Uganda", "Kongo DC"], müttefik 3
+- Gün 638 (30 Eylül 2028): Uganda benim oldu.
+- Gün 638 (30 Eylül 2028): Ruanda'ya saldırdım (kazanma şansı %97).
+- Gün 648 (10 Ekim 2028): Ruanda benim oldu.
+- Gün 650 (12 Ekim 2028): Burundi'ye saldırdım (kazanma şansı %97).
+- Gün 655 (17 Ekim 2028): Kongo DC ile barışı kabul ettim.
+- Gün 655 (17 Ekim 2028): Saldırım Burundi cephesinde bitti, alamadım.
+- Gün 655 (17 Ekim 2028): Burundi benim oldu.
+- Gün 655 (17 Ekim 2028): İspanya'ya saldırdım (kazanma şansı %2).
+- Gün 667 (29 Ekim 2028): Beklemediğim bir pencere: Bankalarda kriz var
+- Gün 673 (4 Kasım 2028): İspanya bana saldırdı (Batı Sahra).
+- Gün 677 (8 Kasım 2028): Tanzanya bana saldırdı (Uganda).
+- Gün 679 (10 Kasım 2028): İran bana saldırdı (BAE).
+- Gün 691 (22 Kasım 2028): Kenya bana saldırdı (Etiyopya).
+- Gün 692 (23 Kasım 2028): Somali'ye saldırdım (kazanma şansı %97).
+- Gün 695 (26 Kasım 2028): Batı Sahra savunmasına asker gönderdim.
+- Gün 695 (26 Kasım 2028): BAE savunmasına asker gönderdim.
+- Gün 698 (29 Kasım 2028): Batı Sahra savunmasına asker gönderdim.
+- Gün 698 (29 Kasım 2028): BAE savunmasına asker gönderdim.
+- Gün 701 (2 Aralık 2028): Umman savunmasına asker gönderdim.
+- Gün 701 (2 Aralık 2028): Uganda savunmasına asker gönderdim.
+- Gün 701 (2 Aralık 2028): BAE savunmasına asker gönderdim.
+- Gün 704 (5 Aralık 2028): Umman savunmasına asker gönderdim.
+- Gün 704 (5 Aralık 2028): Uganda savunmasına asker gönderdim.
+- Gün 704 (5 Aralık 2028): BAE savunmasına asker gönderdim.
+- Gün 707 (8 Aralık 2028): Uganda savunmasına asker gönderdim.
+- Gün 707 (8 Aralık 2028): BAE savunmasına asker gönderdim.
+- Gün 710 (11 Aralık 2028): Uganda savunmasına asker gönderdim.
+- Gün 710 (11 Aralık 2028): BAE savunmasına asker gönderdim.
+- Gün 713 (14 Aralık 2028): Uganda savunmasına asker gönderdim.
+- Gün 713 (14 Aralık 2028): BAE savunmasına asker gönderdim.
+- Gün 714 (15 Aralık 2028): İspanya benim oldu.
+- Gün 716 (17 Aralık 2028): Uganda savunmasına asker gönderdim.
+- Gün 716 (17 Aralık 2028): BAE savunmasına asker gönderdim.
+- Gün 717 (18 Aralık 2028): Etiyopya ile barışı kabul ettim.
+- Gün 717 (18 Aralık 2028): Saldırım Somali cephesinde bitti, alamadım.
+- Gün 717 (18 Aralık 2028): Somali benim oldu.
+- Gün 717 (18 Aralık 2028): Uganda savunmasına asker gönderdim.
+- Gün 717 (18 Aralık 2028): BAE savunmasına asker gönderdim.
+- Gün 720 (21 Aralık 2028): DURUM: 31 toprak, dünya %3, asker 3,1 Mn / 3,8 Mn, kasa ₦18,8 Tn, net ₦371 Mr/gün, savaşlar: ["Suudi Arabistan", "Tanzanya", "İran", "Kenya", "İspanya"], müttefik 3
+- Gün 720 (21 Aralık 2028): BAE savunmasına asker gönderdim.
+- Gün 723 (24 Aralık 2028): BAE savunmasına asker gönderdim.
+- Gün 726 (27 Aralık 2028): Etiyopya savunmasına asker gönderdim.
+- Gün 730 (31 Aralık 2028): Beklemediğim bir pencere: 2028 yılı bitti
+- Gün 730 (31 Aralık 2028): Portekiz'e saldırdım (kazanma şansı %2).
+- Gün 736 (6 Ocak 2029): Kenya'ya saldırdım (kazanma şansı %91).
+- Gün 766 (5 Şubat 2029): Portekiz benim oldu.
+- Gün 766 (5 Şubat 2029): Pakistan bana saldırdı (Umman).
+- Gün 770 (9 Şubat 2029): Kenya ile barışı kabul ettim.
+- Gün 770 (9 Şubat 2029): Saldırım Kenya cephesinde bitti, alamadım.
+- Gün 770 (9 Şubat 2029): Kenya benim oldu.
+- Gün 770 (9 Şubat 2029): Fas'a saldırdım (kazanma şansı %82).
+- Gün 782 (21 Şubat 2029): Umman savunmasına asker gönderdim.
+- Gün 785 (24 Şubat 2029): Beklemediğim bir pencere: Büyük bir deprem oldu
+- Gün 785 (24 Şubat 2029): Umman savunmasına asker gönderdim.
+- Gün 812 (23 Mart 2029): DURUM: 33 toprak, dünya %3, asker 4,1 Mn / 4,2 Mn, kasa ₦30 Tn, net ₦686 Mr/gün, savaşlar: ["Suudi Arabistan", "Tanzanya", "İran", "Pakistan", "Fas", "Sudan"], müttefik 3
+- Gün 821 (1 Nisan 2029): Beklemediğim bir pencere: Yeni bir maden bulundu
+- Gün 821 (1 Nisan 2029): İtalya'ya saldırdım (kazanma şansı %97).
+- Gün 823 (3 Nisan 2029): İran bana saldırdı (BAE).
+- Gün 826 (6 Nisan 2029): Pakistan bana saldırdı (Umman).
+- Gün 833 (13 Nisan 2029): BAE savunmasına asker gönderdim.
+- Gün 835 (15 Nisan 2029): Fas benim oldu.
+- Gün 836 (16 Nisan 2029): BAE savunmasına asker gönderdim.
+- Gün 839 (19 Nisan 2029): Umman savunmasına asker gönderdim.
+- Gün 842 (22 Nisan 2029): Umman savunmasına asker gönderdim.
+- Gün 845 (25 Nisan 2029): Umman savunmasına asker gönderdim.
+- Gün 848 (28 Nisan 2029): Umman savunmasına asker gönderdim.
+- Gün 851 (1 Mayıs 2029): Umman savunmasına asker gönderdim.
+- Gün 854 (4 Mayıs 2029): Paralı asker tuttum (1,1 Mn).
+- Gün 872 (22 Mayıs 2029): Angola'ya saldırdım (kazanma şansı %97).
+- Gün 874 (24 Mayıs 2029): Pakistan bana saldırdı (Umman).
+- Gün 884 (3 Haziran 2029): Saldırım İtalya cephesinde bitti, alamadım.
+- Gün 888 (7 Haziran 2029): Beklemediğim bir pencere: Gönüllüler orduya yazılmak istiyor
+- Gün 895 (14 Haziran 2029): Angola ile barışı kabul ettim.
+- Gün 895 (14 Haziran 2029): Saldırım Angola cephesinde bitti, alamadım.
+- Gün 895 (14 Haziran 2029): Angola benim oldu.
+- Gün 895 (14 Haziran 2029): Fransa'ya saldırdım (kazanma şansı %31).
+- Gün 898 (17 Haziran 2029): Umman savunmasına asker gönderdim.
+- Gün 898 (17 Haziran 2029): Namibya'ya saldırdım (kazanma şansı %17).
+- Gün 901 (20 Haziran 2029): DURUM: 35 toprak, dünya %4, asker 5,5 Mn / 5,5 Mn, kasa ₦66,6 Tn, net ₦775 Mr/gün, savaşlar: ["İran", "Pakistan", "İtalya", "Fransa", "Kongo DC", "Güney Afrika"], müttefik 3
+- Gün 907 (26 Haziran 2029): İran bana saldırdı (BAE).
+- Gün 913 (2 Temmuz 2029): BAE savunmasına asker gönderdim.
+- Gün 916 (5 Temmuz 2029): BAE savunmasına asker gönderdim.
+- Gün 934 (23 Temmuz 2029): Pakistan bana saldırdı (Umman).
+- Gün 942 (31 Temmuz 2029): Fransa ile barışı kabul ettim.
+- Gün 942 (31 Temmuz 2029): Saldırım Fransa cephesinde bitti, alamadım.
+- Gün 942 (31 Temmuz 2029): Fransa benim oldu.
+- Gün 942 (31 Temmuz 2029): Hollanda'ya saldırdım (kazanma şansı %97).
+- Gün 945 (3 Ağustos 2029): Paralı asker tuttum (1,2 Mn).
+- Gün 953 (11 Ağustos 2029): Hollanda benim oldu.
+- Gün 953 (11 Ağustos 2029): Hollanda ayaklandı ve benden koptu.
+- Gün 954 (12 Ağustos 2029): İsviçre'ye saldırdım (kazanma şansı %97).
+- Gün 957 (15 Ağustos 2029): Umman savunmasına asker gönderdim.
+- Gün 964 (22 Ağustos 2029): İsviçre benim oldu.
+- Gün 966 (24 Ağustos 2029): Belçika'ya saldırdım (kazanma şansı %97).
+- Gün 967 (25 Ağustos 2029): Ukrayna bana saldırdı (İsviçre).
+- Gün 975 (2 Eylül 2029): İsviçre savunmasına asker gönderdim.
+- Gün 976 (3 Eylül 2029): Belçika benim oldu.
+- Gün 978 (5 Eylül 2029): İsviçre savunmasına asker gönderdim.
+- Gün 978 (5 Eylül 2029): Hollanda'ya saldırdım (kazanma şansı %59).
+- Gün 983 (10 Eylül 2029): Güney Afrika ile barışı kabul ettim.
+- Gün 983 (10 Eylül 2029): Saldırım Namibya cephesinde bitti, alamadım.
+- Gün 983 (10 Eylül 2029): Namibya benim oldu.
+- Gün 986 (13 Eylül 2029): Avusturya'ya saldırdım (kazanma şansı %83).
+- Gün 991 (18 Eylül 2029): Ukrayna bana saldırdı (İsviçre).
+- Gün 992 (19 Eylül 2029): DURUM: 39 toprak, dünya %8, asker 6,4 Mn / 6,4 Mn, kasa ₦138 Tn, net ₦2,24 Tn/gün, savaşlar: ["İran", "Pakistan", "Almanya", "Ukrayna"], müttefik 3
+- Gün 994 (21 Eylül 2029): Hollanda benim oldu.
+- Gün 995 (22 Eylül 2029): Danimarka'ya saldırdım (kazanma şansı %97).
+- Gün 1001 (28 Eylül 2029): İsviçre savunmasına asker gönderdim.
+- Gün 1005 (2 Ekim 2029): Avusturya benim oldu.
+- Gün 1007 (4 Ekim 2029): Slovakya'ya saldırdım (kazanma şansı %97).
+- Gün 1010 (7 Ekim 2029): Danimarka benim oldu.
+- Gün 1010 (7 Ekim 2029): Danimarka ayaklandı ve benden koptu.
+- Gün 1010 (7 Ekim 2029): Çekya'ya saldırdım (kazanma şansı %97).
+- Gün 1020 (17 Ekim 2029): Slovakya benim oldu.
+- Gün 1022 (19 Ekim 2029): Polonya'ya saldırdım (kazanma şansı %97).
+- Gün 1027 (24 Ekim 2029): İran bana saldırdı (BAE).
+- Gün 1027 (24 Ekim 2029): Ukrayna bana saldırdı (Avusturya).
+- Gün 1027 (24 Ekim 2029): Ukrayna ile barışı kabul ettim.
+- Gün 1027 (24 Ekim 2029): Saldırım Çekya cephesinde bitti, alamadım.
+- Gün 1027 (24 Ekim 2029): Çekya benim oldu.
+- Gün 1027 (24 Ekim 2029): Danimarka'ya saldırdım (kazanma şansı %97).
+- Gün 1030 (27 Ekim 2029): Pakistan bana saldırdı (Umman).
+- Gün 1036 (2 Kasım 2029): Paralı asker tuttum (1,4 Mn).
+- Gün 1036 (2 Kasım 2029): BAE savunmasına asker gönderdim.
+- Gün 1038 (4 Kasım 2029): Danimarka benim oldu.
+- Gün 1039 (5 Kasım 2029): Norveç'e saldırdım (kazanma şansı %81).
+- Gün 1041 (7 Kasım 2029): Beklemediğim bir pencere: İşçiler greve çıktı
+- Gün 1044 (10 Kasım 2029): Umman savunmasına asker gönderdim.
+- Gün 1080 (16 Aralık 2029): DURUM: 44 toprak, dünya %10, asker 6,5 Mn / 6,6 Mn, kasa ₦171 Tn, net ₦3,13 Tn/gün, savaşlar: ["İran", "Pakistan", "Almanya", "Rusya", "Polonya", "Kolombiya"], müttefik 3
+- Gün 1095 (31 Aralık 2029): DURUM: 44 toprak, dünya %10, asker 6,6 Mn / 6,7 Mn, kasa ₦218 Tn, net ₦3,28 Tn/gün, savaşlar: ["İran", "Pakistan", "Rusya", "Polonya", "Kolombiya"], müttefik 3
+
+## Sayılar
+{
+  "ally_asks": 3,
+  "ally_offers": 0,
+  "ally_taken": 0,
+  "attacked": 34,
+  "attacks": 51,
+  "attacks_won": 31,
+  "calms": 40,
+  "click_fallbacks": 2,
+  "lost": 0,
+  "mercs": 3,
+  "modals": 28,
+  "peace_offers": 15,
+  "peace_taken": 14,
+  "quiet_max": 67,
+  "recruits": 33,
+  "revolts_lost": 2,
+  "toasts": 0,
+  "took": 45,
+  "ultimatums": 1,
+  "upgrades": 7,
+  "won_day": -1
+}

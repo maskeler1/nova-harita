@@ -1,0 +1,137 @@
+Godot Engine v4.5.1.stable.official.f62fdbde1 - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:364)
+libdbus-1.so.3: cannot open shared object file: No such file or directory
+OpenGL API 4.5 (Core Profile) Mesa 25.2.8-0ubuntu0.24.04.5 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 20.1.2, 256 bits)
+libasound.so.2: cannot open shared object file: No such file or directory
+libpulse.so.0: cannot open shared object file: No such file or directory
+libpulse.so.0: cannot open shared object file: No such file or directory
+libasound.so.2: cannot open shared object file: No such file or directory
+WARNING: All audio drivers failed, falling back to the dummy driver.
+     at: initialize (servers/audio_server.cpp:244)
+
+- Aramadan seçtim mi: true (seçili: 3)
+- Gün 0 (1 Ocak 2027): Japonya ile Normal zorlukta başladım. 247 B asker, kasa ¥2,95 Tn.
+- Gün 0 (1 Ocak 2027): Beklemediğim bir pencere: Nasıl oynanır
+- Gün 1 (2 Ocak 2027): Tayvan'a ittifak önerdim: istemedi
+- Gün 4 (5 Ocak 2027): Tayvan'a saldırdım (kazanma şansı %2).
+- Gün 17 (18 Ocak 2027): Tayvan ile barışı kabul ettim.
+- Gün 17 (18 Ocak 2027): Saldırım Tayvan cephesinde bitti, alamadım.
+- Gün 17 (18 Ocak 2027): Tayvan benim oldu.
+- Gün 17 (18 Ocak 2027): Beklemediğim bir pencere: İlk toprağın
+- Gün 45 (15 Şubat 2027): Beklemediğim bir pencere: İşçiler greve çıktı
+- Gün 84 (26 Mart 2027): Çin'e ittifak önerdim: istemedi
+- Gün 90 (1 Nisan 2027): DURUM: 2 toprak, dünya %4, asker 1,1 Mn / 1,1 Mn, kasa ¥1,22 Tn, net ¥96,4 Mr/gün, savaşlar: [], müttefik 0
+- Gün 161 (11 Haziran 2027): Beklemediğim bir pencere: Yeni bir maden bulundu
+- Gün 182 (2 Temmuz 2027): DURUM: 2 toprak, dünya %4, asker 1,1 Mn / 1,1 Mn, kasa ¥6,47 Tn, net ¥113 Mr/gün, savaşlar: [], müttefik 0
+- Gün 224 (13 Ağustos 2027): Çin'e ittifak önerdim: istemedi
+- Gün 272 (30 Eylül 2027): DURUM: 2 toprak, dünya %4, asker 1,2 Mn / 1,2 Mn, kasa ¥6,11 Tn, net ¥115 Mr/gün, savaşlar: [], müttefik 0
+- Gün 273 (1 Ekim 2027): Beklemediğim bir pencere: Büyük bir deprem oldu
+- Gün 300 (28 Ekim 2027): Beklemediğim bir pencere: Büyük bir turnuva için teklif geldi
+- Gün 336 (3 Aralık 2027): Çin'e ittifak önerdim: istemedi
+- Gün 360 (27 Aralık 2027): DURUM: 2 toprak, dünya %4, asker 1,2 Mn / 1,2 Mn, kasa ¥8,61 Tn, net ¥120 Mr/gün, savaşlar: [], müttefik 0
+- Gün 362 (29 Aralık 2027): Beklemediğim bir pencere: Gönüllüler orduya yazılmak istiyor
+- Gün 365 (1 Ocak 2028): Beklemediğim bir pencere: 2027 yılı bitti
+- Gün 392 (28 Ocak 2028): Çin'e ittifak önerdim: istemedi
+- Gün 407 (12 Şubat 2028): Beklemediğim bir pencere: Filipinler ticaret anlaşması öneriyor
+- Gün 452 (28 Mart 2028): DURUM: 2 toprak, dünya %4, asker 1,3 Mn / 1,3 Mn, kasa ¥5,92 Tn, net ¥126 Mr/gün, savaşlar: [], müttefik 0
+- Gün 476 (21 Nisan 2028): Çin'e ittifak önerdim: istemedi
+- Gün 521 (5 Haziran 2028): Beklemediğim bir pencere: İşçiler greve çıktı
+- Gün 538 (22 Haziran 2028): Almanya ile ittifak kurdum.
+- Gün 541 (25 Haziran 2028): DURUM: 2 toprak, dünya %4, asker 1,3 Mn / 1,3 Mn, kasa ¥11,1 Tn, net ¥125 Mr/gün, savaşlar: [], müttefik 1
+- Gün 616 (8 Eylül 2028): Çin'e ittifak önerdim: kabul etti
+- Gün 631 (23 Eylül 2028): DURUM: 2 toprak, dünya %4, asker 1,3 Mn / 1,3 Mn, kasa ¥8,76 Tn, net ¥138 Mr/gün, savaşlar: [], müttefik 2
+- Gün 700 (1 Aralık 2028): Rusya'ya ittifak önerdim: istemedi
+- Gün 721 (22 Aralık 2028): DURUM: 2 toprak, dünya %4, asker 1,3 Mn / 1,3 Mn, kasa ¥21,3 Tn, net ¥142 Mr/gün, savaşlar: [], müttefik 2
+- Gün 730 (31 Aralık 2028): Beklemediğim bir pencere: 2028 yılı bitti
+- Gün 784 (23 Şubat 2029): Rusya'ya ittifak önerdim: istemedi
+- Gün 811 (22 Mart 2029): DURUM: 2 toprak, dünya %4, asker 1,4 Mn / 1,4 Mn, kasa ¥8,45 Tn, net ¥145 Mr/gün, savaşlar: [], müttefik 2
+- Gün 821 (1 Nisan 2029): Beklemediğim bir pencere: Büyük bir deprem oldu
+- Gün 896 (15 Haziran 2029): Rusya'ya ittifak önerdim: istemedi
+- Gün 902 (21 Haziran 2029): DURUM: 2 toprak, dünya %4, asker 1,4 Mn / 1,4 Mn, kasa ¥5,65 Tn, net ¥142 Mr/gün, savaşlar: [], müttefik 2
+- Gün 958 (16 Ağustos 2029): Beklemediğim bir pencere: Bankalarda kriz var
+- Gün 991 (18 Eylül 2029): DURUM: 2 toprak, dünya %3, asker 1,4 Mn / 1,4 Mn, kasa ¥18,2 Tn, net ¥137 Mr/gün, savaşlar: [], müttefik 2
+- Gün 1036 (2 Kasım 2029): Rusya'ya ittifak önerdim: kabul etti
+- Gün 1081 (17 Aralık 2029): DURUM: 2 toprak, dünya %3, asker 1,4 Mn / 1,4 Mn, kasa ¥30,6 Tn, net ¥141 Mr/gün, savaşlar: [], müttefik 3
+- Gün 1095 (31 Aralık 2029): DURUM: 2 toprak, dünya %3, asker 1,4 Mn / 1,4 Mn, kasa ¥32,6 Tn, net ¥141 Mr/gün, savaşlar: [], müttefik 3
+WARNING: 40 RIDs of type "CanvasItem" were leaked.
+     at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2678)
+ERROR: 36 RID allocations of type 'N5GLES37TextureE' were leaked at exit.
+ERROR: Texture with GL ID of 31: leaked 131072 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 32: leaked 131072 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 33: leaked 2097152 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 40: leaked 524288 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 42: leaked 524288 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 48: leaked 524288 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 51: leaked 524288 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 52: leaked 699050 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 54: leaked 21844 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 62: leaked 524288 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 63: leaked 524288 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 64: leaked 524288 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 72: leaked 524288 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 80: leaked 524288 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 81: leaked 524288 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 82: leaked 524288 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 83: leaked 2796202 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 84: leaked 2796202 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 86: leaked 2796202 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 87: leaked 2796202 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 88: leaked 2796202 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 89: leaked 2796202 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 90: leaked 2796202 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 91: leaked 2796202 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 92: leaked 2796202 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 93: leaked 2796202 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 94: leaked 2796202 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 95: leaked 2796202 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 96: leaked 2796202 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 97: leaked 2796202 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 99: leaked 2796202 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 100: leaked 2796202 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 101: leaked 2796202 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 102: leaked 2796202 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 103: leaked 2796202 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 104: leaked 2796202 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: 80 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 3 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
+     at: cleanup (core/object/object.cpp:2514)
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:795)

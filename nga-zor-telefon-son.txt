@@ -1,0 +1,150 @@
+- Gün 895 (14 Haziran 2029): Fransa'ya saldırdım (kazanma şansı %31).
+- Gün 898 (17 Haziran 2029): Umman savunmasına asker gönderdim.
+- Gün 898 (17 Haziran 2029): Namibya'ya saldırdım (kazanma şansı %17).
+- Gün 901 (20 Haziran 2029): DURUM: 35 toprak, dünya %4, asker 5,5 Mn / 5,5 Mn, kasa ₦66,6 Tn, net ₦775 Mr/gün, savaşlar: ["İran", "Pakistan", "İtalya", "Fransa", "Kongo DC", "Güney Afrika"], müttefik 3
+- Gün 907 (26 Haziran 2029): İran bana saldırdı (BAE).
+- Gün 913 (2 Temmuz 2029): BAE savunmasına asker gönderdim.
+- Gün 916 (5 Temmuz 2029): BAE savunmasına asker gönderdim.
+- Gün 934 (23 Temmuz 2029): Pakistan bana saldırdı (Umman).
+- Gün 942 (31 Temmuz 2029): Fransa ile barışı kabul ettim.
+- Gün 942 (31 Temmuz 2029): Saldırım Fransa cephesinde bitti, alamadım.
+- Gün 942 (31 Temmuz 2029): Fransa benim oldu.
+- Gün 942 (31 Temmuz 2029): Hollanda'ya saldırdım (kazanma şansı %97).
+- Gün 945 (3 Ağustos 2029): Paralı asker tuttum (1,2 Mn).
+- Gün 953 (11 Ağustos 2029): Hollanda benim oldu.
+- Gün 953 (11 Ağustos 2029): Hollanda ayaklandı ve benden koptu.
+- Gün 954 (12 Ağustos 2029): İsviçre'ye saldırdım (kazanma şansı %97).
+- Gün 957 (15 Ağustos 2029): Umman savunmasına asker gönderdim.
+- Gün 964 (22 Ağustos 2029): İsviçre benim oldu.
+- Gün 966 (24 Ağustos 2029): Belçika'ya saldırdım (kazanma şansı %97).
+- Gün 967 (25 Ağustos 2029): Ukrayna bana saldırdı (İsviçre).
+- Gün 975 (2 Eylül 2029): İsviçre savunmasına asker gönderdim.
+- Gün 976 (3 Eylül 2029): Belçika benim oldu.
+- Gün 978 (5 Eylül 2029): İsviçre savunmasına asker gönderdim.
+- Gün 978 (5 Eylül 2029): Hollanda'ya saldırdım (kazanma şansı %59).
+- Gün 983 (10 Eylül 2029): Güney Afrika ile barışı kabul ettim.
+- Gün 983 (10 Eylül 2029): Saldırım Namibya cephesinde bitti, alamadım.
+- Gün 983 (10 Eylül 2029): Namibya benim oldu.
+- Gün 986 (13 Eylül 2029): Avusturya'ya saldırdım (kazanma şansı %83).
+- Gün 991 (18 Eylül 2029): Ukrayna bana saldırdı (İsviçre).
+- Gün 992 (19 Eylül 2029): DURUM: 39 toprak, dünya %8, asker 6,4 Mn / 6,4 Mn, kasa ₦138 Tn, net ₦2,24 Tn/gün, savaşlar: ["İran", "Pakistan", "Almanya", "Ukrayna"], müttefik 3
+- Gün 994 (21 Eylül 2029): Hollanda benim oldu.
+- Gün 995 (22 Eylül 2029): Danimarka'ya saldırdım (kazanma şansı %97).
+- Gün 1001 (28 Eylül 2029): İsviçre savunmasına asker gönderdim.
+- Gün 1005 (2 Ekim 2029): Avusturya benim oldu.
+- Gün 1007 (4 Ekim 2029): Slovakya'ya saldırdım (kazanma şansı %97).
+- Gün 1010 (7 Ekim 2029): Danimarka benim oldu.
+- Gün 1010 (7 Ekim 2029): Danimarka ayaklandı ve benden koptu.
+- Gün 1010 (7 Ekim 2029): Çekya'ya saldırdım (kazanma şansı %97).
+- Gün 1020 (17 Ekim 2029): Slovakya benim oldu.
+- Gün 1022 (19 Ekim 2029): Polonya'ya saldırdım (kazanma şansı %97).
+- Gün 1027 (24 Ekim 2029): İran bana saldırdı (BAE).
+- Gün 1027 (24 Ekim 2029): Ukrayna bana saldırdı (Avusturya).
+- Gün 1027 (24 Ekim 2029): Ukrayna ile barışı kabul ettim.
+- Gün 1027 (24 Ekim 2029): Saldırım Çekya cephesinde bitti, alamadım.
+- Gün 1027 (24 Ekim 2029): Çekya benim oldu.
+- Gün 1027 (24 Ekim 2029): Danimarka'ya saldırdım (kazanma şansı %97).
+- Gün 1030 (27 Ekim 2029): Pakistan bana saldırdı (Umman).
+- Gün 1036 (2 Kasım 2029): Paralı asker tuttum (1,4 Mn).
+- Gün 1036 (2 Kasım 2029): BAE savunmasına asker gönderdim.
+- Gün 1038 (4 Kasım 2029): Danimarka benim oldu.
+- Gün 1039 (5 Kasım 2029): Norveç'e saldırdım (kazanma şansı %81).
+- Gün 1041 (7 Kasım 2029): Beklemediğim bir pencere: İşçiler greve çıktı
+- Gün 1044 (10 Kasım 2029): Umman savunmasına asker gönderdim.
+- Gün 1080 (16 Aralık 2029): DURUM: 44 toprak, dünya %10, asker 6,5 Mn / 6,6 Mn, kasa ₦171 Tn, net ₦3,13 Tn/gün, savaşlar: ["İran", "Pakistan", "Almanya", "Rusya", "Polonya", "Kolombiya"], müttefik 3
+- Gün 1095 (31 Aralık 2029): DURUM: 44 toprak, dünya %10, asker 6,6 Mn / 6,7 Mn, kasa ₦218 Tn, net ₦3,28 Tn/gün, savaşlar: ["İran", "Pakistan", "Rusya", "Polonya", "Kolombiya"], müttefik 3
+WARNING: 289 RIDs of type "CanvasItem" were leaked.
+     at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2678)
+ERROR: 43 RID allocations of type 'N5GLES37TextureE' were leaked at exit.
+ERROR: Texture with GL ID of 31: leaked 131072 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 32: leaked 131072 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 33: leaked 2097152 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 42: leaked 524288 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 44: leaked 524288 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 50: leaked 524288 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 51: leaked 524288 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 54: leaked 524288 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 55: leaked 699050 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 57: leaked 21844 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 64: leaked 2796202 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 65: leaked 524288 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 68: leaked 524288 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 74: leaked 524288 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 85: leaked 524288 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 86: leaked 524288 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 87: leaked 699050 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 92: leaked 2796202 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 93: leaked 2796202 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 94: leaked 2097152 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 95: leaked 2097152 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 96: leaked 2796202 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 97: leaked 2796202 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 98: leaked 699050 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 99: leaked 524288 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 101: leaked 2796202 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 102: leaked 2796202 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 103: leaked 2796202 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 104: leaked 2796202 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 105: leaked 2796202 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 106: leaked 2796202 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 109: leaked 2796202 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 110: leaked 2796202 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 116: leaked 2796202 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 117: leaked 2796202 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 126: leaked 2796202 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 127: leaked 2796202 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 128: leaked 2796202 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 129: leaked 2796202 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 131: leaked 2796202 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 132: leaked 2796202 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 133: leaked 2796202 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 134: leaked 2796202 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: 578 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 3 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
+     at: cleanup (core/object/object.cpp:2514)
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:795)

@@ -1,0 +1,333 @@
+# deu-zor-masaustu
+
+- Aramadan seçtim mi: true (seçili: 2)
+- Gün 0 (1 Ocak 2027): Almanya ile Zor zorlukta başladım. 184 B asker, kasa €19,4 Mr.
+- Gün 0 (1 Ocak 2027): Beklemediğim bir pencere: Nasıl oynanır
+- Gün 1 (2 Ocak 2027): Polonya'ya ittifak önerdim: kabul etti
+- Gün 2 (3 Ocak 2027): İsviçre'ye saldırdım (kazanma şansı %97).
+- Gün 2 (3 Ocak 2027): Beklemediğim bir pencere: Cephe açıldı
+- Gün 2 (3 Ocak 2027): Belçika'ya saldırdım (kazanma şansı %97).
+- Gün 5 (6 Ocak 2027): Paralı asker tuttum (140 B).
+- Gün 16 (17 Ocak 2027): İsviçre benim oldu.
+- Gün 16 (17 Ocak 2027): Belçika benim oldu.
+- Gün 16 (17 Ocak 2027): Beklemediğim bir pencere: İlk toprağın
+- Gün 16 (17 Ocak 2027): Slovakya ile ittifak kurdum.
+- Gün 16 (17 Ocak 2027): Geliştir'de huzuru kendiliğinden sağlamayı açtım.
+- Gün 16 (17 Ocak 2027): Hollanda'ya saldırdım (kazanma şansı %97).
+- Gün 19 (20 Ocak 2027): Danimarka'ya saldırdım (kazanma şansı %97).
+- Gün 28 (29 Ocak 2027): Çekya'ya ittifak önerdim: istemedi
+- Gün 33 (3 Şubat 2027): Danimarka benim oldu.
+- Gün 34 (4 Şubat 2027): Avusturya'ya saldırdım (kazanma şansı %97).
+- Gün 36 (6 Şubat 2027): Hollanda benim oldu.
+- Gün 37 (7 Şubat 2027): Çekya'ya saldırdım (kazanma şansı %97).
+- Gün 45 (15 Şubat 2027): Çekya ile barışı kabul ettim.
+- Gün 45 (15 Şubat 2027): Saldırım Çekya cephesinde bitti, alamadım.
+- Gün 45 (15 Şubat 2027): Çekya benim oldu.
+- Gün 45 (15 Şubat 2027): Beklemediğim bir pencere: Gönüllüler orduya yazılmak istiyor
+- Gün 45 (15 Şubat 2027): Slovenya'ya saldırdım (kazanma şansı %97).
+- Gün 54 (24 Şubat 2027): Avusturya benim oldu.
+- Gün 54 (24 Şubat 2027): Slovenya benim oldu.
+- Gün 54 (24 Şubat 2027): Macaristan'a saldırdım (kazanma şansı %97).
+- Gün 57 (27 Şubat 2027): Hırvatistan'a saldırdım (kazanma şansı %97).
+- Gün 69 (11 Mart 2027): Hırvatistan benim oldu.
+- Gün 69 (11 Mart 2027): Litvanya'ya saldırdım (kazanma şansı %97).
+- Gün 71 (13 Mart 2027): Macaristan benim oldu.
+- Gün 72 (14 Mart 2027): Norveç'e saldırdım (kazanma şansı %97).
+- Gün 82 (24 Mart 2027): Litvanya benim oldu.
+- Gün 84 (26 Mart 2027): Kolombiya'ya ittifak önerdim: istemedi
+- Gün 84 (26 Mart 2027): Estonya'ya saldırdım (kazanma şansı %97).
+- Gün 90 (1 Nisan 2027): DURUM: 11 toprak, dünya %9, asker 1 Mn / 1 Mn, kasa €27,9 Mr, net €1,31 Mr/gün, savaşlar: ["Norveç", "Estonya"], müttefik 1
+- Gün 93 (4 Nisan 2027): Estonya benim oldu.
+- Gün 93 (4 Nisan 2027): Bulgaristan'a saldırdım (kazanma şansı %97).
+- Gün 96 (7 Nisan 2027): Paralı asker tuttum (227 B).
+- Gün 99 (10 Nisan 2027): Norveç benim oldu.
+- Gün 99 (10 Nisan 2027): İsveç'e saldırdım (kazanma şansı %97).
+- Gün 101 (12 Nisan 2027): Rusya bana saldırdı (Norveç).
+- Gün 111 (22 Nisan 2027): Bulgaristan benim oldu.
+- Gün 111 (22 Nisan 2027): Norveç savunmasına asker gönderdim.
+- Gün 111 (22 Nisan 2027): Arnavutluk'a saldırdım (kazanma şansı %97).
+- Gün 113 (24 Nisan 2027): Rusya bana saldırdı (Danimarka).
+- Gün 114 (25 Nisan 2027): Norveç savunmasına asker gönderdim.
+- Gün 117 (28 Nisan 2027): Norveç savunmasına asker gönderdim.
+- Gün 117 (28 Nisan 2027): Danimarka savunmasına asker gönderdim.
+- Gün 120 (1 Mayıs 2027): Norveç savunmasına asker gönderdim.
+- Gün 120 (1 Mayıs 2027): Danimarka savunmasına asker gönderdim.
+- Gün 121 (2 Mayıs 2027): Arnavutluk benim oldu.
+- Gün 123 (4 Mayıs 2027): Norveç savunmasına asker gönderdim.
+- Gün 123 (4 Mayıs 2027): Danimarka savunmasına asker gönderdim.
+- Gün 123 (4 Mayıs 2027): İzlanda'ya saldırdım (kazanma şansı %97).
+- Gün 126 (7 Mayıs 2027): Norveç savunmasına asker gönderdim.
+- Gün 126 (7 Mayıs 2027): Danimarka savunmasına asker gönderdim.
+- Gün 129 (10 Mayıs 2027): Türkiye bana saldırdı (Bulgaristan).
+- Gün 129 (10 Mayıs 2027): Norveç savunmasına asker gönderdim.
+- Gün 129 (10 Mayıs 2027): Danimarka savunmasına asker gönderdim.
+- Gün 132 (13 Mayıs 2027): Norveç savunmasına asker gönderdim.
+- Gün 132 (13 Mayıs 2027): Danimarka savunmasına asker gönderdim.
+- Gün 133 (14 Mayıs 2027): Rusya Danimarka'yı aldı.
+- Gün 135 (16 Mayıs 2027): Bulgaristan savunmasına asker gönderdim.
+- Gün 137 (18 Mayıs 2027): Rusya bana saldırdı (Hollanda).
+- Gün 138 (19 Mayıs 2027): İzlanda benim oldu.
+- Gün 138 (19 Mayıs 2027): Bulgaristan savunmasına asker gönderdim.
+- Gün 138 (19 Mayıs 2027): Karadağ'a saldırdım (kazanma şansı %97).
+- Gün 141 (22 Mayıs 2027): İsveç benim oldu.
+- Gün 141 (22 Mayıs 2027): Bulgaristan savunmasına asker gönderdim.
+- Gün 141 (22 Mayıs 2027): Hollanda savunmasına asker gönderdim.
+- Gün 141 (22 Mayıs 2027): Letonya'ya saldırdım (kazanma şansı %97).
+- Gün 144 (25 Mayıs 2027): Türkiye Bulgaristan'ı aldı.
+- Gün 144 (25 Mayıs 2027): Hollanda savunmasına asker gönderdim.
+- Gün 147 (28 Mayıs 2027): Hollanda savunmasına asker gönderdim.
+- Gün 150 (31 Mayıs 2027): Fransa bana saldırdı (İsviçre).
+- Gün 150 (31 Mayıs 2027): Hollanda savunmasına asker gönderdim.
+- Gün 151 (1 Haziran 2027): Karadağ benim oldu.
+- Gün 152 (2 Haziran 2027): Birleşik Krallık bana saldırdı (Belçika).
+- Gün 153 (3 Haziran 2027): Türkiye bana saldırdı (Hırvatistan).
+- Gün 153 (3 Haziran 2027): Hollanda savunmasına asker gönderdim.
+- Gün 156 (6 Haziran 2027): Hollanda savunmasına asker gönderdim.
+- Gün 156 (6 Haziran 2027): İsviçre savunmasına asker gönderdim.
+- Gün 156 (6 Haziran 2027): Belçika savunmasına asker gönderdim.
+- Gün 156 (6 Haziran 2027): Hırvatistan savunmasına asker gönderdim.
+- Gün 159 (9 Haziran 2027): Hollanda savunmasına asker gönderdim.
+- Gün 159 (9 Haziran 2027): İsviçre savunmasına asker gönderdim.
+- Gün 159 (9 Haziran 2027): Belçika savunmasına asker gönderdim.
+- Gün 159 (9 Haziran 2027): Hırvatistan savunmasına asker gönderdim.
+- Gün 162 (12 Haziran 2027): Letonya benim oldu.
+- Gün 162 (12 Haziran 2027): İsviçre savunmasına asker gönderdim.
+- Gün 162 (12 Haziran 2027): Belçika savunmasına asker gönderdim.
+- Gün 162 (12 Haziran 2027): Hırvatistan savunmasına asker gönderdim.
+- Gün 163 (13 Haziran 2027): Türkiye Hırvatistan'ı aldı.
+- Gün 164 (14 Haziran 2027): Birleşik Krallık Belçika'yı aldı.
+- Gün 165 (15 Haziran 2027): İsviçre savunmasına asker gönderdim.
+- Gün 166 (16 Haziran 2027): Fransa İsviçre'yi aldı.
+- Gün 167 (17 Haziran 2027): Yunanistan bana saldırdı (Arnavutluk).
+- Gün 168 (18 Haziran 2027): Bosna-Hersek'e ittifak önerdim: kabul etti
+- Gün 168 (18 Haziran 2027): K. Makedonya'ya saldırdım (kazanma şansı %97).
+- Gün 174 (24 Haziran 2027): Belçika'ya saldırdım (kazanma şansı %97).
+- Gün 178 (28 Haziran 2027): K. Makedonya benim oldu.
+- Gün 180 (30 Haziran 2027): DURUM: 15 toprak, dünya %8, asker 1,1 Mn / 1,1 Mn, kasa €51,7 Mr, net €1,22 Mr/gün, savaşlar: ["Rusya", "Türkiye", "Sırbistan", "Fransa", "Birleşik Krallık", "Yunanistan"], müttefik 2
+- Gün 180 (30 Haziran 2027): İsviçre'ye saldırdım (kazanma şansı %66).
+- Gün 186 (6 Temmuz 2027): Belçika benim oldu.
+- Gün 186 (6 Temmuz 2027): Yunanistan'a saldırdım (kazanma şansı %97).
+- Gün 188 (8 Temmuz 2027): Birleşik Krallık bana saldırdı (Hollanda).
+- Gün 189 (9 Temmuz 2027): Paralı asker tuttum (232 B).
+- Gün 189 (9 Temmuz 2027): Arnavutluk savunmasına asker gönderdim.
+- Gün 192 (12 Temmuz 2027): Hollanda savunmasına asker gönderdim.
+- Gün 195 (15 Temmuz 2027): Hollanda savunmasına asker gönderdim.
+- Gün 196 (16 Temmuz 2027): İtalya bana saldırdı (Avusturya).
+- Gün 197 (17 Temmuz 2027): Rusya bana saldırdı (Norveç).
+- Gün 198 (18 Temmuz 2027): Hollanda savunmasına asker gönderdim.
+- Gün 201 (21 Temmuz 2027): Hollanda savunmasına asker gönderdim.
+- Gün 204 (24 Temmuz 2027): Avusturya savunmasına asker gönderdim.
+- Gün 205 (25 Temmuz 2027): İsviçre benim oldu.
+- Gün 207 (27 Temmuz 2027): Avusturya savunmasına asker gönderdim.
+- Gün 207 (27 Temmuz 2027): Norveç savunmasına asker gönderdim.
+- Gün 209 (29 Temmuz 2027): Beklemediğim bir pencere: Yeni bir maden bulundu
+- Gün 209 (29 Temmuz 2027): Avusturya savunmasına asker gönderdim.
+- Gün 209 (29 Temmuz 2027): Norveç savunmasına asker gönderdim.
+- Gün 212 (1 Ağustos 2027): Avusturya savunmasına asker gönderdim.
+- Gün 212 (1 Ağustos 2027): Norveç savunmasına asker gönderdim.
+- Gün 215 (4 Ağustos 2027): Norveç savunmasına asker gönderdim.
+- Gün 218 (7 Ağustos 2027): Norveç savunmasına asker gönderdim.
+- Gün 221 (10 Ağustos 2027): Rusya toprak ya da para istiyor, reddettim.
+- Gün 221 (10 Ağustos 2027): Norveç savunmasına asker gönderdim.
+- Gün 224 (13 Ağustos 2027): Belarus'a ittifak önerdim: kabul etti
+- Gün 224 (13 Ağustos 2027): Norveç savunmasına asker gönderdim.
+- Gün 227 (16 Ağustos 2027): Norveç savunmasına asker gönderdim.
+- Gün 228 (17 Ağustos 2027): Yunanistan benim oldu.
+- Gün 230 (19 Ağustos 2027): Norveç savunmasına asker gönderdim.
+- Gün 230 (19 Ağustos 2027): Sırbistan'a saldırdım (kazanma şansı %82).
+- Gün 232 (21 Ağustos 2027): İtalya bana saldırdı (İsviçre).
+- Gün 233 (22 Ağustos 2027): Norveç savunmasına asker gönderdim.
+- Gün 236 (25 Ağustos 2027): Norveç savunmasına asker gönderdim.
+- Gün 236 (25 Ağustos 2027): İsviçre savunmasına asker gönderdim.
+- Gün 237 (26 Ağustos 2027): Türkiye bana saldırdı (Yunanistan).
+- Gün 238 (27 Ağustos 2027): Venezuela bana saldırdı (Hollanda).
+- Gün 239 (28 Ağustos 2027): Norveç savunmasına asker gönderdim.
+- Gün 239 (28 Ağustos 2027): İsviçre savunmasına asker gönderdim.
+- Gün 242 (31 Ağustos 2027): Norveç savunmasına asker gönderdim.
+- Gün 242 (31 Ağustos 2027): İsviçre savunmasına asker gönderdim.
+- Gün 242 (31 Ağustos 2027): Yunanistan savunmasına asker gönderdim.
+- Gün 245 (3 Eylül 2027): Norveç savunmasına asker gönderdim.
+- Gün 245 (3 Eylül 2027): İsviçre savunmasına asker gönderdim.
+- Gün 245 (3 Eylül 2027): Yunanistan savunmasına asker gönderdim.
+- Gün 245 (3 Eylül 2027): Hollanda savunmasına asker gönderdim.
+- Gün 248 (6 Eylül 2027): Norveç savunmasına asker gönderdim.
+- Gün 248 (6 Eylül 2027): İsviçre savunmasına asker gönderdim.
+- Gün 248 (6 Eylül 2027): Yunanistan savunmasına asker gönderdim.
+- Gün 248 (6 Eylül 2027): Hollanda savunmasına asker gönderdim.
+- Gün 250 (8 Eylül 2027): İtalya İsviçre'yi aldı.
+- Gün 251 (9 Eylül 2027): Norveç savunmasına asker gönderdim.
+- Gün 251 (9 Eylül 2027): Yunanistan savunmasına asker gönderdim.
+- Gün 251 (9 Eylül 2027): Hollanda savunmasına asker gönderdim.
+- Gün 252 (10 Eylül 2027): Türkiye Yunanistan'ı aldı.
+- Gün 254 (12 Eylül 2027): Norveç savunmasına asker gönderdim.
+- Gün 254 (12 Eylül 2027): Hollanda savunmasına asker gönderdim.
+- Gün 257 (15 Eylül 2027): Norveç savunmasına asker gönderdim.
+- Gün 257 (15 Eylül 2027): Hollanda savunmasına asker gönderdim.
+- Gün 258 (16 Eylül 2027): Sırbistan benim oldu.
+- Gün 258 (16 Eylül 2027): Fransa bana saldırdı (Belçika).
+- Gün 260 (18 Eylül 2027): Hollanda savunmasına asker gönderdim.
+- Gün 263 (21 Eylül 2027): Hollanda savunmasına asker gönderdim.
+- Gün 263 (21 Eylül 2027): Belçika savunmasına asker gönderdim.
+- Gün 266 (24 Eylül 2027): Belçika savunmasına asker gönderdim.
+- Gün 269 (27 Eylül 2027): Belçika savunmasına asker gönderdim.
+- Gün 271 (29 Eylül 2027): Fransa Belçika'yı aldı.
+- Gün 271 (29 Eylül 2027): Ukrayna bana saldırdı (Macaristan).
+- Gün 272 (30 Eylül 2027): DURUM: 16 toprak, dünya %9, asker 1,3 Mn / 1,2 Mn, kasa €35,3 Mr, net €1,49 Mr/gün, savaşlar: ["Rusya", "Türkiye", "Fransa", "Birleşik Krallık", "İtalya", "Venezuela", "Ukrayna"], müttefik 3
+- Gün 272 (30 Eylül 2027): Finlandiya'ya saldırdım (kazanma şansı %2).
+- Gün 278 (6 Ekim 2027): Macaristan savunmasına asker gönderdim.
+- Gün 281 (9 Ekim 2027): Paralı asker tuttum (254 B).
+- Gün 281 (9 Ekim 2027): Macaristan savunmasına asker gönderdim.
+- Gün 281 (9 Ekim 2027): Belçika'ya saldırdım (kazanma şansı %71).
+- Gün 283 (11 Ekim 2027): Ukrayna toprak ya da para istiyor, reddettim.
+- Gün 283 (11 Ekim 2027): Macaristan savunmasına asker gönderdim.
+- Gün 285 (13 Ekim 2027): Türkiye bana saldırdı (Almanya).
+- Gün 286 (14 Ekim 2027): Macaristan savunmasına asker gönderdim.
+- Gün 289 (17 Ekim 2027): Macaristan savunmasına asker gönderdim.
+- Gün 292 (20 Ekim 2027): Macaristan savunmasına asker gönderdim.
+- Gün 293 (21 Ekim 2027): Rusya bana saldırdı (Norveç).
+- Gün 294 (22 Ekim 2027): Fransa bana saldırdı (Hollanda).
+- Gün 295 (23 Ekim 2027): Almanya savunmasına asker gönderdim.
+- Gün 298 (26 Ekim 2027): Almanya savunmasına asker gönderdim.
+- Gün 298 (26 Ekim 2027): Hollanda savunmasına asker gönderdim.
+- Gün 300 (28 Ekim 2027): Belçika benim oldu.
+- Gün 301 (29 Ekim 2027): Almanya savunmasına asker gönderdim.
+- Gün 301 (29 Ekim 2027): Norveç savunmasına asker gönderdim.
+- Gün 301 (29 Ekim 2027): Hollanda savunmasına asker gönderdim.
+- Gün 304 (1 Kasım 2027): Almanya savunmasına asker gönderdim.
+- Gün 304 (1 Kasım 2027): Norveç savunmasına asker gönderdim.
+- Gün 304 (1 Kasım 2027): Hollanda savunmasına asker gönderdim.
+- Gün 306 (3 Kasım 2027): Fransa bana saldırdı (Belçika).
+- Gün 307 (4 Kasım 2027): Almanya savunmasına asker gönderdim.
+- Gün 307 (4 Kasım 2027): Norveç savunmasına asker gönderdim.
+- Gün 307 (4 Kasım 2027): Hollanda savunmasına asker gönderdim.
+- Gün 309 (6 Kasım 2027): Türkiye bana saldırdı (Macaristan).
+- Gün 310 (7 Kasım 2027): Almanya savunmasına asker gönderdim.
+- Gün 310 (7 Kasım 2027): Norveç savunmasına asker gönderdim.
+- Gün 310 (7 Kasım 2027): Hollanda savunmasına asker gönderdim.
+- Gün 313 (10 Kasım 2027): Almanya savunmasına asker gönderdim.
+- Gün 313 (10 Kasım 2027): Norveç savunmasına asker gönderdim.
+- Gün 313 (10 Kasım 2027): Hollanda savunmasına asker gönderdim.
+- Gün 313 (10 Kasım 2027): Belçika savunmasına asker gönderdim.
+- Gün 313 (10 Kasım 2027): Macaristan savunmasına asker gönderdim.
+- Gün 314 (11 Kasım 2027): Türkiye Almanya'yı aldı.
+- Gün 316 (13 Kasım 2027): Norveç savunmasına asker gönderdim.
+- Gün 316 (13 Kasım 2027): Hollanda savunmasına asker gönderdim.
+- Gün 316 (13 Kasım 2027): Belçika savunmasına asker gönderdim.
+- Gün 316 (13 Kasım 2027): Macaristan savunmasına asker gönderdim.
+- Gün 322 (19 Kasım 2027): Türkiye Macaristan'ı aldı.
+- Gün 324 (21 Kasım 2027): Romanya bana saldırdı (Sırbistan).
+- Gün 328 (25 Kasım 2027): İtalya bana saldırdı (Avusturya).
+- Gün 333 (30 Kasım 2027): Türkiye bana saldırdı (Çekya).
+- Gün 339 (6 Aralık 2027): Fransa Belçika'yı aldı.
+- Gün 339 (6 Aralık 2027): Finlandiya ile barışı kabul ettim.
+- Gün 339 (6 Aralık 2027): Saldırım Finlandiya cephesinde bitti, alamadım.
+- Gün 339 (6 Aralık 2027): Finlandiya benim oldu.
+- Gün 342 (9 Aralık 2027): İtalya Avusturya'yı aldı.
+- Gün 345 (12 Aralık 2027): Türkiye Çekya'yı aldı.
+- Gün 349 (16 Aralık 2027): Romanya Sırbistan'ı aldı.
+- Gün 352 (19 Aralık 2027): İtalya bana saldırdı (Slovenya).
+- Gün 354 (21 Aralık 2027): Norveç savunmasına asker gönderdim.
+- Gün 354 (21 Aralık 2027): Macaristan'a saldırdım (kazanma şansı %2).
+- Gün 357 (24 Aralık 2027): Norveç savunmasına asker gönderdim.
+- Gün 357 (24 Aralık 2027): Slovenya savunmasına asker gönderdim.
+- Gün 360 (27 Aralık 2027): Romanya bana saldırdı (K. Makedonya).
+- Gün 360 (27 Aralık 2027): DURUM: 12 toprak, dünya %3, asker 465 B / 471 B, kasa €22,1 Mr, net €417 Mn/gün, savaşlar: ["Rusya", "Türkiye", "Fransa", "İtalya", "Venezuela", "Ukrayna", "Romanya", "Macaristan"], müttefik 3
+- Gün 360 (27 Aralık 2027): Norveç savunmasına asker gönderdim.
+- Gün 360 (27 Aralık 2027): Slovenya savunmasına asker gönderdim.
+- Gün 362 (29 Aralık 2027): İtalya Slovenya'yı aldı.
+- Gün 363 (30 Aralık 2027): Norveç savunmasına asker gönderdim.
+- Gün 365 (1 Ocak 2028): Beklemediğim bir pencere: 2027 yılı bitti
+- Gün 365 (1 Ocak 2028): Norveç savunmasına asker gönderdim.
+- Gün 365 (1 Ocak 2028): K. Makedonya savunmasına asker gönderdim.
+- Gün 368 (4 Ocak 2028): Norveç savunmasına asker gönderdim.
+- Gün 368 (4 Ocak 2028): K. Makedonya savunmasına asker gönderdim.
+- Gün 371 (7 Ocak 2028): Norveç savunmasına asker gönderdim.
+- Gün 371 (7 Ocak 2028): K. Makedonya savunmasına asker gönderdim.
+- Gün 374 (10 Ocak 2028): Paralı asker tuttum (52,2 B).
+- Gün 376 (12 Ocak 2028): Romanya K. Makedonya'yı aldı.
+- Gün 402 (7 Şubat 2028): Fransa bana saldırdı (Hollanda).
+- Gün 405 (10 Şubat 2028): Beklemediğim bir pencere: Polonya ticaret anlaşması öneriyor
+- Gün 412 (17 Şubat 2028): Fransa Hollanda'yı aldı.
+- Gün 429 (5 Mart 2028): Türkiye bana saldırdı (İsveç).
+- Gün 432 (8 Mart 2028): Romanya bana saldırdı (Arnavutluk).
+- Gün 437 (13 Mart 2028): Rusya toprak ya da para istiyor, reddettim.
+- Gün 441 (17 Mart 2028): Romanya Arnavutluk'u aldı.
+- Gün 446 (22 Mart 2028): İsveç savunmasına asker gönderdim.
+- Gün 448 (24 Mart 2028): İtalya bana saldırdı (Karadağ).
+- Gün 449 (25 Mart 2028): İsveç savunmasına asker gönderdim.
+- Gün 452 (28 Mart 2028): DURUM: 8 toprak, dünya %2, asker 167 B / 170 B, kasa €42,9 Mr, net €227 Mn/gün, savaşlar: ["Rusya", "Türkiye", "Fransa", "İtalya", "Romanya", "Macaristan"], müttefik 3
+- Gün 452 (28 Mart 2028): İsveç savunmasına asker gönderdim.
+- Gün 452 (28 Mart 2028): Karadağ savunmasına asker gönderdim.
+- Gün 455 (31 Mart 2028): İsveç savunmasına asker gönderdim.
+- Gün 455 (31 Mart 2028): Karadağ savunmasına asker gönderdim.
+- Gün 456 (1 Nisan 2028): Türkiye İsveç'i aldı.
+- Gün 457 (2 Nisan 2028): İtalya Karadağ'ı aldı.
+- Gün 460 (5 Nisan 2028): Saldırım Macaristan cephesinde bitti, alamadım.
+- Gün 467 (12 Nisan 2028): Paralı asker tuttum (19,7 B).
+- Gün 477 (22 Nisan 2028): Türkiye bana saldırdı (Finlandiya).
+- Gün 481 (26 Nisan 2028): Beklemediğim bir pencere: Bankalarda kriz var
+- Gün 484 (29 Nisan 2028): Finlandiya savunmasına asker gönderdim.
+- Gün 487 (2 Mayıs 2028): Finlandiya savunmasına asker gönderdim.
+- Gün 489 (4 Mayıs 2028): Türkiye bana saldırdı (Litvanya).
+- Gün 489 (4 Mayıs 2028): Türkiye toprak ya da para istiyor, reddettim.
+- Gün 489 (4 Mayıs 2028): Finlandiya savunmasına asker gönderdim.
+- Gün 492 (7 Mayıs 2028): Finlandiya savunmasına asker gönderdim.
+- Gün 495 (10 Mayıs 2028): Finlandiya savunmasına asker gönderdim.
+- Gün 495 (10 Mayıs 2028): Litvanya savunmasına asker gönderdim.
+- Gün 498 (13 Mayıs 2028): Finlandiya savunmasına asker gönderdim.
+- Gün 498 (13 Mayıs 2028): Litvanya savunmasına asker gönderdim.
+- Gün 500 (15 Mayıs 2028): Türkiye Litvanya'yı aldı.
+- Gün 501 (16 Mayıs 2028): Türkiye Finlandiya'yı aldı.
+- Gün 506 (21 Mayıs 2028): Beklemediğim bir pencere: Büyük bir turnuva için teklif geldi
+- Gün 512 (27 Mayıs 2028): Birleşik Krallık bana saldırdı (İzlanda).
+- Gün 518 (2 Haziran 2028): İzlanda savunmasına asker gönderdim.
+- Gün 521 (5 Haziran 2028): Rusya bana saldırdı (Letonya).
+- Gün 521 (5 Haziran 2028): İzlanda savunmasına asker gönderdim.
+- Gün 524 (8 Haziran 2028): İzlanda savunmasına asker gönderdim.
+- Gün 527 (11 Haziran 2028): İzlanda savunmasına asker gönderdim.
+- Gün 527 (11 Haziran 2028): Letonya savunmasına asker gönderdim.
+- Gün 529 (13 Haziran 2028): Birleşik Krallık İzlanda'yı aldı.
+- Gün 530 (14 Haziran 2028): Letonya savunmasına asker gönderdim.
+- Gün 532 (16 Haziran 2028): Rusya Letonya'yı aldı.
+- Gün 542 (26 Haziran 2028): DURUM: 2 toprak, dünya %0, asker 51,7 B / 50,7 B, kasa €7,73 Mr, net €100 Mn/gün, savaşlar: ["Rusya", "Türkiye", "İtalya", "Macaristan", "Birleşik Krallık"], müttefik 3
+- Gün 548 (2 Temmuz 2028): Birleşik Krallık bana saldırdı (Norveç).
+- Gün 549 (3 Temmuz 2028): Türkiye bana saldırdı (Estonya).
+- Gün 554 (8 Temmuz 2028): Estonya savunmasına asker gönderdim.
+- Gün 557 (11 Temmuz 2028): Norveç savunmasına asker gönderdim.
+- Gün 557 (11 Temmuz 2028): Estonya savunmasına asker gönderdim.
+- Gün 558 (12 Temmuz 2028): Türkiye Estonya'yı aldı.
+- Gün 560 (14 Temmuz 2028): Birleşik Krallık toprak ya da para istiyor, reddettim.
+- Gün 560 (14 Temmuz 2028): Paralı asker tuttum (6,2 B).
+- Gün 560 (14 Temmuz 2028): Norveç savunmasına asker gönderdim.
+- Gün 563 (17 Temmuz 2028): Norveç savunmasına asker gönderdim.
+- Gün 566 (20 Temmuz 2028): Norveç savunmasına asker gönderdim.
+- Gün 569 (23 Temmuz 2028): Beklemediğim bir pencere: Gönüllüler orduya yazılmak istiyor
+- Gün 569 (23 Temmuz 2028): Norveç savunmasına asker gönderdim.
+- Gün 572 (26 Temmuz 2028): Norveç savunmasına asker gönderdim.
+- Gün 575 (29 Temmuz 2028): Norveç savunmasına asker gönderdim.
+- Gün 577 (31 Temmuz 2028): Birleşik Krallık Norveç'i aldı.
+- Gün 577 (31 Temmuz 2028): Oyun bitti: kaybettim
+- Gün 577 (31 Temmuz 2028): DURUM: 0 toprak, dünya %0, asker 0 / 6,2 B, kasa €4,93 Mr, net €0/gün, savaşlar: [], müttefik 0
+
+## Sayılar
+{
+  "ally_asks": 5,
+  "ally_offers": 1,
+  "ally_taken": 1,
+  "attacked": 36,
+  "attacks": 26,
+  "attacks_won": 23,
+  "calms": 19,
+  "lost": 26,
+  "mercs": 7,
+  "modals": 18,
+  "peace_offers": 7,
+  "peace_taken": 2,
+  "quiet_max": 26,
+  "recruits": 4,
+  "revolts_lost": 0,
+  "toasts": 0,
+  "took": 25,
+  "upgrades": 9,
+  "won_day": -1
+}
