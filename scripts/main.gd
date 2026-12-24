@@ -1778,15 +1778,29 @@ func _on_game_over(won: bool) -> void:
 	if won:
 		var share := Game.world_share(Game.player)
 		var title := "Dünya ekonomisinin yarısı senin" if share >= Game.WIN_SHARE else "Dünya senin"
-		var body := "%d günde kazandın. Dünyanın %s kadarı artık senin. İstersen oynamaya devam edebilirsin." % [Game.day, Fmt.pct(share)]
-		_modal_card(title, body, [["Devam et", "play", UI.GOLD, true, _resume_modal], ["Yeni oyun", "flag", UI.T2, false, _new_game]])
+		var body := "%s ile %d günde (%s) kazandın. Dünyanın %s kadarı ve %d toprak artık senin. İstersen oynamaya devam edebilirsin." % [Data.name_of(Game.player), Game.day, Fmt.date(Game.day), Fmt.pct(share), Game.territory_count(Game.player)]
+		var wv := UI.vbox(12)
+		var bl := UI.label(body, 14, UI.T2)
+		bl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		bl.custom_minimum_size = Vector2(minf(W - 80.0, 400.0), 0)
+		wv.add_child(bl)
+		if Game.share_hist.size() >= 2:
+			wv.add_child(_share_chart(minf(W - 80.0, 400.0)))
+		_modal_custom(title, wv, [["Devam et", "play", UI.GOLD, true, _resume_modal], ["Yeni oyun", "flag", UI.T2, false, _new_game]])
 		return
 	Game.set_speed(0)
 	_modal_speed = 0
 	if _slot != "" and FileAccess.file_exists(_slot):
 		DirAccess.remove_absolute(_slot)
 	var body2 := "%d gün dayandın. Başka bir ülkeyle ya da daha kolay bir zorlukla yeniden dene." % Game.day
-	_modal_card("Ülken haritadan silindi", body2, [["Yeni oyun", "flag", UI.GOLD, true, _new_game]])
+	var lv := UI.vbox(12)
+	var ll := UI.label(body2, 14, UI.T2)
+	ll.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	ll.custom_minimum_size = Vector2(minf(W - 80.0, 400.0), 0)
+	lv.add_child(ll)
+	if Game.share_hist.size() >= 2:
+		lv.add_child(_share_chart(minf(W - 80.0, 400.0)))
+	_modal_custom("Ülken haritadan silindi", lv, [["Yeni oyun", "flag", UI.GOLD, true, _new_game]])
 
 
 func _open_menu() -> void:
